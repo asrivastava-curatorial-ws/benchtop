@@ -14,6 +14,8 @@ pub const MIRROR: &str =
 #[serde(rename_all = "lowercase")]
 pub enum Archive {
     None,
+    // The programs for Linux and macOS come as .tar.gz; none of those for Windows do.
+    #[cfg_attr(target_os = "windows", allow(dead_code))]
     TarGz,
     TarBz2,
     #[cfg_attr(not(target_os = "windows"), allow(dead_code))]

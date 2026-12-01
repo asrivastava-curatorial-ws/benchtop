@@ -1728,17 +1728,19 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
     await expect(page.getByTestId('anim-sound-name')).toContainText('tone.wav · 1.00 s');
     await page.getByTestId('anim-sound-fit').click();
     await expect(page.getByTestId('anim-clock')).toContainText('/ 1.00 s');
-    const inked = await page
-      .getByTestId('anim-sound')
-      .locator('canvas')
-      .evaluate((el) => {
-        const canvas = el as HTMLCanvasElement;
-        const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data ?? new Uint8ClampedArray();
-        let filled = 0;
-        for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 0) filled += 1;
-        return filled / (canvas.width * canvas.height);
-      });
-    expect(inked).toBeGreaterThan(0.3);
+    // The waveform is drawn again after the new length shows, so this waits for it.
+    const inked = () =>
+      page
+        .getByTestId('anim-sound')
+        .locator('canvas')
+        .evaluate((el) => {
+          const canvas = el as HTMLCanvasElement;
+          const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data ?? new Uint8ClampedArray();
+          let filled = 0;
+          for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 0) filled += 1;
+          return filled / (canvas.width * canvas.height);
+        });
+    await expect.poll(inked, { timeout: 10_000 }).toBeGreaterThan(0.3);
     // It plays with the sound attached, and stops.
     await page.getByRole('button', { name: 'Back to the start' }).click();
     await page.getByTestId('anim-play').click();

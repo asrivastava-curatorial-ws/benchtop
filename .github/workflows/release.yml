@@ -5,27 +5,69 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Run by hand to add installers to a release that exists, for one platform or all of them.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to add the installers to (such as v5.4.1)
+        required: true
+      platform:
+        description: Which installers to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
 
 permissions:
   contents: write
 
 jobs:
+  # The bundled editors and studios are web pages, the same for every installer, so they are
+  # built once here, on Linux (where CI builds them too), and handed to each installer job.
+  vendor:
+    name: Bundled editors
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      # Graphite, one of the bundled editors, is Rust built for WebAssembly (the same Rust as CI).
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.0
+          targets: wasm32-unknown-unknown
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm vendor
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bundled-apps
+          path: vendor-dist/apps/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # The platforms to build: all of them for a tag, or the one chosen when run by hand.
+  plan:
+    name: Platforms
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          ONLY: ${{ inputs.platform || 'all' }}
+        run: |
+          all='[{"key":"linux","name":"Linux x64","os":"ubuntu-22.04","args":""},{"key":"windows","name":"Windows x64","os":"windows-latest","args":""},{"key":"macos","name":"macOS (Apple silicon and Intel)","os":"macos-latest","args":"--target universal-apple-darwin"}]'
+          echo "matrix=$(jq -c --arg only "$ONLY" '{include: [.[] | select($only == "all" or .key == $only)]}' <<< "$all")" >> "$GITHUB_OUTPUT"
+
   build:
     name: Installers (${{ matrix.name }})
+    needs: [plan, vendor]
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: Linux x64
-            os: ubuntu-22.04
-            args: ""
-          - name: Windows x64
-            os: windows-latest
-            args: ""
-          - name: macOS (Apple silicon and Intel)
-            os: macos-latest
-            args: --target universal-apple-darwin
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -51,8 +93,7 @@ jobs:
           test -s benchtop-esp32-source.tar.xz
       - uses: dtolnay/rust-toolchain@stable
         with:
-          # WebAssembly for Graphite, one of the bundled editors.
-          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin,wasm32-unknown-unknown' || 'wasm32-unknown-unknown' }}
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -62,20 +103,24 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The bundled editors and studios, built from pinned sources into vendor-dist/apps.
-      - run: pnpm vendor
+      # The bundled editors and studios, built from pinned sources by the job above.
+      - uses: actions/download-artifact@v8
+        with:
+          name: bundled-apps
+          path: vendor-dist/apps/
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: Benchtop ${{ github.ref_name }}
+          tagName: ${{ inputs.tag || github.ref_name }}
+          releaseName: Benchtop ${{ inputs.tag || github.ref_name }}
           releaseBody: "What is new in this version is in CHANGELOG.md. Installers for Linux, Windows and macOS are below; the command line is described in docs/CLI.md."
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
       - name: ESP32 emulator source
-        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/')
+        if: runner.os == 'Linux'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.ref_name }}" benchtop-esp32-source.tar.xz --clobber
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: gh release upload "$TAG" benchtop-esp32-source.tar.xz --clobber
