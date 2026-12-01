@@ -49,7 +49,10 @@ export const APP_POLICY = [
 /* ------------------------------------------------------------------ helpers -- */
 
 function run(command, argv, options = {}) {
-  execFileSync(command, argv, { stdio: ['ignore', 'inherit', 'inherit'], ...options });
+  // npm, npx and pnpm are batch files on Windows, which only a shell can start (the arguments
+  // given to them here are plain words, so nothing needs quoting).
+  const shell = process.platform === 'win32' && /^(npm|npx|pnpm)$/.test(command);
+  execFileSync(command, argv, { stdio: ['ignore', 'inherit', 'inherit'], shell, ...options });
 }
 
 function sha(algorithm, bytes, encoding = 'hex') {
@@ -123,6 +126,9 @@ function git(repo, commit, sparse) {
   mkdirSync(folder, { recursive: true });
   const g = (...argv) => run('git', ['-C', folder, ...argv]);
   g('init', '-q');
+  // The files exactly as committed, also where Git is set to turn line ends into CRLF (as on
+  // GitHub's Windows runners), so the edits below find what they look for.
+  g('config', 'core.autocrlf', 'false');
   g('remote', 'add', 'origin', `https://github.com/${repo}.git`);
   if (sparse) {
     g('config', 'core.sparseCheckout', 'true');
