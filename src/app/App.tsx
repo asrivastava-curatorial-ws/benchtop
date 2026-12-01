@@ -9,7 +9,7 @@ import { CommandPalette } from './CommandPalette';
 import { DropDialog } from './DropDialog';
 import { Home } from './Home';
 import { startProjects, useActiveProject } from './projects';
-import { navigate, toolHref, useRoute } from './router';
+import { navigate, type Route, toolHref, useRoute } from './router';
 import { SettingsView } from './SettingsView';
 import { Sidebar } from './Sidebar';
 import { getSettings, updateSettings, useSettings } from './store';
@@ -47,8 +47,35 @@ function StartPage({ notes, onOpenPalette }: { notes: ToolEntry; onOpenPalette: 
   );
 }
 
+/** A tool opened in a window of its own: just the tool, without the sidebar or the desktop extras. */
+function ToolWindow({ id }: { id: string }) {
+  const tool = findTool(id);
+  useEffect(() => {
+    document.title = `${tool ? tool.name : 'Unknown tool'} – ${APP_NAME}`;
+  }, [tool]);
+  return (
+    <div class="app app-window">
+      <main id="main" class="main" tabIndex={-1}>
+        {tool ? (
+          <ToolHost entry={tool} />
+        ) : (
+          <div class="tool-failure">
+            <h2>There is no tool called "{id}"</h2>
+          </div>
+        )}
+      </main>
+      <Toasts />
+    </div>
+  );
+}
+
 export function App() {
   const route = useRoute();
+  if (route.page === 'window') return <ToolWindow id={route.id} />;
+  return <MainWindow route={route} />;
+}
+
+function MainWindow({ route }: { route: Route }) {
   const sidebarHidden = useSettings((settings) => settings.sidebarHidden);
   const startPage = useSettings((settings) => settings.startScreen);
   const project = useActiveProject();

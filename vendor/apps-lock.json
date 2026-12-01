@@ -1,0 +1,12 @@
+{
+  "npm:@iconify-json/mdi@1.2.3": "sha512-O3cLwbDOK7NNDf2ihaQOH5F9JglnulNDFV7WprU2dSoZu3h3cWH//h74uQAB87brHmvFVxIOkuBX2sZSzYhScg==",
+  "npm:@ruffle-rs/ruffle@0.8.0": "sha512-zN3i1HFjSrH0VhdUlz0c5Fd2aVqYz4pgQ4UlmmeJ/GdCcIdgIl4uWOdPwG+LoU/4JuuNAnPecjtoLbgiSTRCCw==",
+  "npm:@simonwep/pickr@1.10.3": "sha512-/vDqVAPU2mOOc5MXqia5MH+pwyfmSUyBKxSaj+YTZB78RmGfOtRXwD54fFmyHeUJ3Y4YWVGLJCy4zjxgDfylRA==",
+  "npm:@simonwep/selection-js@1.7.1": "sha512-3UI3SBUuhce53RV9oRExh9hEaaXn0y3vOmgxS294uRMknWfMO1D//ZJ9UqdXmwbMf6s/UMl227jHBuJK4iHMjQ==",
+  "npm:fabric@4.6.0": "sha512-MhJXCD/ZugOGV5aPHIG0MY1q2EfrlzC2sasrAHj0HHXN50JTe1bHFrlRdkXBijCJ0dG81fGu/A/Pct9DyuwCzQ==",
+  "npm:jquery@3.5.1": "sha512-XwIBPqcMn57FxfT+Go5pzySnm4KWkT1Tv7gjrpT1srtf8Weynl6R273VJ5GjkRb51IzMp5nbaPjJXMWeju2MKg==",
+  "npm:lottie-web@5.9.6": "sha512-JFs7KsHwflugH5qIXBpB4905yC1Sub2MZWtl/elvO/QC6qj1ApqbUZJyjzJseJUtVpgiDaXQLjBlIJGS7UUUXA==",
+  "npm:svgedit@7.4.2": "sha512-/Y0lxyfeFpA3cVU54Nj1GNEDGc6c52ztMuorgsNYLxXOVzWCGbNJweOvOrMoMnHvx9zfSd97O+OKe62/rI6GnQ==",
+  "npm:swagger-editor-dist@4.14.8": "sha512-yGNkov8/4er1D2ScMSpTAF4TgQuF0lclg5ZoxKQKAJXfY37Qg2pKEiTUXWmfmgFqZhsHW8zeNpemisTpFv/2SQ==",
+  "url:https://github.com/vrana/adminer/releases/download/v5.5.1/adminer-5.5.1.php": "sha512-nXtTIsIpHb9L30E89KyNdHJ0OQnbcq6KI/bPobDsUr+okcD+JiI03aWUql+D/+h75MNTUl3vG+ZFgAYJgaVOtA=="
+}

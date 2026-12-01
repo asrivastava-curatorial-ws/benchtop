@@ -10,6 +10,7 @@ import { degrees, PDFDict, PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
 import { CALC_CATEGORIES } from '../../src/calc/types';
 import { readTiff } from '../../src/lib/tiff';
 import { TOOLS } from '../../src/tools/registry';
+import { CHECKS_54 } from './checks-54';
 
 const SAMPLE_PNG = readFileSync(new URL('./fixtures/sample.png', import.meta.url));
 /** A 64 x 48 JPEG with camera details, GPS coordinates, XMP and a comment (made with Pillow). */
@@ -3905,6 +3906,7 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
       },
     ]),
   ),
+  ...CHECKS_54,
 };
 
 for (const entry of TOOLS) {
@@ -4077,6 +4079,197 @@ test('Text Translator types in other scripts, offers other spellings and convert
   await expect(page.getByTestId('tr-convert-output')).toHaveValue('namaste bharat');
   const saved = await download(page, () => page.getByTestId('tr-convert-save').click());
   expect(saved.toString('utf8')).toBe('namaste bharat');
+
+  // Roman words are written in the script too: with the exact ITRANS rules in a browser (IndicXlit,
+  // which writes them as they sound, is in the desktop app).
+  await page.getByTestId('tr-convert-to').selectOption('Devanagari');
+  await page.getByTestId('tr-convert-input').fill('namaste bhArat, नमस्ते');
+  await expect(page.getByTestId('tr-convert-output')).toHaveValue('नमस्ते भारत, नमस्ते');
+  await expect(page.getByTestId('tr-convert-detected')).toContainText('Devanagari and Roman letters');
+  await expect(page.getByTestId('tr-convert-sound')).toContainText('desktop app');
+  expect(problems).toEqual([]);
+});
+
+test('Virtual Instrument Lab runs an example, takes front-panel changes, and wires a new diagram', async ({ page }) => {
+  const problems = watch(page);
+  await openTool(page, 'vi-lab');
+  await page.getByTestId('vi-example').selectOption('spectrum');
+  await page.getByTestId('vi-run').click();
+  await expect(page.locator('[data-testid=vi-lab]')).toHaveAttribute('data-running', 'true');
+  const peak = page.getByTestId('vi-widget').filter({ hasText: 'Strongest frequency' }).getByTestId('vi-display');
+  await expect(async () => expect(Math.abs(Number.parseFloat((await peak.textContent()) ?? '') - 60)).toBeLessThan(3)).toPass();
+  // Turn the frequency knob (its number box) to 120 Hz: the spectrum follows.
+  await page.getByTestId('vi-widget').filter({ hasText: 'Frequency Hz' }).locator('input[type=number]').fill('120');
+  await expect(async () => expect(Math.abs(Number.parseFloat((await peak.textContent()) ?? '') - 120)).toBeLessThan(3)).toPass();
+  await page.getByTestId('vi-run').click();
+  await expect(page.locator('[data-testid=vi-lab]')).toHaveAttribute('data-running', 'false');
+
+  // A new diagram: a constant wired to a numeric display.
+  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByTestId('vi-mode-both').click();
+  await page.getByTestId('vi-palette').locator('select').selectOption('Math');
+  await page.getByTestId('vi-add-constant').click();
+  await page.getByTestId('vi-props').locator('input[type=number]').fill('7.5');
+  await page.getByTestId('vi-palette').locator('select').selectOption('Indicators');
+  await page.getByTestId('vi-add-numeric-indicator').click();
+  const nodes = page.getByTestId('vi-node');
+  await expect(nodes).toHaveCount(2);
+  // Move the display to the right of the constant, then drag a wire from output to input.
+  const head = nodes.nth(1).locator('.vi-node-head');
+  const box = await page.getByTestId('vi-diagram').boundingBox();
+  if (!box) throw new Error('no diagram');
+  const hb = await head.boundingBox();
+  if (!hb) throw new Error('no node');
+  await page.mouse.move(hb.x + 20, hb.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 420, box.y + 320, { steps: 5 });
+  await page.mouse.up();
+  const out = nodes.nth(0).getByTestId('vi-out');
+  const ob = await out.boundingBox();
+  const target = await nodes.nth(1).locator('.vi-port').first().boundingBox();
+  if (!ob || !target) throw new Error('no ports');
+  await page.mouse.move(ob.x + ob.width / 2, ob.y + ob.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('.vi-wire')).toHaveCount(1);
+  await page.getByTestId('vi-run').click();
+  await expect(page.getByTestId('vi-panel').getByTestId('vi-display')).toHaveText('7.5');
+  await page.getByTestId('vi-run').click();
+  expect(problems).toEqual([]);
+});
+
+test('API Client sends requests with variables, scripts and tests, imports a Postman collection and runs it', async ({ page }) => {
+  const problems = watch(page);
+  await page.addInitScript(() => {
+    const encode = (text: string) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+    const decode = (base64?: string) => (base64 ? new TextDecoder().decode(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))) : '');
+    const no = async () => {
+      throw new Error('not in this test');
+    };
+    const reply = (url: string, status: number, headers: [string, string][], body: string) => ({
+      url,
+      status,
+      reason: status === 200 ? 'OK' : status === 302 ? 'Found' : 'Not Found',
+      version: 'HTTP/1.1',
+      headers,
+      body: encode(body),
+      bodySize: body.length,
+      truncated: false,
+      remoteAddr: '127.0.0.1:443',
+      headersMs: 2,
+      elapsedMs: 5,
+      peerCertificate: null,
+    });
+    (globalThis as { __benchtopNetTransport?: unknown }).__benchtopNetTransport = {
+      http: async (request: { url: string; method?: string; headers?: [string, string][]; body?: string; bodyBase64?: string }) => {
+        const url = new URL(request.url);
+        if (url.pathname === '/redirect')
+          return reply(
+            request.url,
+            302,
+            [
+              ['location', '/echo'],
+              ['set-cookie', 'visit=1; Path=/'],
+            ],
+            '',
+          );
+        if (url.pathname === '/token') return reply(request.url, 200, [['content-type', 'application/json']], JSON.stringify({ access_token: 'tok-123' }));
+        const body = {
+          method: request.method,
+          url: request.url,
+          headers: Object.fromEntries((request.headers ?? []).map(([k, v]) => [k.toLowerCase(), v])),
+          body: request.body ?? decode(request.bodyBase64),
+        };
+        return reply(
+          request.url,
+          200,
+          [
+            ['content-type', 'application/json'],
+            ['x-served-by', 'stand-in'],
+          ],
+          JSON.stringify(body),
+        );
+      },
+      tls: no,
+      dns: no,
+      whois: no,
+      probe: no,
+    };
+  });
+  await openTool(page, 'api-client');
+  await expect(page.getByTestId('ac-tree')).toContainText('Getting started');
+
+  // A new request: variables, a header, a JSON body, and scripts before and after.
+  await page.getByTestId('ac-new-request').click();
+  await page.getByTestId('ac-request-name').fill('Echo');
+  await page.getByTestId('ac-method').selectOption('POST');
+  await page.getByTestId('ac-url').fill('{{base}}/echo?page=2');
+  await page.getByTestId('ac-tab-params').click();
+  await expect(page.getByTestId('ac-params').locator('input').nth(1)).toHaveValue('page');
+  await page.getByTestId('ac-tab-headers').click();
+  await page.getByTestId('ac-headers').locator('input[aria-label="Header"]').last().fill('X-Visitor');
+  await page.getByTestId('ac-headers').locator('input[aria-label^="Value of X-Visitor"]').fill('{{who}}');
+  await page.getByTestId('ac-tab-body').click();
+  await page.getByTestId('ac-body-mode').selectOption('json');
+  await page.getByTestId('ac-body-text').locator('.cm-content').fill('{"name": "{{who}}"}');
+  await page.getByTestId('ac-tab-scripts').click();
+  await page.getByTestId('ac-script-pre').click();
+  await page
+    .getByTestId('ac-script-pre-editor')
+    .locator('.cm-content')
+    .fill("pm.variables.set('who', 'Asha');\nconst t = await pm.sendRequest('https://auth.example.org/token');\npm.environment.set('token', t.json().access_token);");
+  await page.getByTestId('ac-script-test').click();
+  await page
+    .getByTestId('ac-script-test-editor')
+    .locator('.cm-content')
+    .fill(
+      "pm.test('echoes the body', () => pm.expect(pm.response.json().body).to.include('Asha'));\npm.test('sends the header', () => pm.expect(pm.response.json().headers['x-visitor']).to.equal('Asha'));\npm.test('status is 200', () => pm.response.to.have.status(200));",
+    );
+  await page.getByTestId('ac-send').click();
+  await expect(page.getByTestId('ac-status')).toHaveText('200 OK');
+  await expect(page.getByTestId('ac-test-summary')).toHaveText('3 tests passed');
+  await expect(page.getByTestId('ac-response-body')).toContainText('https://httpbin.org/echo?page=2');
+  await page.getByTestId('ac-rtab-headers').click();
+  await expect(page.getByTestId('ac-response-headers')).toContainText('x-served-by');
+
+  // Code for the same request, with the variables filled in.
+  await page.getByTestId('ac-code').click();
+  await page.getByTestId('ac-code-language').selectOption('python');
+  await expect(page.getByTestId('ac-code-text')).toContainText('requests.post(');
+
+  // A Postman collection, pasted: its scripts start switched off.
+  await page.getByTestId('ac-import').click();
+  const collection = {
+    info: { name: 'Museum API', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json' },
+    variable: [{ key: 'host', value: 'https://api.museum.example' }],
+    item: [
+      {
+        name: 'Follow a redirect',
+        request: { method: 'GET', url: '{{host}}/redirect' },
+        event: [{ listen: 'test', script: { exec: ["pm.test('arrived', () => pm.expect(pm.response.json().url).to.include('/echo'));"] } }],
+      },
+      { name: 'Exhibit', request: { method: 'GET', url: { raw: '{{host}}/exhibits/:id', variable: [{ key: 'id', value: '7' }] } } },
+    ],
+  };
+  await page.getByTestId('ac-import-text').locator('.cm-content').fill(JSON.stringify(collection));
+  await page.getByTestId('ac-import-go').click();
+  await expect(page.getByTestId('ac-tree')).toContainText('Museum API');
+  await expect(page.getByTestId('ac-scripts-allowed')).not.toBeChecked();
+  await page.getByTestId('ac-scripts-allowed').check();
+
+  // The runner sends both, keeping the redirect's cookie, and runs the test.
+  await page.getByTestId('ac-run').click();
+  await page.getByTestId('ac-run-start').click();
+  await expect(page.getByTestId('ac-run-summary')).toContainText('2 requests, 0 failed');
+  await expect(page.getByTestId('ac-run-summary')).toContainText('1 of 1 tests passed');
+  await expect(page.getByTestId('ac-run-steps')).toContainText('https://api.museum.example/exhibits/7');
+  await page.getByTestId('ac-cookies').click();
+  await expect(page.getByTestId('ac-cookies-view')).toContainText('visit');
+
+  // Requests sent by hand are in the history (the runner's and scripts' are not).
+  await page.getByTestId('ac-side-history').click();
+  await expect(page.getByTestId('ac-history')).toContainText('{{base}}/echo?page=2');
   expect(problems).toEqual([]);
 });
 

@@ -10,6 +10,9 @@
       "!**/dist",
       "!src-tauri/target",
       "!src-tauri/gen",
+      "!vendor-dist",
+      "!vendor",
+      "!.vendor-cache",
       "!test-results",
       "!playwright-report",
       "!**/*.min.css",
@@ -51,6 +54,9 @@
   },
   "linter": {
     "enabled": true,
+    "domains": {
+      "react": "none"
+    },
     "rules": {
       "preset": "recommended",
       "style": {
@@ -67,7 +73,7 @@
         "noNoninteractiveElementInteractions": "off",
         "useSemanticElements": "off",
         "noNoninteractiveElementToInteractiveRole": "off",
-        "noLabelWithoutControl": { "level": "error", "options": { "inputComponents": ["CommitInput"] } }
+        "noLabelWithoutControl": { "level": "error", "options": { "inputComponents": ["CommitInput", "MaybeSecret"] } }
       },
       "complexity": {
         "useLiteralKeys": "off"
@@ -77,6 +83,19 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["src/lib/api/sandbox.js"],
+      "linter": {
+        "rules": {
+          "correctness": { "noInnerDeclarations": "off", "noUnusedVariables": "off", "noUnusedFunctionParameters": "off" },
+          "suspicious": { "noSelfCompare": "off" },
+          "complexity": { "noArguments": "off", "useOptionalChain": "off", "useArrowFunction": "off" },
+          "style": { "useConst": "off" }
+        }
+      }
+    }
+  ],
   "assist": {
     "enabled": true,
     "actions": {

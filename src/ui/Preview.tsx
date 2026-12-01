@@ -213,7 +213,10 @@ function SvgPreview({ svg, checker, name }: { svg: string; checker: boolean; nam
     });
   return (
     <div class="preview-image">
-      <div class={`preview-stage${checker ? ' checker' : ''}`}>{url && <img src={url} alt="Preview" data-testid="preview-image" />}</div>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable from the keyboard */}
+      <div class={`preview-stage${checker ? ' checker' : ''}`} tabIndex={0}>
+        {url && <img src={url} alt="Preview" data-testid="preview-image" />}
+      </div>
       <div class="preview-actions">
         <button type="button" class="button button-small" onClick={() => savePng(1)}>
           <Icon name="save" size={14} /> Save PNG
@@ -233,7 +236,10 @@ function ImagePreview({ bytes, mime }: { bytes: Uint8Array; mime: string }) {
   const url = useObjectUrl(bytes, mime);
   return (
     <div class="preview-image">
-      <div class="preview-stage checker">{url && <img src={url} alt="Preview" data-testid="preview-image" />}</div>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable from the keyboard */}
+      <div class="preview-stage checker" tabIndex={0}>
+        {url && <img src={url} alt="Preview" data-testid="preview-image" />}
+      </div>
     </div>
   );
 }

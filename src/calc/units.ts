@@ -88,6 +88,7 @@ export const DIMENSIONS = {
   specificenergy: [u('J/kg', 1), u('kJ/kg', 1000), u('MJ/kg', 1e6), u('kcal/kg', 4186.8), u('BTU/lb', 2326), u('kWh/kg', 3.6e6)],
   /** Thermal expansion coefficients. */
   expansion: [u('1/K', 1), u('ppm/K', 1e-6, 'ppm/K (µm/m·K)'), u('1/°F', 1.8), u('ppm/°F', 1.8e-6)],
+  unitweight: [u('kN/m³', 1000), u('N/m³', 1), u('lbf/ft³', 157.0874606)],
 } as const satisfies Record<string, readonly Unit[]>;
 
 export type Dimension = keyof typeof DIMENSIONS;

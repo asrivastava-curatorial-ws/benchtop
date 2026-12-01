@@ -265,6 +265,7 @@ function SearchPane({
         </ul>
       )}
 
+      {prefs.types.includes('model') && prefs.text.trim() && <ElsewhereLinks text={prefs.text.trim()} />}
       <div class={`af-results${selected ? ' has-details' : ''}`}>
         <div>
           {search && !search.busy && items.length === 0 && <p class="empty-state">Nothing found. Try other words, more kinds, a wider licence filter, or more libraries under Sources.</p>}
@@ -479,6 +480,31 @@ function Details({ item, use, onClose }: { item: AssetItem; use: AssetUse; onClo
         </ul>
       </section>
     </aside>
+  );
+}
+
+/** 3D libraries without an open search API: open their own search page with the same words. */
+const ELSEWHERE: readonly (readonly [string, (q: string) => string])[] = [
+  ['GrabCAD', (q) => `https://grabcad.com/library?query=${encodeURIComponent(q)}`],
+  ['Printables', (q) => `https://www.printables.com/search/models?q=${encodeURIComponent(q)}`],
+  ['Thangs', (q) => `https://thangs.com/search/${encodeURIComponent(q)}?scope=all`],
+  ['MyMiniFactory', (q) => `https://www.myminifactory.com/search/?query=${encodeURIComponent(q)}`],
+  ['Cults3D', (q) => `https://cults3d.com/en/search?q=${encodeURIComponent(q)}`],
+  ['3D Warehouse', (q) => `https://3dwarehouse.sketchup.com/search/?q=${encodeURIComponent(q)}`],
+  ['Poly Pizza', (q) => `https://poly.pizza/search/${encodeURIComponent(q)}`],
+  ['NIH 3D', () => 'https://3d.nih.gov/'],
+];
+
+function ElsewhereLinks({ text }: { text: string }) {
+  return (
+    <p class="af-links" data-testid="af-elsewhere">
+      <span class="af-note">Also search for “{text}” on (opens in your browser; check each site's licence and terms):</span>
+      {ELSEWHERE.map(([name, url]) => (
+        <LinkButton key={name} href={url(text)}>
+          {name}
+        </LinkButton>
+      ))}
+    </p>
   );
 }
 

@@ -1,0 +1,27 @@
+/*
+ * pascal.css is the standalone app's app/globals.css with its @source lines pointed at the
+ * published packages (written by scripts/vendor-apps.mjs).  Geist stands in for Barlow, which
+ * the app loads from Google Fonts.
+ */
+@import "./pascal.css";
+
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/GeistVF.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMonoVF.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.benchtop-fonts {
+  --font-geist-sans: "Geist";
+  --font-geist-mono: "Geist Mono";
+  --font-geist-pixel-square: "Geist Mono";
+  --font-barlow: "Geist";
+}

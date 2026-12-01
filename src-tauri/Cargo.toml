@@ -1,6 +1,6 @@
 [package]
 name = "benchtop"
-version = "5.3.0"
+version = "5.4.1"
 description = "Benchtop: an open-source desktop toolbox of developer and engineering utilities"
 license = "MIT"
 edition = "2021"
@@ -81,6 +81,10 @@ getrandom = "0.3"
 blake3 = { version = "1", default-features = false, features = ["std"] }
 trash = "5"
 rusqlite = { version = "0.40.2", features = ["bundled"] }
+# LAN Chat: identity keys, key exchange and encryption (ring is already the TLS provider),
+# and the discovery socket (shared address, broadcast, multicast).
+ring = "0.17"
+socket2 = "0.6"
 
 [target.'cfg(unix)'.dependencies]
 # The command line exits quietly when its output pipe closes (benchtop models | head).

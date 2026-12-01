@@ -4,6 +4,8 @@
  * Adding a tool means adding one module and one entry here.  `covers` lists
  * the web tools an entry replaces and feeds the generated docs/TOOLS.md.
  */
+
+import { TOOLS_54 } from './registry-54';
 import { type TextToolId, textToolLoaders } from './text';
 import type { AnyToolSpec, CategoryId, ToolEntry } from './types';
 
@@ -23,13 +25,19 @@ export const CATEGORIES: readonly Category[] = [
   { id: 'text', name: 'Text', blurb: 'Compare, clean and reshape plain text' },
   { id: 'network', name: 'Web and network', blurb: 'URLs, subnets, headers, servers, status codes' },
   { id: 'online', name: 'Online checks', blurb: 'Website status, SSL certificates, DNS, WHOIS and ports. Desktop app; uses the network when you press Check' },
+  { id: 'devices', name: 'Device tests', blurb: 'Keyboard, mouse, gamepads, screens, speakers, camera, touch and stylus, storage speed, the clock, processor and graphics, and what WebRTC reveals' },
   {
     id: 'assets',
     name: 'Open media libraries',
     blurb:
-      'Search 34 libraries of public-domain and openly licensed pictures, films, stereo 3D and 360° video, sound, books, 3D models, CAD parts, textures, icons and fonts, with licence checks and credits. Desktop app; uses the network when you search',
+      'Search 35 libraries of public-domain and openly licensed pictures, films, stereo 3D and 360° video, sound, books, 3D models, CAD parts, textures, icons and fonts, with licence checks and credits. Desktop app; uses the network when you search',
   },
   { id: 'devops', name: 'DevOps and config', blurb: 'Permissions, Docker, .env, TOML, INI, versions' },
+  {
+    id: 'software',
+    name: 'Software engineering',
+    blurb: 'Syntax trees, assembly, regex debugging, SQL plans and schemas, API specs, binary formats, WebAssembly, dependencies, SBOMs, licences, automata and grammars',
+  },
   { id: 'css', name: 'CSS generators', blurb: 'Build styles visually and copy the code' },
   { id: 'color', name: 'Colour', blurb: 'Convert, scale and check colours' },
   { id: 'image', name: 'Images and SVG', blurb: 'Convert, edit and inspect pictures' },
@@ -47,27 +55,48 @@ export const CATEGORIES: readonly Category[] = [
     blurb: 'Notes that keep copies of what you embed, Markdown with maths, equations, sheet music, flipbooks, certificates, badges and labels, web pages to PDF',
   },
   {
+    id: 'office',
+    name: 'Study and office',
+    blurb: 'Notebooks, flashcards, timetables and exam plans, time tracking, kanban with a focus timer, invoices with GST, citations, dictionary, spelling and thinking tools',
+  },
+  {
     id: 'files',
     name: 'Files and folders',
     blurb: 'Workflows that run many files through a graph of tools, projects that keep a job together, search inside your files, bulk rename, duplicates, disk use and folder comparison',
   },
   { id: 'diagram', name: 'Diagrams and viewers', blurb: 'Mermaid, Graphviz and ER diagrams; OpenAPI, HAR, hex, SQLite, 3D model and G-code viewers; code pictures' },
+  {
+    id: 'editors',
+    name: 'Editors and studios',
+    blurb: 'Full editors inside Benchtop: audio, motion graphics, vector, page building, 3D scenes and sculpting, shader nodes, sketching, CAD and creative-coding playgrounds',
+  },
   { id: 'media', name: 'Files, video and audio', blurb: 'Convert documents, video and audio with the programs installed on this computer; open and make ZIPs; merge and split CSV files' },
   { id: 'recipe', name: 'Recipe (CyberChef)', blurb: 'All 505 CyberChef operations to chain: encodings, ciphers, PGP, hashes, compression, forensics, YARA, charts, with Magic' },
   { id: 'math', name: 'Math, units and time', blurb: 'Expressions, unit conversion, dates, percentages, stopwatch' },
   { id: 'science', name: 'Science and maps', blurb: 'Periodic table, molecules in 3D, star chart, sunrise and sun position, GeoJSON, KML and GPX maps' },
   { id: 'labs', name: 'Simulation labs', blurb: 'Mechanisms, mechanics, waves, heat and fields, optics, geometry, genetics and biology to run, change and plot' },
   {
+    id: 'computation',
+    name: 'Computation and quality',
+    blurb: 'Numerical methods, equation systems, optimisation, Monte Carlo, experiments, SPC, FMEA, fault trees, Weibull, signals, fields, curve fitting and uncertainty',
+  },
+  {
     id: 'electronics',
     name: 'Electronics and circuits',
     blurb: 'Simulate circuits, logic, Arduino Uno and ESP32 boards; logic analyser with I²C, SPI and serial decoding; instrument panels; filters; Smith chart; serial plots',
   },
+  { id: 'robotics', name: 'Robotics and control', blurb: 'Robot models and kinematics, trajectories, PID and control design, state machines, SFC, Petri nets, digital twins and sensor fusion' },
   {
     id: 'calc',
     name: 'Calculator library',
     blurb: 'About 300 calculators for finance, health, sports, science, electronics, engineering, heat, acoustics, construction, food and more; leave any value empty to work it out',
   },
   { id: 'av', name: 'Projection and AV', blurb: 'Throw distance, screen size, brightness, viewing distance' },
+  {
+    id: 'optics',
+    name: 'Optics, light and sound',
+    blurb: 'Laser beams, lenses, interferometers, cameras, photometry, colour of light, loudspeakers, crossovers, room acoustics and microphone arrays',
+  },
   { id: 'electrical', name: 'Electrical and power', blurb: 'kW and kVA, cables, breakers, transformers, motors. Screening estimates' },
   { id: 'energy', name: 'Batteries, UPS and solar', blurb: 'Runtime, battery banks, UPS sizing, solar arrays' },
   { id: 'mechanical', name: 'Mechanical and fluids', blurb: 'Steam tables, beams and sections, pumps, pipes, valves, pneumatics, hydraulics, machining, bearings' },
@@ -94,7 +123,7 @@ const text = (category: CategoryId, draft: Draft & { id: TextToolId }): ToolEntr
 
 const other = (category: CategoryId, kind: ToolEntry['kind'], load: Loader, draft: Draft): ToolEntry => ({ ...draft, category, kind, load });
 
-export const TOOLS: readonly ToolEntry[] = [
+const BASE_TOOLS: readonly ToolEntry[] = [
   /* ------------------------------------------------------ format -- */
   text('format', {
     id: 'json-formatter',
@@ -686,7 +715,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'WireGuard Config Generator',
     description: 'Make a WireGuard server and client configurations with fresh keys, preshared keys, NAT rules and QR codes for phones.',
     keywords: ['wireguard', 'vpn', 'wg0.conf', 'peer', 'x25519', 'keys', 'qr'],
-    covers: ['WireGuard config generators'],
+    covers: ['Nginx configuration designer', 'WireGuard config generators'],
   }),
   other('network', 'custom', () => import('./custom/net-tools'), {
     id: 'mock-server',
@@ -757,7 +786,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'Domain WHOIS and Expiry',
     description: 'Registrar, registration and expiry dates, status codes, name servers and DNSSEC from RDAP or WHOIS, for one domain or a list.',
     keywords: ['whois', 'rdap', 'domain expiry', 'expiration', 'registrar', 'domain age', 'registration'],
-    covers: ['WHOIS lookup', 'Domain expiry checker', 'Domain age checker', 'RDAP lookup'],
+    covers: ['WHOIS lookup', 'Domain expiry checker', 'Domain age checker', 'RDAP lookup', 'Domain availability checker'],
   }),
   text('online', {
     id: 'dns-lookup',
@@ -820,7 +849,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'asset-finder',
     name: 'Asset Finder',
     description:
-      'Search 34 open libraries at once (Wikimedia Commons, Openverse, Internet Archive, Europeana, the Met, Smithsonian, NASA, Freesound, Gutenberg, Sketchfab, Poly Haven, FreeCAD parts, Iconify, Fontsource and more) for pictures, films, stereo 3D and 360° video, sound, books, 3D models, CAD, textures, icons and fonts. Filter by licence, see what each allows for your use and in India, and download into a library with a credit line for every asset. Each library’s connector can be edited, tested or written anew in the app.',
+      'Search 35 open libraries at once (Wikimedia Commons, Openverse, Internet Archive, Europeana, the Met, Smithsonian, NASA, Freesound, Gutenberg, Sketchfab, Poly Haven, FreeCAD parts, Iconify, Fontsource and more) for pictures, films, stereo 3D and 360° video, sound, books, 3D models, CAD, textures, icons and fonts. Filter by licence, see what each allows for your use and in India, and download into a library with a credit line for every asset. Each library’s connector can be edited, tested or written anew in the app.',
     keywords: [
       'stock photos',
       'public domain',
@@ -1144,7 +1173,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'Benchmark Statistics',
     description: 'Mean, median, spread and relative speed for benchmark runs, as a Markdown table.',
     keywords: ['benchmark', 'statistics', 'mean', 'median', 'performance'],
-    covers: ['Benchmark builder'],
+    covers: ['Benchmarking workbench', 'Benchmark builder'],
   }),
   other('math', 'custom', () => import('./custom/stopwatch'), {
     id: 'stopwatch',
@@ -1329,7 +1358,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'Mock Data Generator',
     description: 'Fictional people, addresses, companies, dates and amounts as JSON, CSV or SQL for testing.',
     keywords: ['fake data', 'test data', 'dummy data', 'seed', 'faker'],
-    covers: ['Mock data generator'],
+    covers: ['Test data generator', 'Mock data generator'],
   }),
   text('generate', {
     id: 'chart-maker',
@@ -1821,7 +1850,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'Resistor and Capacitor Codes',
     description: 'Resistor colour bands both ways, SMD resistor codes (including EIA-96), capacitor markings and the nearest E-series values.',
     keywords: ['resistor color code', 'resistor colour code', 'bands', 'smd', 'eia-96', 'capacitor code', '104', 'e12', 'e24'],
-    covers: ['Digi-Key and Mouser code calculators'],
+    covers: ['Encoder configuration calculator', 'Digi-Key and Mouser code calculators'],
   }),
   other('electrical', 'custom', () => import('./custom/serial-monitor'), {
     id: 'serial-monitor',
@@ -3210,7 +3239,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'Transcription and Subtitles',
     description: 'Turn speech in English, Hindi and 97 other languages into text, SRT or WebVTT subtitles with Whisper, on this computer; can translate into English.',
     keywords: ['speech to text', 'subtitles', 'captions', 'srt', 'vtt', 'whisper', 'transcribe', 'hindi', 'translate speech'],
-    covers: ['SnapOtter Transcription'],
+    covers: ['SnapOtter Transcription', 'Whisper dictation'],
   }),
   other('ai', 'custom', () => import('./custom/speech-tools'), {
     id: 'text-to-speech',
@@ -3223,7 +3252,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'translator',
     name: 'Text Translator',
     description:
-      'Translate typed text, OCR results, documents and subtitles offline with models on this computer, set up in a click: IndicTrans2 for English and India’s 22 scheduled languages; M2M-100, NLLB-200 or MADLAD-400 for Arabic, Chinese, Japanese, Russian and hundreds more; or any Hugging Face translation model you add. A local chat model such as Ollama works too. Lists, headings and line breaks stay in place, and subtitles keep their times. It also types Roman letters into the scripts of 35 languages, with on-screen keyboards for 40, and converts any Indian script into another or into IAST, ISO 15919 or ITRANS.',
+      'Translate typed text, OCR results, documents and subtitles offline with models on this computer, set up in a click: IndicTrans2 for English and India’s 22 scheduled languages; M2M-100, NLLB-200 or MADLAD-400 for Arabic, Chinese, Japanese, Russian and hundreds more; or any Hugging Face translation model you add. A local chat model such as Ollama works too. Lists, headings and line breaks stay in place, and subtitles keep their times. It also types Roman letters into the scripts of 35 languages, as they sound in Indian ones with the IndicXlit model, with on-screen keyboards for 40, and converts any Indian script, or names in Roman letters, into another or into IAST, ISO 15919 or ITRANS.',
     keywords: [
       'translate',
       'translation',
@@ -3242,6 +3271,8 @@ export const TOOLS: readonly ToolEntry[] = [
       'japanese',
       'russian',
       'ollama',
+      'indicxlit',
+      'names in hindi',
       'subtitles',
       'srt',
       'offline translation',
@@ -3739,7 +3770,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: 'HAR Viewer',
     description: 'Open HTTP Archive files from browser developer tools: requests, timings waterfall, headers and bodies, with filters.',
     keywords: ['har', 'http archive', 'network log', 'waterfall', 'devtools', 'requests'],
-    covers: ['Google HAR Analyzer'],
+    covers: ['HTTP archive timeline', 'Google HAR Analyzer'],
   }),
   other('diagram', 'custom', () => import('./custom/dev-viewers'), {
     id: 'hex-viewer',
@@ -3954,6 +3985,14 @@ export const TOOLS: readonly ToolEntry[] = [
     covers: ['Omni Calculator Construction'],
   }),
   other('calc', 'custom', () => import('./custom/calc-library'), {
+    id: 'calc-civil',
+    name: 'Civil Engineering Calculators',
+    description:
+      'IS 456 beam steel and column capacity, footing size, bearing capacity, earth pressure, Manning and Hazen–Williams flow, road curves, earthwork, concrete mixes, plaster and water demand.',
+    keywords: ['civil', 'rcc', 'is 456', 'footing', 'bearing capacity', 'retaining wall', 'manning', 'rebar', 'concrete mix', 'civilkit'],
+    covers: ['Engineering calculator expansion'],
+  }),
+  other('calc', 'custom', () => import('./custom/calc-library'), {
     id: 'calc-conversion',
     name: 'Conversion Calculators',
     description: 'Fuel economy, pace and speed, temperature, cups to grams, screen size and shoe sizes.',
@@ -4148,6 +4187,8 @@ export const TOOLS: readonly ToolEntry[] = [
   }),
 ];
 
+export const TOOLS: readonly ToolEntry[] = [...BASE_TOOLS, ...TOOLS_54];
+
 const BY_ID = new Map(TOOLS.map((tool) => [tool.id, tool]));
 
 export const findTool = (id: string): ToolEntry | undefined => BY_ID.get(id);
@@ -4162,9 +4203,16 @@ export const NOT_INCLUDED: readonly { name: string; reason: string }[] = [
     reason: 'A catalogue of thousands of projectors needs constant updating from a web service; enter the throw ratio from the projector’s data sheet instead.',
   },
   { name: 'Ping and traceroute (DNS Checker)', reason: 'They need raw network sockets or administrator rights; Port Checker tests TCP reachability without either.' },
-  { name: 'IP geolocation and reverse IP lookup (DNS Checker)', reason: 'Both need large commercial databases that change daily; IP Lookup shows the owner and network from the registries instead.' },
+  {
+    name: 'Reverse IP lookup (DNS Checker)',
+    reason:
+      'Listing the sites on an address needs a commercial crawl database that changes daily; IP Lookup shows the owner from the registries, and IP Geolocation reads a DB-IP or MaxMind file you import.',
+  },
   { name: 'Website speed test and blocklist checks (DNS Checker)', reason: 'They depend on measurement servers or blocklist operators that restrict automated queries.' },
-  { name: 'Camera and microphone recorders (IT Tools)', reason: 'Benchtop asks for no camera or microphone access; your system’s own recorder does this better.' },
+  {
+    name: 'Camera video recorder (IT Tools)',
+    reason: 'Webcam & Microphone Tester previews cameras and saves stills, and Transcribe records dictation; long video recordings are better left to your system’s camera app.',
+  },
   {
     name: 'Code formatters for C, Go and Python (freecodeformat)',
     reason: 'Each would add a compiler-sized WebAssembly download; use the language’s own formatter (clang-format, gofmt, ruff format).',
@@ -4181,6 +4229,18 @@ export const NOT_INCLUDED: readonly { name: string; reason: string }[] = [
   { name: 'Omni Calculator: currency and live-price calculators', reason: 'They need exchange rates and prices from the internet; Benchtop’s calculators work offline.' },
   { name: 'Pantone colour lookup', reason: 'Pantone colour data is proprietary; Colour Converter covers RGB, HSL, HSV, CMYK and Lab.' },
   { name: 'CyberChef: Automated Validation Test Op', reason: 'An internal helper of CyberChef’s own test suite; every other CyberChef operation is in the Recipe tool.' },
+  {
+    name: 'AI writing tools (TinyWow: paraphraser, essay, story and e-mail writers, summariser, AI chat)',
+    reason:
+      'They need a large language model, and Benchtop leaves LLM tools out by design. AI utilities that need no model are in: Token Counter, AI Cost & VRAM Calculator, Chat Text Tools and AI Image Metadata Check.',
+  },
+  { name: 'PlayCanvas Editor', reason: 'The editor runs against PlayCanvas’s hosted project service; the open-source engine alone has no editor.' },
+  { name: 'LidoJS', reason: 'Its published packages carry no licence, so they cannot be redistributed.' },
+  { name: 'WordNet dictionary', reason: 'The WordNet database would add about 30 MB to every installer; Spell Checker suggests spellings offline.' },
+  {
+    name: 'Chanakya, Shree-Lipi, Nudi and Baraha font converters',
+    reason: 'Each legacy font uses its own glyph layout, and no mapping could be verified against real documents for this release; Kruti Dev 010 ⇄ Unicode is included.',
+  },
 ];
 
 function score(tool: ToolEntry, query: string): number {

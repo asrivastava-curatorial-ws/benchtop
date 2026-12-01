@@ -1248,10 +1248,740 @@ pub async fn net_tcp_probe(request: ProbeRequest) -> NetResult<ProbeResponse> {
     })
 }
 
+/* ---------------------------------------------------- mail, FTP and SSH -- */
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BannerRequest {
+    pub host: String,
+    pub port: u16,
+    /// "auto", "smtp", "pop3", "imap", "ftp", "ssh" or "raw".
+    #[serde(default)]
+    pub protocol: Option<String>,
+    /// Switch to TLS with STARTTLS, STLS or AUTH TLS when the server offers it.
+    #[serde(default)]
+    pub starttls: bool,
+    /// Speak TLS from the start (465, 993, 995 and 990 do by default).
+    #[serde(default)]
+    pub implicit_tls: Option<bool>,
+    #[serde(default)]
+    pub timeout_ms: Option<u64>,
+}
+
+#[derive(Debug, Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct BannerLine {
+    /// "server" or "client".
+    pub from: &'static str,
+    pub text: String,
+    pub at_ms: f64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BannerTls {
+    pub protocol: String,
+    pub cipher: String,
+    pub chain: Vec<String>,
+    pub trusted: bool,
+    pub trust_error: Option<String>,
+    /// Upgraded with STARTTLS (rather than TLS from the start).
+    pub upgraded: bool,
+}
+
+#[derive(Debug, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct SshAlgorithms {
+    pub kex: Vec<String>,
+    pub host_key: Vec<String>,
+    pub ciphers: Vec<String>,
+    pub macs: Vec<String>,
+    pub compression: Vec<String>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BannerResponse {
+    pub address: String,
+    pub proxy: Option<String>,
+    pub protocol: String,
+    pub banner: String,
+    pub transcript: Vec<BannerLine>,
+    pub tls: Option<BannerTls>,
+    pub ssh: Option<SshAlgorithms>,
+    pub elapsed_ms: f64,
+}
+
+#[derive(Clone, Copy)]
+enum Style {
+    /// "250-…" lines up to "250 …" (SMTP, FTP).
+    Coded,
+    Single,
+    /// "+OK" then lines up to "." (POP3 CAPA).
+    Dotted,
+    Tagged(&'static str),
+}
+
+struct Talk<S> {
+    io: tokio::io::BufReader<S>,
+    log: Vec<BannerLine>,
+    started: Instant,
+    limit: Duration,
+}
+
+impl<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin> Talk<S> {
+    fn note(&mut self, from: &'static str, text: String) {
+        if self.log.len() < 400 {
+            self.log.push(BannerLine {
+                from,
+                text,
+                at_ms: millis(self.started),
+            });
+        }
+    }
+
+    async fn line(&mut self) -> NetResult<String> {
+        use tokio::io::AsyncBufReadExt;
+        let mut raw = Vec::new();
+        let read = timeout(
+            self.limit,
+            (&mut self.io).take(8192).read_until(b'\n', &mut raw),
+        )
+        .await
+        .map_err(|_| fail("timeout", "The server stopped answering."))?
+        .map_err(|error| fail("io", format!("The connection broke: {error}")))?;
+        if read == 0 {
+            return Err(fail("closed", "The server closed the connection."));
+        }
+        let text = String::from_utf8_lossy(&raw)
+            .trim_end_matches(['\r', '\n'])
+            .to_string();
+        self.note("server", text.clone());
+        Ok(text)
+    }
+
+    async fn send(&mut self, text: &str) -> NetResult<()> {
+        self.note("client", text.to_string());
+        let stream = self.io.get_mut();
+        timeout(self.limit, async {
+            stream.write_all(format!("{text}\r\n").as_bytes()).await?;
+            stream.flush().await
+        })
+        .await
+        .map_err(|_| fail("timeout", "The server stopped reading."))?
+        .map_err(|error| fail("io", format!("The connection broke: {error}")))
+    }
+
+    async fn reply(&mut self, style: Style) -> NetResult<Vec<String>> {
+        let mut lines = vec![self.line().await?];
+        match style {
+            Style::Single => {}
+            Style::Coded => {
+                let code: String = lines[0].chars().take(3).collect();
+                while lines.len() < 200 {
+                    let last = lines.last().expect("one line");
+                    if last.len() >= 4 && last.starts_with(&code) && last.as_bytes()[3] == b' ' {
+                        break;
+                    }
+                    if last.len() == 3 && last == &code {
+                        break;
+                    }
+                    lines.push(self.line().await?);
+                }
+            }
+            Style::Dotted => {
+                if lines[0].starts_with("+OK") {
+                    while lines.len() < 200 && lines.last().map(String::as_str) != Some(".") {
+                        lines.push(self.line().await?);
+                    }
+                }
+            }
+            Style::Tagged(tag) => {
+                while lines.len() < 200
+                    && !lines
+                        .last()
+                        .is_some_and(|line| line.starts_with(&format!("{tag} ")))
+                {
+                    lines.push(self.line().await?);
+                }
+            }
+        }
+        Ok(lines)
+    }
+}
+
+struct Script {
+    greeting: Style,
+    caps: (&'static str, Style),
+    starttls: (&'static str, Style, &'static str),
+    quit: (&'static str, Style),
+}
+
+fn script(protocol: &str) -> Option<Script> {
+    Some(match protocol {
+        "smtp" => Script {
+            greeting: Style::Coded,
+            caps: ("EHLO benchtop.invalid", Style::Coded),
+            starttls: ("STARTTLS", Style::Coded, "220"),
+            quit: ("QUIT", Style::Coded),
+        },
+        "ftp" => Script {
+            greeting: Style::Coded,
+            caps: ("FEAT", Style::Coded),
+            starttls: ("AUTH TLS", Style::Coded, "234"),
+            quit: ("QUIT", Style::Coded),
+        },
+        "pop3" => Script {
+            greeting: Style::Single,
+            caps: ("CAPA", Style::Dotted),
+            starttls: ("STLS", Style::Single, "+OK"),
+            quit: ("QUIT", Style::Single),
+        },
+        "imap" => Script {
+            greeting: Style::Single,
+            caps: ("A1 CAPABILITY", Style::Tagged("A1")),
+            starttls: ("A2 STARTTLS", Style::Tagged("A2"), "A2 OK"),
+            quit: ("A3 LOGOUT", Style::Tagged("A3")),
+        },
+        _ => return None,
+    })
+}
+
+/// The protocol a well-known port speaks, and whether it starts with TLS.
+pub fn protocol_for_port(port: u16) -> (&'static str, bool) {
+    match port {
+        21 => ("ftp", false),
+        990 => ("ftp", true),
+        22 | 2222 => ("ssh", false),
+        25 | 587 | 2525 => ("smtp", false),
+        465 => ("smtp", true),
+        110 => ("pop3", false),
+        995 => ("pop3", true),
+        143 => ("imap", false),
+        993 => ("imap", true),
+        _ => ("raw", false),
+    }
+}
+
+fn inspector(provider: Arc<CryptoProvider>) -> Arc<Inspector> {
+    let platform: Option<Arc<dyn ServerCertVerifier>> =
+        rustls_platform_verifier::Verifier::new(provider.clone())
+            .ok()
+            .map(|verifier| Arc::new(verifier) as Arc<dyn ServerCertVerifier>);
+    Arc::new(Inspector {
+        platform,
+        provider,
+        chain: Mutex::new(Vec::new()),
+        verdict: Mutex::new(None),
+        stapled: AtomicBool::new(false),
+    })
+}
+
+/// Makes a TLS handshake over `stream`, recording the certificate chain and the verdict.
+async fn tls_over<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
+    stream: S,
+    host: &str,
+    limit: Duration,
+    upgraded: bool,
+) -> NetResult<(tokio_rustls::client::TlsStream<S>, BannerTls)> {
+    let provider = provider();
+    let inspector = inspector(provider.clone());
+    let config = rustls::ClientConfig::builder_with_provider(provider)
+        .with_protocol_versions(rustls::DEFAULT_VERSIONS)
+        .map_err(|error| fail("invalid", error.to_string()))?
+        .dangerous()
+        .with_custom_certificate_verifier(inspector.clone())
+        .with_no_client_auth();
+    let name = ServerName::try_from(host.to_string())
+        .map_err(|_| fail("invalid", format!("{host} is not a valid server name.")))?;
+    let tls = timeout(
+        limit,
+        tokio_rustls::TlsConnector::from(Arc::new(config)).connect(name, stream),
+    )
+    .await
+    .map_err(|_| fail("timeout", "The TLS handshake took too long."))?
+    .map_err(|error| fail("tls", format!("The TLS handshake failed: {error}")))?;
+    let (_, session) = tls.get_ref();
+    let protocol = match session.protocol_version() {
+        Some(rustls::ProtocolVersion::TLSv1_3) => "TLS 1.3".to_string(),
+        Some(rustls::ProtocolVersion::TLSv1_2) => "TLS 1.2".to_string(),
+        Some(other) => format!("{other:?}"),
+        None => "unknown".to_string(),
+    };
+    let cipher = session
+        .negotiated_cipher_suite()
+        .map(|suite| format!("{:?}", suite.suite()))
+        .unwrap_or_default();
+    let chain = inspector
+        .chain
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner())
+        .iter()
+        .map(|der| B64.encode(der))
+        .collect();
+    let (trusted, trust_error) = match inspector
+        .verdict
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner())
+        .clone()
+    {
+        Some(Ok(())) => (true, None),
+        Some(Err(reason)) => (false, Some(reason)),
+        None => (false, Some("the server sent no certificate".to_string())),
+    };
+    Ok((
+        tls,
+        BannerTls {
+            protocol,
+            cipher,
+            chain,
+            trusted,
+            trust_error,
+            upgraded,
+        },
+    ))
+}
+
+/// Reads an SSH server's version line and the algorithms its key-exchange offer lists.
+async fn ssh_exchange<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
+    talk: &mut Talk<S>,
+) -> NetResult<(String, SshAlgorithms)> {
+    let mut banner = String::new();
+    for _ in 0..20 {
+        let line = talk.line().await?;
+        if line.starts_with("SSH-") {
+            banner = line;
+            break;
+        }
+    }
+    if banner.is_empty() {
+        return Err(fail(
+            "protocol",
+            "The server did not send an SSH version line.",
+        ));
+    }
+    talk.send("SSH-2.0-Benchtop_Check").await?;
+    let mut length = [0u8; 4];
+    timeout(talk.limit, talk.io.read_exact(&mut length))
+        .await
+        .map_err(|_| fail("timeout", "The server sent no key-exchange offer."))?
+        .map_err(|error| fail("io", error.to_string()))?;
+    let length = u32::from_be_bytes(length) as usize;
+    if !(16..=35_000).contains(&length) {
+        return Err(fail(
+            "protocol",
+            "The server's key-exchange offer has an impossible size.",
+        ));
+    }
+    let mut packet = vec![0u8; length];
+    timeout(talk.limit, talk.io.read_exact(&mut packet))
+        .await
+        .map_err(|_| fail("timeout", "The key-exchange offer was cut short."))?
+        .map_err(|error| fail("io", error.to_string()))?;
+    let padding = packet[0] as usize;
+    let payload = packet
+        .get(1..length.saturating_sub(padding))
+        .unwrap_or_default();
+    Ok((banner, parse_kexinit(payload).unwrap_or_default()))
+}
+
+/// The name lists of an SSH_MSG_KEXINIT payload.
+pub fn parse_kexinit(payload: &[u8]) -> Option<SshAlgorithms> {
+    if payload.first() != Some(&20) || payload.len() < 17 {
+        return None;
+    }
+    let mut at = 17;
+    let mut lists: Vec<Vec<String>> = Vec::new();
+    for _ in 0..8 {
+        let length = u32::from_be_bytes(payload.get(at..at + 4)?.try_into().ok()?) as usize;
+        let text = std::str::from_utf8(payload.get(at + 4..at + 4 + length)?).ok()?;
+        lists.push(
+            text.split(',')
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect(),
+        );
+        at += 4 + length;
+    }
+    let merge = |a: usize, b: usize| {
+        let mut all = lists[a].clone();
+        for name in &lists[b] {
+            if !all.contains(name) {
+                all.push(name.clone());
+            }
+        }
+        all
+    };
+    Some(SshAlgorithms {
+        kex: lists[0].clone(),
+        host_key: lists[1].clone(),
+        ciphers: merge(2, 3),
+        macs: merge(4, 5),
+        compression: merge(6, 7),
+    })
+}
+
+async fn mail_session<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin>(
+    talk: &mut Talk<S>,
+    script: &Script,
+    greet: bool,
+) -> NetResult<String> {
+    let banner = if greet {
+        talk.reply(script.greeting).await?.join("\n")
+    } else {
+        String::new()
+    };
+    let _ = talk.reply_after(script.caps.0, script.caps.1).await?;
+    Ok(banner)
+}
+
+impl<S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin> Talk<S> {
+    async fn reply_after(&mut self, command: &str, style: Style) -> NetResult<Vec<String>> {
+        self.send(command).await?;
+        self.reply(style).await
+    }
+}
+
+/// Talks to a mail, FTP or SSH server the way a client would, up to (and optionally
+/// through) STARTTLS, and reports what it says.  Nothing is logged in or sent.
+#[tauri::command]
+pub async fn net_banner(request: BannerRequest) -> NetResult<BannerResponse> {
+    let host = request.host.trim().trim_matches(['[', ']']).to_string();
+    if host.is_empty() || request.port == 0 {
+        return Err(fail("invalid", "Enter a host name and a port."));
+    }
+    let (guessed, implicit_default) = protocol_for_port(request.port);
+    let protocol = match request.protocol.as_deref() {
+        Some(p) if p != "auto" && !p.is_empty() => p.to_string(),
+        _ => guessed.to_string(),
+    };
+    let implicit = request.implicit_tls.unwrap_or(implicit_default);
+    let limit = clamp_timeout(request.timeout_ms, 10_000);
+    let started = Instant::now();
+    let (stream, address, proxy) = open(&host, request.port, limit).await?;
+    let mut tls = None;
+    let mut ssh = None;
+    let mut log;
+    let banner;
+    if implicit {
+        let (secure, details) = tls_over(stream, &host, limit, false).await?;
+        tls = Some(details);
+        let mut talk = Talk {
+            io: tokio::io::BufReader::new(secure),
+            log: Vec::new(),
+            started,
+            limit,
+        };
+        banner = match script(&protocol) {
+            Some(script) => {
+                let banner = mail_session(&mut talk, &script, true).await?;
+                let _ = talk.reply_after(script.quit.0, script.quit.1).await;
+                banner
+            }
+            None => talk.line().await.unwrap_or_default(),
+        };
+        log = talk.log;
+    } else if protocol == "ssh" {
+        let mut talk = Talk {
+            io: tokio::io::BufReader::new(stream),
+            log: Vec::new(),
+            started,
+            limit,
+        };
+        let (line, algorithms) = ssh_exchange(&mut talk).await?;
+        banner = line;
+        ssh = Some(algorithms);
+        log = talk.log;
+    } else if let Some(script) = script(&protocol) {
+        let mut talk = Talk {
+            io: tokio::io::BufReader::new(stream),
+            log: Vec::new(),
+            started,
+            limit,
+        };
+        banner = talk.reply(script.greeting).await?.join("\n");
+        let caps = talk.reply_after(script.caps.0, script.caps.1).await?;
+        let offered = caps.iter().any(|line| {
+            let upper = line.to_ascii_uppercase();
+            upper.contains("STARTTLS") || upper.contains("STLS") || upper.contains("AUTH TLS")
+        });
+        if request.starttls && offered {
+            let answer = talk
+                .reply_after(script.starttls.0, script.starttls.1)
+                .await?;
+            if answer
+                .last()
+                .is_some_and(|line| line.starts_with(script.starttls.2))
+            {
+                let Talk {
+                    io, log: earlier, ..
+                } = talk;
+                let (secure, details) = tls_over(io.into_inner(), &host, limit, true).await?;
+                tls = Some(details);
+                let mut secure_talk = Talk {
+                    io: tokio::io::BufReader::new(secure),
+                    log: earlier,
+                    started,
+                    limit,
+                };
+                let _ = mail_session(&mut secure_talk, &script, false).await?;
+                let _ = secure_talk.reply_after(script.quit.0, script.quit.1).await;
+                log = secure_talk.log;
+            } else {
+                let _ = talk.reply_after(script.quit.0, script.quit.1).await;
+                log = talk.log;
+            }
+        } else {
+            let _ = talk.reply_after(script.quit.0, script.quit.1).await;
+            log = talk.log;
+        }
+    } else {
+        // Anything else: show what the server says first, if anything, within two seconds.
+        let mut talk = Talk {
+            io: tokio::io::BufReader::new(stream),
+            log: Vec::new(),
+            started,
+            limit: limit.min(Duration::from_secs(2)),
+        };
+        let mut lines = Vec::new();
+        while lines.len() < 20 {
+            match talk.line().await {
+                Ok(line) => lines.push(line),
+                Err(_) => break,
+            }
+        }
+        banner = lines.join("\n");
+        log = talk.log;
+    }
+    log.truncate(400);
+    Ok(BannerResponse {
+        address,
+        proxy,
+        protocol,
+        banner,
+        transcript: log,
+        tls,
+        ssh,
+        elapsed_ms: millis(started),
+    })
+}
+
+/* -------------------------------------------------------------------- NTP -- */
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NtpRequest {
+    #[serde(default)]
+    pub server: Option<String>,
+    #[serde(default)]
+    pub timeout_ms: Option<u64>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NtpResponse {
+    pub server: String,
+    pub address: String,
+    /// How far this computer's clock is ahead (negative) or behind (positive) the server's.
+    pub offset_ms: f64,
+    pub delay_ms: f64,
+    pub stratum: u8,
+    pub reference: String,
+    pub leap: u8,
+    pub version: u8,
+    /// The server's time when it answered (Unix milliseconds).
+    pub server_time_ms: f64,
+}
+
+const NTP_EPOCH: f64 = 2_208_988_800.0;
+
+fn ntp_seconds(bytes: &[u8]) -> f64 {
+    let seconds = u32::from_be_bytes(bytes[..4].try_into().expect("4 bytes")) as f64;
+    let fraction = u32::from_be_bytes(bytes[4..8].try_into().expect("4 bytes")) as f64;
+    seconds + fraction / 4_294_967_296.0 - NTP_EPOCH
+}
+
+fn unix_seconds() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or_default()
+}
+
+/// The clock offset and delay from one SNTP exchange (RFC 4330), given the four times.
+pub fn ntp_offset(t1: f64, t2: f64, t3: f64, t4: f64) -> (f64, f64) {
+    (((t2 - t1) + (t3 - t4)) / 2.0, (t4 - t1) - (t3 - t2))
+}
+
+/// Asks a time server for the time once and compares it with this computer's clock.
+#[tauri::command]
+pub async fn net_ntp(request: NtpRequest) -> NetResult<NtpResponse> {
+    let server = request
+        .server
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "pool.ntp.org".to_string());
+    let limit = clamp_timeout(request.timeout_ms, 5_000);
+    let target = timeout(limit, tokio::net::lookup_host((server.as_str(), 123)))
+        .await
+        .map_err(|_| fail("timeout", format!("Looking up {server} took too long.")))?
+        .map_err(|_| fail("dns", format!("The name {server} could not be found.")))?
+        .min_by_key(|address| address.is_ipv6())
+        .ok_or_else(|| fail("dns", format!("{server} has no addresses.")))?;
+    let local: SocketAddr = if target.is_ipv6() {
+        "[::]:0".parse().expect("address")
+    } else {
+        "0.0.0.0:0".parse().expect("address")
+    };
+    let socket = UdpSocket::bind(local)
+        .await
+        .map_err(|error| fail("io", error.to_string()))?;
+    socket
+        .connect(target)
+        .await
+        .map_err(|error| fail("io", error.to_string()))?;
+    let mut packet = [0u8; 48];
+    packet[0] = 0x23; // no leap warning, version 4, client
+    let t1 = unix_seconds();
+    let stamp = t1 + NTP_EPOCH;
+    packet[40..44].copy_from_slice(&(stamp.trunc() as u32).to_be_bytes());
+    packet[44..48].copy_from_slice(&((stamp.fract() * 4_294_967_296.0) as u32).to_be_bytes());
+    socket
+        .send(&packet)
+        .await
+        .map_err(|error| fail("io", error.to_string()))?;
+    let mut answer = [0u8; 512];
+    let length = timeout(limit, socket.recv(&mut answer))
+        .await
+        .map_err(|_| {
+            fail(
+                "timeout",
+                format!("{server} did not answer (UDP port 123 may be blocked on this network)."),
+            )
+        })?
+        .map_err(|error| fail("io", error.to_string()))?;
+    let t4 = unix_seconds();
+    if length < 48 || answer[0] & 7 != 4 || answer[24..32] != packet[40..48] {
+        return Err(fail(
+            "protocol",
+            format!("{server} sent an answer that is not for this request."),
+        ));
+    }
+    let stratum = answer[1];
+    let reference = if stratum <= 1 {
+        String::from_utf8_lossy(&answer[12..16])
+            .trim_matches(char::from(0))
+            .to_string()
+    } else {
+        format!(
+            "{}.{}.{}.{}",
+            answer[12], answer[13], answer[14], answer[15]
+        )
+    };
+    if stratum == 0 {
+        return Err(fail("refused", format!("{server} refused to answer ({reference}). Try again later or choose another server.")));
+    }
+    let t2 = ntp_seconds(&answer[32..40]);
+    let t3 = ntp_seconds(&answer[40..48]);
+    let (offset, delay) = ntp_offset(t1, t2, t3, t4);
+    Ok(NtpResponse {
+        server,
+        address: target.to_string(),
+        offset_ms: offset * 1000.0,
+        delay_ms: delay * 1000.0,
+        stratum,
+        reference,
+        leap: answer[0] >> 6,
+        version: (answer[0] >> 3) & 7,
+        server_time_ms: (t3 + (t4 - t1 - (t3 - t2)) / 2.0) * 1000.0,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use tokio::net::TcpListener;
+
+    #[test]
+    fn reads_ssh_key_exchange_offers() {
+        let mut payload = vec![20u8];
+        payload.extend_from_slice(&[0u8; 16]);
+        for list in [
+            "curve25519-sha256,diffie-hellman-group14-sha256",
+            "ssh-ed25519",
+            "aes128-ctr",
+            "aes256-gcm@openssh.com",
+            "hmac-sha2-256",
+            "hmac-sha2-256",
+            "none",
+            "none,zlib@openssh.com",
+            "",
+            "",
+        ] {
+            payload.extend_from_slice(&(list.len() as u32).to_be_bytes());
+            payload.extend_from_slice(list.as_bytes());
+        }
+        payload.extend_from_slice(&[0, 0, 0, 0, 0]);
+        let found = parse_kexinit(&payload).unwrap();
+        assert_eq!(
+            found.kex,
+            vec!["curve25519-sha256", "diffie-hellman-group14-sha256"]
+        );
+        assert_eq!(found.host_key, vec!["ssh-ed25519"]);
+        assert_eq!(found.ciphers, vec!["aes128-ctr", "aes256-gcm@openssh.com"]);
+        assert_eq!(found.compression, vec!["none", "zlib@openssh.com"]);
+        assert!(parse_kexinit(&[21, 0]).is_none());
+        assert_eq!(protocol_for_port(993), ("imap", true));
+        assert_eq!(protocol_for_port(8080), ("raw", false));
+    }
+
+    #[test]
+    fn ntp_offset_and_delay() {
+        // Server clock 0.5 s ahead, 40 ms each way, 10 ms in the server.
+        let (offset, delay) = ntp_offset(100.0, 100.54, 100.55, 100.09);
+        assert!((offset - 0.5).abs() < 1e-9);
+        assert!((delay - 0.08).abs() < 1e-9);
+    }
+
+    #[tokio::test]
+    async fn talks_smtp_up_to_quit() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            socket
+                .write_all(b"220-mail.example ESMTP\r\n220 ready\r\n")
+                .await
+                .unwrap();
+            let mut buffer = [0u8; 256];
+            let n = socket.read(&mut buffer).await.unwrap();
+            assert!(String::from_utf8_lossy(&buffer[..n]).starts_with("EHLO"));
+            socket
+                .write_all(b"250-mail.example\r\n250-SIZE 1000\r\n250 8BITMIME\r\n")
+                .await
+                .unwrap();
+            let n = socket.read(&mut buffer).await.unwrap();
+            assert!(String::from_utf8_lossy(&buffer[..n]).starts_with("QUIT"));
+            socket.write_all(b"221 bye\r\n").await.unwrap();
+        });
+        let result = net_banner(BannerRequest {
+            host: "127.0.0.1".into(),
+            port,
+            protocol: Some("smtp".into()),
+            starttls: true,
+            implicit_tls: Some(false),
+            timeout_ms: Some(3000),
+        })
+        .await
+        .unwrap();
+        assert_eq!(result.banner, "220-mail.example ESMTP\n220 ready");
+        assert!(result.tls.is_none(), "STARTTLS was not offered");
+        assert!(result
+            .transcript
+            .iter()
+            .any(|line| line.text == "250 8BITMIME"));
+        assert_eq!(result.transcript.last().unwrap().text, "221 bye");
+    }
 
     #[test]
     fn reads_connect_status_lines() {

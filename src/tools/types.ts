@@ -304,10 +304,17 @@ export function defineImageTool<const T extends readonly OptionDef[]>(spec: Imag
 export interface CustomToolSpec {
   readonly kind: 'custom';
   readonly component: ComponentType<{ toolId: string }>;
+  /** The page puts the component in the frame every tool has (`data-testid="tool"`), for components that do not draw one. */
+  readonly framed?: boolean;
 }
 
 export function defineCustomTool(component: ComponentType<{ toolId: string }>): CustomToolSpec {
   return { kind: 'custom', component };
+}
+
+/** A custom tool whose component is only its workspace; the tool page adds the frame around it. */
+export function defineWorkspaceTool(component: ComponentType<{ toolId: string }>): CustomToolSpec {
+  return { kind: 'custom', component, framed: true };
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: the registry stores heterogeneous specs
@@ -347,6 +354,13 @@ export type CategoryId =
   | 'science'
   | 'labs'
   | 'electronics'
+  | 'editors'
+  | 'robotics'
+  | 'optics'
+  | 'software'
+  | 'computation'
+  | 'devices'
+  | 'office'
   | 'misc';
 
 export interface ToolEntry {

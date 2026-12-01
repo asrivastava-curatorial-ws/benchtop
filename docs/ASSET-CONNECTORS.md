@@ -1,7 +1,7 @@
 # Asset Finder connectors
 
 Asset Finder reaches each library through a connector: one JavaScript file that
-knows that library's API. The 34 built-in connectors live in
+knows that library's API. The 35 built-in connectors live in
 `src/lib/assets/connectors/`, and the same text is shown on Asset Finder's
 **Sources** tab, where any of them can be edited, tested, reset to the built-in
 code, exported and imported, and where new ones can be written from a template.

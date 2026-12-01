@@ -29,6 +29,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # Graphite, one of the bundled editors, is Rust built for WebAssembly (the same Rust as the desktop shell).
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.97.0
+          targets: wasm32-unknown-unknown
+      # The bundled editors and studios, so the end-to-end tests open them too.
+      - run: pnpm vendor
       - run: pnpm build
       # Google Chrome is preinstalled on GitHub's Ubuntu runners.
       - run: pnpm test:e2e
@@ -74,12 +81,31 @@ jobs:
       - name: Format
         working-directory: src-tauri
         run: cargo fmt --check
+      # Plain text (no colour codes) so the matcher above can read the messages, and a copy of the
+      # output whose error lines become annotations if a step fails: annotations can be read
+      # without signing in, the logs cannot.
       - name: Clippy
         working-directory: src-tauri
-        run: cargo clippy --all-targets --locked -- -D warnings
+        shell: bash
+        env:
+          CARGO_TERM_COLOR: never
+        run: |
+          set -o pipefail
+          cargo clippy --all-targets --locked -- -D warnings 2>&1 | tee ../rust-check.txt
       - name: Unit tests
         working-directory: src-tauri
-        run: cargo test --locked
+        shell: bash
+        env:
+          CARGO_TERM_COLOR: never
+        run: |
+          set -o pipefail
+          cargo test --locked 2>&1 | tee ../rust-check.txt
+      - name: Rust errors as annotations
+        if: failure()
+        shell: bash
+        run: |
+          test -f rust-check.txt || exit 0
+          grep -E '^(error|warning)(\[[^]]*\])?: |^ *--> |panicked at|^failures:|^    [a-z_:]+$|FAILED' rust-check.txt | grep -v 'generated [0-9]* warning' | head -60 | sed 's/^/::error title=Rust (${{ matrix.os }})::/'
 
   desktop:
     name: Desktop app under WebDriver (Linux)
@@ -91,6 +117,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.97.0
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -101,5 +128,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: cargo install tauri-driver --locked
+      # The bundled editors and Adminer, which the desktop checks open.
+      - run: pnpm vendor
       - run: pnpm tauri build --no-bundle
       - run: xvfb-run -a pnpm test:desktop

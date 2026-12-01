@@ -2,7 +2,7 @@
 
 <!-- Generated from src/tools/registry.ts by tests/unit/docs.test.ts. Do not edit by hand. -->
 
-Benchtop has 432 tools. All of them work without a network connection except the 11 in Online checks, Asset Finder and Web Page to PDF, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
+Benchtop has 614 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
 
 ## Format and minify
 
@@ -67,6 +67,10 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Phone Number Parser | Validate and format phone numbers for any country: type, E.164, national and international forms. | Phone parser and formatter |
 | XPath and CSS Selector Tester | Run XPath expressions or CSS selectors against HTML or XML and see what they match. | XPath tester, CSS selector tester |
 | Card Number Validator | Check payment card numbers with the Luhn algorithm and identify the network, with gateway test numbers. | Credit card validator |
+| ERD Studio | Draw tables, columns and foreign keys as an entity-relationship diagram, or read CREATE TABLE statements; check keys and types, and write PostgreSQL, MySQL or SQLite DDL, DBML, Mermaid or SVG. | Database ERD studio |
+| JSON Schema Designer | Build a JSON Schema as a tree of fields with types, formats, limits and allowed values — or infer it from an example — and get the schema, a sample document and TypeScript types, and validate documents against it. | JSON Schema visual designer |
+| Visual SQL Query Builder | Pick a table, joins, columns, aggregates, filters, grouping and sorting from your schema and see the SQL and its results on an in-memory SQLite copy. | Visual SQL query builder |
+| JSON Graph | See a JSON or YAML document as a map of cards — objects and arrays joined by their keys — like JSON Crack: fold branches, search, pan, zoom, copy paths and save SVG. | JSON Crack |
 
 ## Encode and decode
 
@@ -128,8 +132,11 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Placeholder Image | SVG placeholder images of any size and colour, as a file or data URI. | SVG placeholder generator |
 | Meta Tag Generator | Title, description, Open Graph and X/Twitter card tags for sharing previews. | Open graph meta generator |
 | Random Generator | Secure random numbers, primes, strings, list picks and shuffles, groups, IPs, ports, dates, colours, dice and coins. | Random number generator, List randomizer, Random port generator |
-| Mock Data Generator | Fictional people, addresses, companies, dates and amounts as JSON, CSV or SQL for testing. | Mock data generator |
+| Mock Data Generator | Fictional people, addresses, companies, dates and amounts as JSON, CSV or SQL for testing. | Test data generator, Mock data generator |
 | Chart Maker | Bar, line, area, pie, doughnut and scatter charts from CSV, as SVG or PNG. | Chart maker |
+| Calendar Maker | Printable month or year calendars with ISO week numbers and your holidays marked, as text, HTML or an iCalendar file. | Calendar generator |
+| Dummy File Generator | Make a file of any size — zeros, random bytes or repeated text — to test uploads, quotas, transfer speed and full disks. | Dummy file generator |
+| Iframe Generator | Embed code for a page or video (YouTube and Vimeo links converted), responsive 16:9, sandboxed and lazy-loaded. | Iframe generator |
 
 ## Text
 
@@ -158,6 +165,9 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Text Repeater | Repeat text any number of times, with separators and numbering. | Text repeater |
 | Fancy Text Styles | Bold, italic, script, double-struck, circled, full-width, small caps and upside-down Unicode text. | Unicode text styles |
 | Clipboard History | The text you copied while Benchtop runs, newest first: search it, copy a piece again or send it to a tool. Kept in memory only, and off until you turn it on. Desktop app. | Ditto, CopyQ, Windows clipboard history |
+| Kruti Dev ⇄ Unicode | Convert Hindi typed in the Kruti Dev 010 legacy font to Unicode Devanagari and back, with the ि and reph moved to their right places. | Legacy Hindi font converter |
+| Spell Checker | Check English spelling offline with a Hunspell dictionary: misspelt words underlined, with suggestions, and your own words accepted. | Spell checker |
+| Document Similarity | Compare two texts: word-overlap and shared-phrase scores, a plain verdict, and the sentences that match each other. | Document similarity checker |
 
 ## Web and network
 
@@ -171,7 +181,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | User-Agent Parser | Identify the browser, engine, operating system and device type in a User-Agent string. |  |
 | Security Headers | Build a Content-Security-Policy, HSTS and other security headers for nginx, Apache, Caddy, Express or Netlify. |  |
 | Web Server Config | Generate nginx, Apache or Caddy configuration for a static site, a single-page app or a reverse proxy. |  |
-| WireGuard Config Generator | Make a WireGuard server and client configurations with fresh keys, preshared keys, NAT rules and QR codes for phones. | WireGuard config generators |
+| WireGuard Config Generator | Make a WireGuard server and client configurations with fresh keys, preshared keys, NAT rules and QR codes for phones. | Nginx configuration designer, WireGuard config generators |
 | Mock API Server and Webhook Catcher | Run a local mock API (routes with templated JSON answers, delays and status codes, or made from an OpenAPI file), or catch and inspect the webhooks a service sends. Desktop app. | json-server, Mockoon, webhook.site, RequestBin |
 | WebSocket and SSE Client | Connect to WebSocket servers (ws:// and wss://, with headers and subprotocols) or server-sent event streams; send messages and watch every one that arrives. Desktop app. | Postman WebSocket, websocat, piesocket tester |
 | gRPC Client | Call gRPC services from .proto files or server reflection: requests as JSON, unary and streaming calls, metadata, TLS. Desktop app. | grpcurl, BloomRPC, Postman gRPC |
@@ -182,6 +192,12 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Link Unwrapper | Recover the real address behind Outlook Safe Links, Proofpoint, Google, Facebook and other redirects, and strip tracking parameters. | Outlook Safelink decoder, Redirect link decoder |
 | IP Address Converter | IPv4 and IPv6 in decimal, hex, binary and mapped forms; IP ranges to CIDR blocks; random IPv6 ULA prefixes. | IPv4 address converter, IPv4 range expander, IPv6 ULA generator |
 | MAC Address Lookup | Find the manufacturer of a MAC address from the bundled IEEE registry, and generate random or prefixed addresses. | MAC address lookup, MAC address generator |
+| Packet Capture Inspector | Open .pcap and .pcapng files from Wireshark or tcpdump: packet list, filters, conversations, protocol hierarchy and the DNS, TLS and HTTP names seen. Nothing is captured or sent. | Network packet file inspector |
+| Firewall Rule Visualiser | Read iptables-save, nftables or ufw rules into chains and a diagram, trace a test packet to the rule that decides it, and spot shadowed or risky rules. | Firewall rule visualiser |
+| LAN Chat | Chat, send files, talk, video call and share your screen with other Benchtop users on the same network — found automatically or added by address. No server or account; end-to-end encrypted, with safety numbers to verify who you reached. | LANChat |
+| Network Topology Editor | Place routers, switches, firewalls, Wi-Fi, servers, kiosks, cameras and controllers, link them, give them addresses, and check the plan for duplicates and devices stranded on the wrong subnet. Exports inventory CSV, Mermaid and SVG. | Network topology editor |
+| IP Geolocation (offline) | Find the country, region, city and network of IP addresses using a DB-IP or MaxMind .mmdb database you import — lookups never leave this computer. | IP location |
+| API Client | Build and send HTTP requests in collections and folders, as in Postman or Insomnia: environments and {{variables}}, Basic, Bearer, API key, Digest, OAuth 2.0 and AWS Signature auth, JSON, form, multipart, file and GraphQL bodies, pre-request and test scripts with the pm API, a collection runner with CSV or JSON data, history, cookies and code snippets. Imports Postman, Insomnia, OpenAPI, HAR and cURL; exports for Postman and Insomnia. Sends from the desktop app. | Postman, Insomnia, Bruno, Hoppscotch |
 
 ## Online checks
 
@@ -189,7 +205,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | --- | --- | --- |
 | Website Status | Is a site up or down? Status, redirects, response time, IP, certificate expiry, title and security headers for one or many addresses. | Website down checker, HTTP status checker, Redirect checker, HTTP headers checker |
 | SSL Certificate Checker | Expiry date, trust, covered names, chain, protocol, cipher and TLS 1.2/1.3 support for any host and port, singly or in bulk. | SSL checker, SSL expiry checker, TLS checker |
-| Domain WHOIS and Expiry | Registrar, registration and expiry dates, status codes, name servers and DNSSEC from RDAP or WHOIS, for one domain or a list. | WHOIS lookup, Domain expiry checker, Domain age checker, RDAP lookup |
+| Domain WHOIS and Expiry | Registrar, registration and expiry dates, status codes, name servers and DNSSEC from RDAP or WHOIS, for one domain or a list. | WHOIS lookup, Domain expiry checker, Domain age checker, RDAP lookup, Domain availability checker |
 | DNS Lookup | Query A, AAAA, MX, TXT, NS, SOA, CAA, PTR, DS, DNSKEY and more from any resolver, over UDP, TCP or HTTPS, with dig-style output. | DNS lookup, MX lookup, NS lookup, Reverse DNS, CNAME lookup, TXT lookup, DNSSEC check |
 | DNS Propagation | Ask 40 public resolvers around the world for a record and see on a map which already return the new value. | DNS propagation checker |
 | IP Lookup | Your public IP, or any address: reverse DNS, network owner, ASN, allocated block and abuse contact from RDAP. | What is my IP, IP WHOIS, ASN lookup, Domain to IP |
@@ -198,12 +214,30 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Broken Link Checker | Fetch a page and test every link, image, script and stylesheet on it; broken and redirected ones first. | Broken link checker |
 | HTTP Request | Send GET, POST, PUT or DELETE requests with headers and a body, and inspect the status, timing, headers and response. | Online REST client |
 | Website Copier | Copy a website into a folder to browse offline, like HTTrack: pages, pictures, styles and scripts, with links rewritten, within the limits you set. | HTTrack, wget --mirror, SiteSucker |
+| Mail, FTP & SSH Server Test | Talk to an SMTP, IMAP, POP3, FTP or SSH server: its greeting and capabilities, STARTTLS and the certificate, SSH algorithms — without logging in. | SMTP test, FTP test, SSH test, Mail server test |
+| Crawler IP Verifier | Check whether an IP that claims to be Googlebot, Bingbot, Applebot and others really is, by reverse and forward DNS as the search engines document. | Crawler IP verifier |
+
+## Device tests
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| Keyboard Tester | Press every key and see which work, which stick, and how many can be held at once (rollover and ghosting), with each key's code. | Keyboard test |
+| Mouse Tester | Check every mouse button, double-click timing, scrolling and how often the pointer reports its position. | Mouse test |
+| Gamepad Tester | See every axis and button of connected game controllers live, with analogue values and a rumble test. | Gamepad test |
+| Monitor Tester | Full-screen colour fields for dead and stuck pixels, gradients for banding and 1-pixel checks for sharpness, with the screen's size, scaling, gamut, HDR and measured refresh rate. | Monitor test, Screen resolution |
+| Speaker Tester | Left, right and both channels, a 20 Hz–20 kHz sweep, pink noise and a polarity check for wiring. | Speaker test |
+| Webcam & Microphone Tester | Preview any camera with its resolution and frame rate, save a still, and watch the microphone level — nothing recorded or sent. | Webcam test, Microphone test |
+| Touch & Stylus Tester | Draw with fingers or a pen to check multi-touch, pressure, tilt and twist, and how many touches the screen takes at once. | Touch screen test |
+| Storage Speed Test | Measure a drive's sequential read and write speed and random 4 KB IOPS with a temporary file. | Storage speed test |
+| Clock Check | Compare this computer's clock with an internet time server (NTP) and see the offset, delay and stratum. | Clock accuracy test |
+| WebRTC Leak Check | See which network addresses WebRTC offers to pages on this computer, without contacting any server. | WebRTC leak test |
+| Processor & Graphics | Logical processors, memory class, graphics renderer, WebGL and WebGPU support, and a quick single- and multi-thread speed test. | CPU/GPU info |
 
 ## Open media libraries
 
 | Tool | What it does | Replaces |
 | --- | --- | --- |
-| Asset Finder | Search 34 open libraries at once (Wikimedia Commons, Openverse, Internet Archive, Europeana, the Met, Smithsonian, NASA, Freesound, Gutenberg, Sketchfab, Poly Haven, FreeCAD parts, Iconify, Fontsource and more) for pictures, films, stereo 3D and 360° video, sound, books, 3D models, CAD, textures, icons and fonts. Filter by licence, see what each allows for your use and in India, and download into a library with a credit line for every asset. Each library’s connector can be edited, tested or written anew in the app. | Open Asset Finder, Openverse, Unsplash and Pexels apps, Freesound, Sketchfab downloads, Poly Haven, Iconify, Google Fonts downloads |
+| Asset Finder | Search 35 open libraries at once (Wikimedia Commons, Openverse, Internet Archive, Europeana, the Met, Smithsonian, NASA, Freesound, Gutenberg, Sketchfab, Poly Haven, FreeCAD parts, Iconify, Fontsource and more) for pictures, films, stereo 3D and 360° video, sound, books, 3D models, CAD, textures, icons and fonts. Filter by licence, see what each allows for your use and in India, and download into a library with a credit line for every asset. Each library’s connector can be edited, tested or written anew in the app. | Open Asset Finder, Openverse, Unsplash and Pexels apps, Freesound, Sketchfab downloads, Poly Haven, Iconify, Google Fonts downloads |
 | Asset Credits | List everything Asset Finder saved, with each licence checked against how you will use it (free show, ticketed show, print, web) and the copyright term in India, and make credits for panels, film end credits and websites as text, Markdown, HTML or CSV. Offline. | Creative Commons attribution builders, Spreadsheets of picture credits |
 
 ## DevOps and config
@@ -219,6 +253,41 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Git Workbench | Browse a repository: commits with their graph and diffs, two branches compared, and merge conflicts resolved side by side. Merges three versions of any text. | gitk, Meld, KDiff3, git mergetool, Sourcetree (browsing) |
 | .gitignore Generator | Build a .gitignore from templates for languages, frameworks, editors and operating systems. |  |
 | Semver Checker | Sort version numbers and test them against npm-style ranges such as ^1.2 or &gt;=2 &lt;3. |  |
+| Kubernetes Topology | Draw how manifests connect: ingresses, services, workloads, config maps, secrets, volumes and autoscalers, with checks for broken selectors, missing references and risky container settings. | Kubernetes topology designer |
+| Terraform Architecture | Read Terraform or OpenTofu files into a dependency drawing and creation order, check references, variables and secrets, and format the code like terraform fmt. | Terraform architecture designer |
+| Container Image Inspector | Open a docker save or OCI image archive: layers and the commands that made them, largest files, space wasted by later layers, configuration and warnings. | Container image inspector |
+| Linux Package Inspector | Look inside .deb, .rpm, AppImage and Flatpak files: package fields, dependencies, maintainer scripts, file lists with permissions, and sandbox permissions. | Linux package inspector |
+| Release Packaging Wizard | Generate packaging files for Tauri, Electron or a plain binary: bundle settings, desktop entry, AppStream metadata, a Flatpak manifest and a GitHub Actions release workflow. | Release packaging wizard |
+| CI/CD Pipeline Designer | Check GitHub Actions workflows and GitLab CI files — missing needs, cycles, unpinned actions, script injection, timeouts — see the job graph, and convert between the two. | CI/CD pipeline designer |
+| Docker Compose Editor | Edit services, ports, volumes, environment, networks, health checks and dependencies as forms; get compose.yaml, a diagram, and checks for port clashes, cycles, unpinned images and secrets in the file. | Docker Compose visual editor |
+
+## Software engineering
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| AST Explorer | Parse JavaScript or JSON into its syntax tree: an outline with line and column of every node, or ESTree JSON. | Abstract syntax tree explorer |
+| Compiler Explorer | Compile C, C++, Rust or Go with the compilers on this computer and read the assembly, filtered like Compiler Explorer, at any optimisation level. | Compiler and assembly explorer |
+| Regex Debugger | Step through how a regular expression matches: every attempt and backtrack, capture groups, catastrophic-backtracking warnings and a railroad diagram. | Visual regular expression debugger |
+| SQL Plan Visualiser | Explain a query against a schema in built-in SQLite, or read PostgreSQL EXPLAIN output, as a plan tree with costs, timing and index advice. | SQL execution plan visualiser |
+| Database Schema Compare | Compare two SQL schemas: added, removed and changed tables, columns, indexes and views, with the ALTER script for SQLite, PostgreSQL or MySQL. | Database schema comparison |
+| Migration Designer | Turn the difference between the current and desired schema into reviewed up and down migrations for Flyway, golang-migrate, Liquibase or Alembic. | Database migration designer |
+| AsyncAPI Designer | Write AsyncAPI 2 or 3 documents and get checks, HTML documentation and example messages for every channel and operation. | AsyncAPI specification designer |
+| Protocol Buffers Editor | Check and format .proto files, generate TypeScript types and JSON Schema, and decode or encode protobuf messages offline. | Protocol Buffers schema editor |
+| Binary Format Designer | Describe a binary file format in Kaitai Struct YAML and parse files with it straight away: offsets, values, enums and a coloured byte map. | Binary format designer |
+| WebAssembly Inspector | Disassemble .wasm modules to WAT with WABT, validate them, and list sections, imports, exports and memories. | WebAssembly inspector |
+| WebAssembly Playground | Assemble WAT or load a .wasm file and call its functions in an isolated sandbox with no file or network access, a time limit and minimal WASI output. | WebAssembly playground |
+| Code Dependency Graph | Map which files import which across a project ZIP (JS/TS, Python, Go, Rust, C/C++, Java and more): cycles, orphans, outside packages, DOT and Mermaid. | Code dependency visualiser |
+| Code Complexity | Lizard-style metrics for every function: cyclomatic complexity, lines of code, tokens, parameters and nesting, with limits you set. | Code complexity analyser |
+| Call Graph | Which functions call which, across files: entry points, leaves, recursion, and a drawing you can export as DOT or Mermaid. | Call graph visualiser |
+| API Contract Tester | Check recorded requests and responses (HAR or JSON) against an OpenAPI document: paths, methods, parameters, statuses and body schemas, with coverage. | API contract testing (offline) |
+| SBOM Generator | Build a CycloneDX or SPDX software bill of materials from lockfiles in many ecosystems, or open an existing SBOM as a table. | SBOM generator and viewer |
+| Dependency Vulnerability Check | Match a lockfile against an offline OSV advisory export: affected versions, CVE aliases, severity and the version that fixes each one. | Dependency vulnerability checker |
+| Licence Compatibility | Read SPDX licence expressions for each component and see which fit your product's licence, linking and distribution, with the duties each brings. | Software licence compatibility |
+| systemd Timer Designer | Write OnCalendar= schedules or convert cron lines, see the next runs, and get matching .timer and .service units with install commands. | Crontab and systemd timer designer |
+| Finite Automata Designer | Define a DFA or NFA (or start from a regular expression), test words step by step, convert to a DFA, minimise it, turn it back into a regular expression and draw the state diagram. | Finite automata designer |
+| Grammar Playground | Write a grammar in PEG (Peggy), W3C EBNF or ANTLR 4 and parse text with it straight away: parse tree, precise syntax errors and railroad diagrams of every rule. | Parser and grammar playground |
+| Git Simulator | Type git commands — commit, branch, switch, merge, rebase, cherry-pick, reset, revert, tag — in a safe sandbox and watch the commit graph change, with exercises. | Git history simulator |
+| Binary Structure Visualiser | Lay a Kaitai Struct description over a file's hex: every field coloured, clickable and named, with its offset, size and value. | Binary structure visualiser |
 
 ## CSS generators
 
@@ -251,6 +320,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Blob Generator | Random organic shapes as SVG, optionally animated. | Blob Generator |
 | Wave Generator | Layered SVG waves for section dividers. | Wave Generator |
 | Sunburst Generator | Radiating ray patterns as CSS or SVG. | Sunburst Generator |
+| CSS Inliner | Move the rules in &lt;style&gt; blocks onto the elements they style, by specificity, for e-mail newsletters; media queries and :hover stay in a &lt;style&gt; block. | CSS inliner |
 
 ## Colour
 
@@ -301,6 +371,8 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Perspective Fix | Straighten a page, poster, label or whiteboard photographed at an angle by dragging its four corners, with an option to brighten the paper. | Document scanner apps (manual corners) |
 | Dither and Halftone | Turn photos into dithered pixel art (Floyd–Steinberg, Atkinson, Bayer) in retro palettes, or into newspaper and comic halftone dots in one ink or CMYK. | ditherit, Halftone generators |
 | Paste Image | Paste a screenshot or copied picture and save it as PNG, JPEG, WebP or AVIF, or copy it as a data URL. | Paste-to-file sites |
+| Image Processing Pipeline | Chain OpenCV-style operations as a node graph — greyscale, blur, thresholds, Sobel and Canny edges, morphology, blends and blob counting — with a preview at every step. | Image processing pipeline, Rete.js |
+| Table from Picture | Read a photographed or scanned table with offline OCR and rebuild its rows and columns, ready to correct and save as CSV. | Tables from scans to CSV |
 
 ## Mobile app design
 
@@ -315,6 +387,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Android Pixel Calculator | Convert between dp, px, sp, in, mm and pt for any screen density. | Android Pixel Calculator |
 | KaiOS Manifest Maker | Write manifest.webapp for KaiOS 2.5 and manifest.webmanifest for KaiOS 3, with languages and permissions, checked against the KaiStore limits. | KaiOS Manifest Convertor |
 | Android Button Maker | Design a button and get the shape-drawable XML. | Android Button Maker |
+| APK Permission Inspector | Decode an APK's binary AndroidManifest.xml: permissions (sensitive ones flagged), exported components, intent filters, SDK levels, signatures and risky flags. | Application permission inspector |
 
 ## Print and typography
 
@@ -338,11 +411,15 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Face Blur | Find faces and blur, pixelate or cover them; remove boxes or draw your own before saving. | SnapOtter Face Blur |
 | Object Eraser | Paint over people, wires or text in a photo and fill the gap from the surroundings. | SnapOtter Object Eraser |
 | Text Recognition (OCR) | Read English and Hindi text from pictures and scanned PDFs, and make scans searchable. Works offline, also in a browser. | SnapOtter OCR, Optical Character Recognition |
-| Transcription and Subtitles | Turn speech in English, Hindi and 97 other languages into text, SRT or WebVTT subtitles with Whisper, on this computer; can translate into English. | SnapOtter Transcription |
+| Transcription and Subtitles | Turn speech in English, Hindi and 97 other languages into text, SRT or WebVTT subtitles with Whisper, on this computer; can translate into English. | SnapOtter Transcription, Whisper dictation |
 | Text to Speech | Read text aloud with Piper voices in English, Hindi, Malayalam and Nepali, on this computer, and save it as WAV. | Piper, online text-to-speech sites |
-| Text Translator | Translate typed text, OCR results, documents and subtitles offline with models on this computer, set up in a click: IndicTrans2 for English and India’s 22 scheduled languages; M2M-100, NLLB-200 or MADLAD-400 for Arabic, Chinese, Japanese, Russian and hundreds more; or any Hugging Face translation model you add. A local chat model such as Ollama works too. Lists, headings and line breaks stay in place, and subtitles keep their times. It also types Roman letters into the scripts of 35 languages, with on-screen keyboards for 40, and converts any Indian script into another or into IAST, ISO 15919 or ITRANS. | Google Translate, Bhashini, DeepL, Google Input Tools, Aksharamukha |
+| Text Translator | Translate typed text, OCR results, documents and subtitles offline with models on this computer, set up in a click: IndicTrans2 for English and India’s 22 scheduled languages; M2M-100, NLLB-200 or MADLAD-400 for Arabic, Chinese, Japanese, Russian and hundreds more; or any Hugging Face translation model you add. A local chat model such as Ollama works too. Lists, headings and line breaks stay in place, and subtitles keep their times. It also types Roman letters into the scripts of 35 languages, as they sound in Indian ones with the IndicXlit model, with on-screen keyboards for 40, and converts any Indian script, or names in Roman letters, into another or into IAST, ISO 15919 or ITRANS. | Google Translate, Bhashini, DeepL, Google Input Tools, Aksharamukha |
 | Video Dubbing | Turn a video into another language: transcribe its speech, translate the lines with IndicTrans2 (set up on this computer in one click), another local AI server or by hand, voice them with Piper at the right times, and save subtitles, the voice-over or the video with its new soundtrack. | Media Localiser, online video translators |
 | AI Models | Download, import or remove the AI engine and models the AI tools use, and see their licences and sizes. |  |
+| Token Counter | Count and see the tokens of a prompt or document with OpenAI's tokenizers (o200k, cl100k, p50k, r50k), offline. | AI tokenizer |
+| AI Cost & VRAM Calculator | GPU memory to run or fine-tune a model (weights, KV cache, overhead) and API cost per request, day, month and year from the prices you enter. | AI cost calculator, VRAM calculator |
+| Chat Text Tools | Clean text copied out of chat apps (speaker labels, citation marks, "Copy code" lines, invisible characters) and convert conversations between plain text, OpenAI messages, JSONL, ShareGPT, ChatML and Llama 3. | Chat text cleaner, ChatML converter |
+| AI Image Metadata Check | Read the metadata AI image tools leave — Stable Diffusion parameters, ComfyUI workflows, NovelAI, Midjourney, Firefly, IPTC AI flags — and whether Content Credentials (C2PA) are present. | AI image metadata checker |
 
 ## PDF
 
@@ -378,6 +455,19 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Certificates, Badges and Labels | Mail merge from a spreadsheet: certificates, ID cards, name badges and address labels with photos, logos, QR codes and barcodes, saved as one print-ready PDF. | Certifier, Canva bulk create, Avery Design & Print, Word mail merge |
 | Web Page to PDF | Paste web addresses and save the pages as PDFs, made by the browser installed on this computer (Chrome, Edge, Chromium or Brave). Desktop app; uses the network. | PDFCrowd, web2pdfconvert, Print Friendly & PDF |
 
+## Study and office
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| Notebooks | KJots-style notebooks: books inside books, Markdown pages, search across every page, and import or export KJots .book files, Markdown and HTML. Kept on this computer. | KJots-style notes |
+| Kanban Board | Columns of cards with priorities, due dates, tags and work-in-progress limits; drag or use the arrow keys to move cards, and run a 25-minute focus timer that logs time on a card. | Kanban / Pomodoro |
+| Thinking Tools | All 25 untools.co frameworks as worksheets: Eisenhower and impact–effort matrices, decision matrix, issue trees, Ishikawa fishbones, Minto pyramid, abstraction laddering, connection circles with loop detection, concept maps, Zwicky box, Cynefin, OODA, six hats, SBI and more — with drawings and Markdown. | untools thinking tools |
+| Citation Maker | Format articles, books and web pages in APA 7, MLA 9, Chicago, Harvard, IEEE or Vancouver, or export BibTeX and RIS for Zotero, Mendeley and EndNote. | Citation generator |
+| Flashcards | Decks of cards studied with spaced repetition (SM-2): only what is due comes up, rated Again, Hard, Good or Easy; import and export CSV/TSV for Anki. | Flashcards |
+| Exam & Study Planner | Enter exams with dates, difficulty and hours needed; get a day-by-day revision plan, warnings when time runs short, a weekly timetable and a calendar file. | Timetable / exam planner |
+| Time Tracker | Start and stop timers per project and task, with weekly totals by project and day and CSV export. | Time tracker |
+| GST Invoice | Make tax invoices with Indian GST: HSN/SAC codes, CGST + SGST or IGST worked out from the states, GSTIN check digits, amount in words, and a printable page. | Invoice with GST |
+
 ## Files and folders
 
 | Tool | What it does | Replaces |
@@ -398,13 +488,37 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Graphviz (DOT) Viewer | Draw Graphviz DOT graphs with the real Graphviz layout engine, live as you type; save SVG or PNG. | GraphvizOnline, Edotor |
 | SQL to ER Diagram | Paste CREATE TABLE statements and get an entity-relationship diagram with keys and relationships, or the Mermaid code for it. | dbdiagram.io (from SQL), drawSQL |
 | OpenAPI Viewer | Read OpenAPI 3 and Swagger 2 documents as a browsable API reference with parameters, bodies, responses and schemas; export Markdown. | Swagger Editor (viewing), Redocly preview |
-| HAR Viewer | Open HTTP Archive files from browser developer tools: requests, timings waterfall, headers and bodies, with filters. | Google HAR Analyzer |
+| HAR Viewer | Open HTTP Archive files from browser developer tools: requests, timings waterfall, headers and bodies, with filters. | HTTP archive timeline, Google HAR Analyzer |
 | Hex Viewer | Look inside any file byte by byte: offsets, hex and text, search for text or bytes, and read values as integers, floats and dates. | HexEd.it (viewing) |
 | SQLite Browser | Open SQLite databases or load CSV files as tables, run any SQL, and export results as CSV or JSON. | DB Browser for SQLite (browsing), online CSV SQL tools |
 | 3D Model and G-code Viewer | Turn and zoom STL, OBJ, PLY, glTF and GLB models, and preview 3D-printer and CNC G-code toolpaths coloured by height. | viewstl.com, NC Viewer |
 | 3D Model Toolbox | Measure a 3D model, repair it for printing (holes, flipped faces, doubled triangles), simplify it, check it against your printer, and convert between STL, 3MF, OBJ, PLY and GLB. | MeshLab (basics), Netfabb Basic, Meshmixer (repair), online STL repair and conversion sites |
 | Code Screenshot | Turn code into a clean picture with syntax colours, a window frame and a background, for slides and posts. | Carbon, ray.so |
 | D3.js Editor | Write D3.js code and see the chart beside it, with your own CSV, TSV and JSON files read by d3.csv and the rest instead of the network: bar, line and donut charts, force-directed networks, trees and transitions, run in a sealed frame. Save SVG, PNG, or a web page with the data inside it. | Observable notebooks (D3 sketches), bl.ocks.org, CodePen (D3 sketches) |
+
+## Editors and studios
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| AudioMass Audio Editor | Cut, copy, fade, normalise, apply effects and record audio on a waveform, then export MP3, WAV or FLAC. AudioMass, bundled. | AudioMass |
+| Motionity Motion Graphics | Keyframe text, shapes, pictures and video on a timeline with easing, masks and filters, and export a video or GIF. Motionity, bundled. | Motioning / Motionity |
+| SVG-Edit Vector Editor | Draw and edit SVG with paths, shapes, text, layers, gradients and the source view. SVG-Edit, bundled. | SVG-Edit, Gravit Designer-style editor |
+| GrapesJS Page Builder | Build web pages by dragging blocks, style them visually, and export the HTML and CSS. GrapesJS with its web page, forms and export plugins, bundled. | GrapesJS, Craft.js |
+| three.js Editor | Compose 3D scenes: import glTF, OBJ, FBX and STL models, set materials, lights and cameras, add scripts, and export. The three.js editor, bundled. | Three.js Editor |
+| SculptGL | Sculpt 3D meshes with brushes, multiresolution and symmetry, paint them, and export OBJ, PLY or STL. SculptGL, bundled. | SculptGL |
+| Graphite Vector and Raster Editor | Vector and raster graphics with a node graph behind every layer: shapes, pen, text, gradients, boolean operations, brushes, effects and procedural designs that stay editable. Graphite, built from source for Benchtop with open-licensed icons. | Graphite editor |
+| Pascal 3D Building Editor | Design buildings in 3D: walls, slabs, ceilings, roofs, stairs, doors, windows and furniture, level by level, with measurements and IFC. Pascal Editor, bundled; projects stay on this computer. | Pascal Editor |
+| OpenCut Video Editor | Edit videos on a multi-track timeline: cut, split, trim and arrange clips, add text, stickers, effects and sound, change speed, and export MP4 or WebM. OpenCut Classic, bundled; projects and media stay on this computer. | OpenCut, CapCut-style editor |
+| TSL Node Editor | Build three.js shading-language (TSL) materials by connecting nodes, with a live preview. Needs WebGPU for some nodes. | TSL Node Editor |
+| Excalidraw | Hand-drawn style diagrams and engineering sketches with shapes, arrows, text and a library; kept between visits and exported as PNG, SVG or .excalidraw. | Excalidraw |
+| Swagger Editor (OpenAPI Designer) | Write OpenAPI 2 and 3 documents with validation and a live reference view. “Try it out” is turned off, so nothing is sent. | OpenAPI specification designer |
+| Adminer Database Manager | Manage MySQL, MariaDB, PostgreSQL, SQLite, SQL Server, Oracle, MongoDB and more with Adminer and its plugins, served by this computer’s PHP. Desktop app. | Adminer |
+| Procedural Materials | Build tileable PBR materials from nodes — noise, cells, bricks, gradients, levels and blends — into colour, roughness, height and normal maps, with a lit preview and PNG export. | Material Maker |
+| 3D Paint | A Paint 3D-style scene maker: drop in shapes and text, move, turn and stretch them with handles, paint them matte, glossy or metal, import models, and export GLB, STL, OBJ or a picture. | Paint 3D-style editor |
+| Floor Planner | Draw walls on a metric grid, add doors, windows and furniture, read room areas, and look round the plan in 3D; export SVG, GLB or JSON. | OpenPlan3D |
+| p5.js Playground | Creative coding with p5.js: write setup() and draw(), run it beside the code, and save the canvas as PNG. Bundled, offline. | p5.js playground |
+| Paper.js Playground | Vector graphics scripting with Paper.js paths, shapes and animation; save SVG or PNG. Bundled, offline. | Paper.js |
+| Blockly Playground | Programming with blocks: loops, logic, maths, text, lists, variables and functions, run straight away — for students and first-time programmers. Bundled, offline. | Blockly |
 
 ## Files, video and audio
 
@@ -420,6 +534,8 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Media Info | Everything about a video or audio file: container, length, bit rates, every stream’s codec, resolution, frame rate, colour and HDR, audio channels, subtitles, chapters and tags. Uses FFprobe. | MediaInfo |
 | Screen and Voice Recorder | Record the screen, a window or a browser tab with your voice, or just the microphone, and save the recording; nothing is uploaded. | Online screen recorders, Voice recorder sites |
 | Subtitle Studio | Fix and convert subtitles: SRT, WebVTT, SBV and ASS; shift or re-time for another frame rate, wrap lines, end overlaps, and flag subtitles too fast to read. | Subtitle Edit (basic fixes), Online subtitle converters |
+| SWF Inspector | Look inside Flash SWF files like SWFTools: header, stage, frames and every tag (swfdump), embedded pictures, sounds and data as a ZIP (swfextract), and the readable text (swfstrings). | SWFTools |
+| Flash Player | Play old Flash SWF games, animations and e-learning with the bundled Ruffle emulator — offline, with networking switched off. | Ruffle Flash player |
 
 ## Recipe (CyberChef)
 
@@ -441,13 +557,15 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Algebra Solver | Solve polynomial equations of any degree (complex roots included), simplify, expand, differentiate and evaluate expressions, with LaTeX. | Symbolab (basic), Mathway (basic) |
 | Percentage Calculator | Percent of, percentage change, increase, decrease and GST in one place. | Percentage calculator |
 | ETA Calculator | When will a job finish? Time left and finish time from progress so far. | ETA calculator |
-| Benchmark Statistics | Mean, median, spread and relative speed for benchmark runs, as a Markdown table. | Benchmark builder |
+| Benchmark Statistics | Mean, median, spread and relative speed for benchmark runs, as a Markdown table. | Benchmarking workbench, Benchmark builder |
 | Stopwatch and Timer | Stopwatch with laps, countdown timer and Pomodoro cycles, with a sound when time is up. | Chronometer |
 | Unit Converter | Over 1,250 units in 119 quantities, from length and pressure to viscosity, radiation dose, lab results, Indian land units, yarn counts, paper weights and gold purity. Type “5 bigha (UP) in acres” or pick units; see the value in every unit at once. | Unit converter, Temperature converter, Engineering ToolBox unit converters, convertunits.com |
 | Date Calculator | Days, weeks, months and working days between dates, or a date plus or minus days, workdays, months or years. | Date calculator, Days between dates |
 | Time Sheet Calculator | Total hours worked from start and end times with breaks, overtime and pay. | Time sheet calculator |
 | Coordinates Converter | Convert latitude and longitude between decimal, DMS, UTM, geohash and Plus Codes, and measure distance and bearing. | Coordinates converter |
 | Time Zone Planner | See one time in many places and find meeting hours that fall in everyone’s working day, with daylight saving handled. | timeanddate.com meeting planner, World Time Buddy |
+| JSXGraph Playground | Interactive geometry, function plots and sliders with JSXGraph — drag points and watch constructions update; save the board as SVG. Bundled, offline. | JSXGraph |
+| Dates & Times | For each date, time or year: ISO week number and day of the year, how long ago or ahead, 12-hour ⇄ 24-hour (military) time, and leap years. | Week number, Time ago calculator, Military time converter, Leap year checker |
 
 ## Science and maps
 
@@ -462,6 +580,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Molecule Viewer | Type a SMILES string or open a PDB, XYZ, Molfile, SDF or MOL2 file to see the molecule drawn in 2D and turning in 3D, with its formula, mass and drug-likeness numbers; click atoms to measure bonds and angles. | Jmol, MolView, PubChem 3D viewer |
 | Map Viewer (GeoJSON, KML, GPX) | See GeoJSON, TopoJSON, KML, KMZ, GPX, TCX and CSV point files on an offline map, with lengths, areas, track distance, climb, time and height profiles; save as GeoJSON, KML, GPX or CSV. | geojson.io, GPX viewers, KML to GPX converters, mapshaper (viewing) |
 | Data Logger | Record what a sensor or instrument sends over a serial or USB port, every reading with its time; watch it live, calibrate channels, add notes, and save as CSV, SQLite or Parquet. | CoolTerm capture, PLX-DAQ, SerialPlot logging, Tera Term log |
+| Fluid Flow Sandbox | Stir dye into water, draw walls and run a wind tunnel past a cylinder, plate or slit; watch wakes and vortex shedding as dye, speed or vorticity. | Fluid flow sandbox |
 
 ## Simulation labs
 
@@ -475,6 +594,26 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Biology Lab | Population growth (exponential, logistic and harvested, with the maximum sustainable yield); predator and prey cycles (Lotka–Volterra) with their phase loops; epidemics as SIR or SEIR models with vaccination and herd immunity; enzyme kinetics with competitive, non-competitive and uncompetitive inhibitors and Lineweaver–Burk fits to your data; a Hodgkin–Huxley neuron firing action potentials; and diffusion and osmosis across a membrane. | Ecology and epidemiology simulators, Enzyme kinetics calculators, PhET (neuron, diffusion) |
 | Mechanism Simulator | Draw a planar linkage from ground pivots, pin joints, bars, cranks and sliders, or start from a classic (four-bar, slider-crank, quick return, Scotch yoke, Hoekens, Peaucellier–Lipkin, Watt, Jansen’s Strandbeest leg), and run it. Trace coupler curves; plot the position, velocity and acceleration of any joint; see the degrees of freedom, Grashof type and transmission angle of a four-bar, the stroke and quick-return time ratio, and where a linkage locks. Save designs, the motion as CSV and the drawing as SVG. | mechsim.app (linkages), mechsimulator.com (mechanisms), Linkage (David Rector) |
 
+## Computation and quality
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| Numerical Methods Lab | Compare methods side by side: bisection, Newton and secant root finding; trapezoid, Simpson, Gauss and Romberg integration; finite differences; interpolation; and Euler, Heun and RK4 for ODEs. | Numerical methods laboratory |
+| Equation System Solver | Type equations as you would write them; linear systems get the exact solution (or the free variables, or a least-squares compromise) and nonlinear ones are solved by Newton's method from many starts. | Equation system solver |
+| Optimisation Workbench | Linear and integer programmes by the simplex method and branch and bound, or nonlinear problems with constraints, written as plain maximize / subject to text, with the feasible region drawn for two unknowns. | Optimisation workbench |
+| Monte Carlo Simulation | Describe uncertain inputs with distributions (normal, uniform, triangular, PERT…) and a formula; get the output distribution, percentiles, the chance of missing limits and which inputs matter most. | Monte Carlo simulation |
+| Design of Experiments | Build full and fractional factorials, Plackett–Burman, Box–Behnken, central composite, Latin hypercube and Taguchi designs in real units, then estimate effects from your results. | Experimental design tool |
+| Statistical Process Control | Control charts (X̄-R, X̄-S, I-MR, p, np, c, u) with Western Electric rule checks, and process capability Cp, Cpk, Pp and Ppk. | Statistical process control |
+| Fault Tree Analysis | Write AND, OR and voting gates over basic events; get the exact top-event probability, minimal cut sets, single points of failure, importance measures and a drawing. | Fault tree editor |
+| Weibull Analysis | Fit failure times (with suspended units) to a Weibull distribution by maximum likelihood or rank regression: shape, scale, B-lives, MTTF, reliability and a probability plot. | Weibull analysis |
+| Signal Processing Workbench | Generate or paste a signal, then take its spectrum, filter it (FIR or IIR), convolve or correlate it with another, find its envelope or resample it. | Signal processing workbench |
+| Heat Transfer Simulator | Layered walls (U-value and temperature profile), lumped cooling of small bodies, straight fins, and transient 2-D conduction in a plate by finite differences. | Heat transfer simulator |
+| Electromagnetic Field Visualiser | Place point charges and current-carrying wires to draw field lines over the potential or field strength, with exact values at a probe point. | Electromagnetic field visualiser |
+| Dimensional Analysis | Give each variable a unit or quantity to find its dimensions, the Buckingham π groups, and whether an equation is dimensionally consistent. | Dimensional analysis checker |
+| Curve Fitting Workbench | Fit lines, polynomials, exponentials, power laws, logistic, Gaussian, sine and saturation curves, or your own formula, with parameter errors, R², AICc model comparison and residuals. | Curve fitting workbench |
+| Measurement Uncertainty | GUM uncertainty budget for a measurement model: sensitivity coefficients, contributions, effective degrees of freedom and expanded uncertainty, checked by Monte Carlo. | Engineering uncertainty calculator |
+| FMEA Worksheet | Failure mode and effects analysis: effects, causes and controls rated for severity, occurrence and detection, with RPN, priorities, before-and-after ratings, a Pareto chart and CSV. | Failure mode analysis (FMEA) |
+
 ## Electronics and circuits
 
 | Tool | What it does | Replaces |
@@ -487,6 +626,43 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Filter Designer | Design Butterworth, Chebyshev and Bessel low-pass, high-pass, band-pass and band-stop filters as op-amp stages with part values and schematics, LC ladders, or digital IIR and FIR filters with C and Python code; gain, phase and step plots. | Analog Devices Filter Wizard, TI Filter Design Tool, Okawa filter calculators, scipy.signal.butter |
 | Serial Plotter | Plot the numbers an Arduino, ESP32 or other board prints on a serial port, live, in the Arduino Serial Plotter format with named values; pause, zoom the window and save as CSV. | Arduino Serial Plotter, SerialPlot, BetterSerialPlotter |
 | Smith Chart | Plot a load on a Smith chart with its reflection, VSWR, return loss and mismatch loss; see it move along a line; and get every two-element L matching network with part values. | Smith V4, online Smith chart tools, L-network calculators |
+| Gerber and Drill Viewer | View the Gerber (RS-274X) and Excellon drill files of a circuit board, one by one or from the ZIP sent to the board house: layers in colour, board size and drill counts. | Gerber and Excellon viewer |
+| PCB Stack-up and Impedance | Plan a 2- to 8-layer board stack-up and estimate microstrip, stripline and differential impedance, the trace width for a target and the propagation delay. | PCB stack-up designer |
+| Pinout Reference | Pin diagrams of common chips, transistors, regulators, modules and boards (555, op-amps, 74HC595, ATmega328P, ATtiny85, Raspberry Pi, Pico, ESP32, Arduino Uno) with pins found by name. | Electronic component pinout |
+| Timing Diagram (WaveJSON) | Draw digital timing diagrams from WaveDrom’s WaveJSON: clocks, levels, buses with values, gaps and arrows between events, saved as SVG. | Digital timing diagram editor |
+| Register Map Editor | Describe a peripheral’s registers and bit fields in YAML (or open a CMSIS-SVD file): bit-field diagrams, overlap checks and a C header with offsets and masks. | Register map editor |
+| Interrupt Priority Visualiser | Simulate nested interrupts with Cortex-M style preemption and sub-priorities: who interrupts whom, worst waiting times and a timeline. | Interrupt priority visualiser |
+| PWM Designer | Prescaler, top and compare values for a PWM frequency and duty on AVR, STM32 and other timers, resolution, dead time, RC-filter ripple and channel waveforms. | PWM signal designer |
+| Power Supply Designer | First-cut buck, boost, inverting and linear regulator designs: duty cycle, inductor, capacitors, peak currents, losses and efficiency. | Power supply designer |
+| Battery Pack Designer | Series-parallel layout for a pack from its cells: voltage window, capacity, energy, current limits, sag, heat, mass and BMS settings. | Battery pack designer |
+| Heat Sink Calculator | Junction temperature and the heat sink a part needs: thermal resistance budget, package and mounting, and an estimate for a finned sink in still or moving air. | Heat sink calculator |
+| Motor Selection | Torque, speed, reflected inertia and power for a screw, belt, rotary or conveyor load, with advice on stepper, servo, BLDC or induction motors. | Motor selection assistant |
+| Stepper Motion Profile | Trapezoidal and jerk-limited S-curve moves: phase times, top speed, step rates for the microstepping and drive, plots and a CSV of the profile. | Stepper motion profile generator |
+| USB Descriptor Inspector | Decode saved USB device, configuration, interface, endpoint, HID and CDC descriptors from hex, with consistency checks. | USB descriptor file inspector |
+| Firmware File Inspector | Look inside Intel HEX, UF2, ELF and raw firmware: memory map, CRC-32, start address, UF2 family, ELF sections, flash and RAM use and the largest symbols; turn HEX or UF2 into .bin. | Firmware file inspector |
+| Wiring Harness Designer | Describe connectors, cables and connections in WireViz-style YAML and get a wiring diagram with wire colours and a bill of materials. | Wiring harness designer |
+| EEPROM Image Editor | Edit EEPROM and flash images byte by byte, sized for 24Cxx parts and AVR EEPROM: read values as integers, floats or text, fill and search, compute sums and CRCs, and save binary, Intel HEX, S-record or a C array. | EEPROM image editor |
+| Breadboard Designer | Place resistors, LEDs, capacitors, transistors, pots, buttons and DIP chips on a full-size breadboard, wire them up, and see the nets — with checks for shorted rails, shorted parts, reversed parts and LEDs without a resistor. | Breadboard wiring designer |
+| Datasheet Library | Keep component datasheets on this computer with part numbers, makers, categories and tags, search the text of every page, and read them here. | Datasheet library |
+| Virtual Instrument Lab | Build instruments the way LabVIEW does: a front panel of knobs, sliders, switches, gauges, LEDs and charts, and a block diagram of nodes wired by data flow that runs as a timed loop. Signal generators, FFT spectrum, statistics, filters, PID, simulated tanks and rooms, serial ports (Arduino, ESP32), the microphone as a sound-card oscilloscope, CSV logging and alarms. Diagrams save as files. | LabVIEW-style virtual instruments |
+
+## Robotics and control
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| Robot Arm Kinematics | Forward and inverse kinematics of serial arms from a DH table (two- and three-link, SCARA and six-axis examples): every inverse solution found, the reachable workspace and the arm drawn. | Forward and inverse kinematics |
+| Robot Trajectory Planner | Smooth joint or axis trajectories through timed waypoints (quintic, cubic or straight), with speed and acceleration checks and a CSV at the controller’s rate. | Robot trajectory planner |
+| PID Tuner and Simulator | Tune a PID loop on a first-order-plus-dead-time, second-order or integrating process with SIMC, IMC, Ziegler–Nichols or Cohen–Coon, and see the step response, overshoot and settling. | PID controller tuner / simulator |
+| Control System Designer | Bode, Nyquist and root-locus plots of an open-loop transfer function, gain and phase margins, closed-loop poles and the step response. | Control system designer |
+| State-space Model Editor | A, B, C, D matrices: eigenvalues, stability, controllability and observability, the transfer function, a step response and pole placement by state feedback. | State-space model editor |
+| Petri Net Simulator | Places, tokens and transitions in plain text: fire sequences, find deadlocks and bounds by exploring every reachable marking, and see the net. | Petri net simulator |
+| Conveyor Line Simulator | Simulate conveyors feeding stations with random arrivals and processing times: throughput, time through the line, busy and blocked time, refused items and queues. | Conveyor system simulator |
+| Sensor Fusion Playground | Compare a complementary filter and a Kalman filter fusing an accelerometer and a gyroscope on simulated or your own data: errors, drift and the bias found. | Sensor fusion playground |
+| State Machine Designer | Write states and transitions with events, guards and actions; see the diagram, simulate a sequence of events, find unreachable or stuck states, and export C/Arduino, XState or Mermaid. | State machine designer |
+| Sequential Function Chart | IEC 61131-3 SFC with steps, N/S/R/P/L/D actions, parallel branches and transition conditions: simulate against timed inputs, see the chart and generate Structured Text. | Sequential function chart editor |
+| Digital Twin Dashboard | Wire simulated sensors or recorded CSV data through formulas, smoothing and alarms into live gauges, trends, readouts and lamps — a node-graph dashboard for trying out monitoring designs. | Digital twin dashboard builder, React Flow |
+| Servo Choreography | Keyframe several servos on one timeline with linear, smooth or stepped moves, preview the motion, and export an Arduino sketch for the Servo library or a PCA9685 board. | Servo choreography editor |
+| URDF Editor | Build a robot description from links and joints with forms, check that it is a proper tree, move every joint in a 3D preview, and open or save URDF XML for ROS. | URDF editor |
 
 ## Calculator library
 
@@ -500,6 +676,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Math Calculators | Triangles, circles and solids, quadratic equations, proportions, logarithms, slopes and polygons. | Omni Calculator Math |
 | Statistics Calculators | Z-scores, confidence intervals, sample size, margin of error, combinations and probabilities. | Omni Calculator Statistics |
 | Construction Calculators | Concrete, bricks, tiles, paint, flooring cost, roof pitch, gravel, timber, tanks and stairs. | Omni Calculator Construction |
+| Civil Engineering Calculators | IS 456 beam steel and column capacity, footing size, bearing capacity, earth pressure, Manning and Hazen–Williams flow, road curves, earthwork, concrete mixes, plaster and water demand. | Engineering calculator expansion |
 | Conversion Calculators | Fuel economy, pace and speed, temperature, cups to grams, screen size and shoe sizes. | Omni Calculator Conversion |
 | Everyday Life Calculators | Appliance electricity cost, trip fuel cost, unit prices, marks and CGPA, gas cylinders and battery life. | Omni Calculator Everyday Life |
 | Food Calculators | Recipe scaling, calories from macros, pizza value, coffee and rice ratios, baking pans and brines. | Omni Calculator Food |
@@ -519,6 +696,26 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Screen Size Calculator | Width, height and diagonal for any aspect ratio, and equivalent sizes in other shapes at the same height, width or area. | ProjectorCentral screen size calculator |
 | Projector Edge Blending | Plan a grid of overlapping projectors: total resolution, canvas size, overlap in pixels, spacing, throw and brightness. |  |
 | Timecode Calculator | Add and subtract SMPTE timecodes and convert between timecode, frames and real time at 23.976 to 60 fps, drop-frame included. | Timecode calculators |
+
+## Optics, light and sound
+
+| Tool | What it does | Replaces |
+| --- | --- | --- |
+| Laser Beam Propagation | Gaussian beam size along the path: Rayleigh range, divergence, beam parameter product, intensity, and the focused spot and depth of focus after a lens. | Laser beam propagation simulator |
+| Lens Assembly Designer | Paraxial design of multi-element lenses from their surfaces: focal lengths, principal planes, f-number, imaging, and a ray drawing. | Lens assembly designer, Optical bench designer |
+| Interferometer Simulator | Fringe patterns of Michelson, Mach–Zehnder and Fabry–Pérot interferometers, with order, fringe spacing, free spectral range and finesse. | Interferometer simulator |
+| Camera Lens Calculator | Angle of view, scene size, crop factor and equivalent focal length for a sensor and lens, the focal length for a scene, and detail per pixel. | Camera lens calculator |
+| Depth of Field | Near and far limits of sharp focus, hyperfocal distance and diffraction blur for a sensor, focal length, aperture and distance. | Depth-of-field visualiser |
+| IES and LDT Photometric Viewer | Open IES LM-63 and EULUMDAT files: polar intensity curves, peak intensity, flux from the distribution, beam and field angles. | IES/LDT photometric viewer |
+| Illumination Layout | Grid of luminaires in a room: illuminance map on the work plane, average, uniformity, spacing ratio, and the lumen method count. | Illumination layout calculator |
+| LED Colour Mixing | Mix RGB, RGBW and tunable-white LED channels: resulting chromaticity, CCT and Duv on a CIE diagram, and levels for a white on the black-body line. | LED optical mixing simulator |
+| Spectral Colour Analyser | From a light source’s spectrum: CIE xy and uv, correlated colour temperature, Duv, peak and dominant wavelength. | Spectral colour analyser |
+| Loudspeaker Enclosure Designer | Sealed and vented boxes from a driver’s Thiele–Small parameters: volume, tuning, port length and air speed, −3 dB point and response. | Loudspeaker enclosure designer |
+| Speaker Crossover Designer | Passive two-way crossovers from 1st to 4th order (Butterworth, Linkwitz–Riley): component values, L-pad and the filter responses. | Speaker crossover designer |
+| Room Acoustics | Reverberation time by band (Sabine and Eyring) from the room’s surfaces, the Schroeder frequency and every room mode, with clashing axial modes flagged. | Room acoustics simulator |
+| Acoustic Treatment | How much absorption a room needs for its use, the area of panels to add, and the reverberation time before and after by band. | Acoustic treatment calculator |
+| Audio DSP Filter Designer | Biquad IIR (low-, high-, band-pass, notch, peaking and shelving EQ) and windowed-sinc FIR filters: coefficients, C code and the frequency response. | Audio DSP filter designer |
+| Microphone Array Simulator | Polar patterns of single microphones and of line and circular delay-and-sum arrays steered to a direction, with directivity and grating-lobe warnings. | Microphone array simulator |
 
 ## Electrical and power
 
@@ -541,7 +738,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Ohm's Law Calculator | Enter any two of voltage, current, resistance and power to get the other two. |  |
 | EV Charging Calculator | Charging time and cost for a vehicle battery, and the supply needed for a group of AC or DC chargers. |  |
 | Data Centre Power | IT load, UPS modules with redundancy, cooling and facility power from rack density and PUE, with yearly energy cost. |  |
-| Resistor and Capacitor Codes | Resistor colour bands both ways, SMD resistor codes (including EIA-96), capacitor markings and the nearest E-series values. | Digi-Key and Mouser code calculators |
+| Resistor and Capacitor Codes | Resistor colour bands both ways, SMD resistor codes (including EIA-96), capacitor markings and the nearest E-series values. | Encoder configuration calculator, Digi-Key and Mouser code calculators |
 | Serial Monitor | Talk to Arduino, ESP32, GPS and other devices on a serial (COM) port as text or hex, with timestamps, DTR and RTS. | Arduino Serial Monitor, online Web Serial terminals |
 
 ## Batteries, UPS and solar
@@ -576,6 +773,26 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Tap Drill Size | Tap drill for metric, UNC, UNF and pipe threads, the percentage of thread, and sizes for cutting and forming taps. |  |
 | Tool Life (Taylor) | Tool life against cutting speed by Taylor's equation, from one or two tests, with minimum-cost and maximum-output speeds. |  |
 | Sheet Metal Bending | Bend allowance, bend deduction, K-factor, flat blank length, press-brake force and V-die width. |  |
+| GD&T Feature Control Frame | Build a geometric tolerance frame (ISO 1101 / ASME Y14.5) with its symbol, zone, modifiers and datums, check it for common mistakes, read what it means, and save it as SVG. | GD&T designer |
+| Tolerance Stack-up | Add up a chain of toleranced dimensions by worst case, RSS and Monte Carlo, with the share each dimension contributes, the chance of falling outside the limits and Cpk. | Tolerance stack-up analyser |
+| Finger-joint Box Maker | Design a laser-cut box with finger joints (inside or outside size, material thickness, kerf, with or without a lid) and save the cutting SVG. | Parametric enclosure designer |
+| Sheet Metal Flat Pattern | Unfold a bent sheet-metal profile: bend allowances and deductions from the K-factor, the flat length, bend-line positions and a drawing of the flat blank. | Sheet-metal unfolding |
+| 2D Plate Stress (FEA) | A plane-stress finite element model of a plate, with an optional hole, fixed edges and loads: displacements, von Mises stress map and a beam-theory comparison. | 2D finite element analyser |
+| Truss and Frame Analyser | Analyse 2D trusses and frames by the stiffness method: nodes, members, supports, point and distributed loads give reactions, member forces, moments and the deflected shape. | Truss and frame analyser |
+| Panel Cut List Optimiser | Lay out parts on stock sheets for a panel saw (straight-through cuts) or a CNC router, allowing for kerf, trim and grain, with the cutting list and the waste. | Panel cut-list optimiser |
+| Four-bar Linkage Synthesis | Design a four-bar linkage that generates a function y = f(x) through three Chebyshev precision points (Freudenstein’s equation), with Grashof, error and transmission-angle checks. | Four-bar linkage synthesiser |
+| Kinematic Chain (DH) Designer | Describe a serial chain with Denavit-Hartenberg parameters and see every joint frame, the tool pose, manipulability and top and side views. | Kinematic chain designer |
+| Spring Designer | Compression, extension and torsion springs: rate, stresses with the Wahl factor against the wire’s strength, solid length, buckling, surge frequency and a drawing. | Spring visual designer |
+| ISO Fits and Tolerances | Hole and shaft limits for ISO 286 fits (H7/g6, H7/p6, …): deviations, limits of size, clearance or interference, and a zone diagram. | ISO fits and tolerances explorer |
+| Bearing Selection | The dynamic and static load ratings a bearing needs for the loads, speed, life, reliability and conditions, and the life of a catalogue candidate (ISO 281). | Bearing selection assistant |
+| Thread Profile Designer | Basic dimensions of ISO metric, Unified and trapezoidal threads: pitch, minor and pitch diameters, stress area, tap drill and proof load, with a profile drawing. | Thread and fastener designer |
+| Rotor Balancing | Two-plane (dynamic) and single-plane balancing of rotating masses: correction masses and angles, and the unbalance force at speed. | Mechanism balancing calculator |
+| Vibration Spectrum Analyser | FFT of a vibration recording: spectrum, peaks with orders of running speed, RMS, crest factor, kurtosis and the ISO 10816 zone. | Vibration spectrum analyser |
+| Drawing Checker (DXF) | Check an ASCII DXF drawing for missing units, scale mismatches, undefined or empty layers, zero-length and duplicate lines, open profiles, overridden dimensions and stray text heights. | Engineering drawing checker |
+| Sketch & Extrude CAD | Sketch rectangles, circles, slots and polygons, extrude them or cut them away, see the solid in 3D, and export STL for printing or an OpenSCAD script. | SketchForge 3D |
+| STL Slicer | Slice an STL into layers with perimeters and line infill and write G-code for an FDM printer, with a layer preview, filament use and print time. | Kiri:Moto |
+| Maker.js Playground | Script 2D drawings for laser cutters, CNC routers and plotters with Maker.js models, and save SVG or DXF in millimetres. Bundled, offline. | Maker.js |
+| JSCAD Playground | Script-based parametric CAD with JSCAD: primitives, booleans, extrusions and transforms in JavaScript, a 3D preview, and STL export. Bundled, offline. | JSCAD, CascadeStudio |
 
 ## HVAC and building
 
@@ -608,19 +825,23 @@ Benchtop has 432 tools. All of them work without a network connection except the
 
 ## Coverage of the original web tools
 
-737 web tools map onto Benchtop tools:
+946 web tools map onto Benchtop tools:
 
 | Web tool | Benchtop tool |
 | --- | --- |
 | .htaccess Generator | Config File Generator |
+| 2D finite element analyser | 2D Plate Stress (FEA) |
 | 3-Phase Power Calculator | Power Converter (kW, kVA, Amps, hp) |
 | abcjs editor | Sheet Music Writer |
+| Abstract syntax tree explorer | AST Explorer |
+| Acoustic treatment calculator | Acoustic Treatment |
 | Acrobat Add Printer Marks | Print Production Studio |
 | Acrobat compare files | PDF Compare |
 | Acrobat Preflight (basic checks) | PDF Print Preflight |
 | Acrobat Pro redaction | PDF Studio |
 | Acrobat Reader comments | PDF Reader |
 | Add line numbers | Text Cleaner |
+| Adminer | Adminer Database Manager |
 | Adobe Fill & Sign (filling) | PDF Form Filler |
 | Adobe Fill & Sign (signing) | PDF Signer |
 | Advanced IP Scanner | LAN Scanner |
@@ -628,6 +849,9 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | AES encryption and decryption | AES Encryption |
 | After Effects (simple motion) | Animation Studio (Theatre.js) |
 | AhaSlides | Live Quiz |
+| AI cost calculator | AI Cost & VRAM Calculator |
+| AI image metadata checker | AI Image Metadata Check |
+| AI tokenizer | Token Counter |
 | Aksharamukha | Text Translator |
 | Analog Devices Filter Wizard | Filter Designer |
 | Android Asset Studio launcher icons | App Icon Maker |
@@ -639,16 +863,21 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Animation | Animation |
 | anime.js documentation playground | anime.js Editor |
 | Ansible Playbook Generator | Config File Generator |
+| API contract testing (offline) | API Contract Tester |
 | App Mockup | Store Graphics Maker |
 | appicon.co | App Icon Maker |
 | AppLaunchpad | Store Graphics Maker |
 | Apple Shortcuts and Automator (text files) | Workflow Builder |
+| Application permission inspector | APK Permission Inspector |
 | Arduino Serial Monitor | Serial Monitor |
 | Arduino Serial Plotter | Serial Plotter |
 | Argon2 hash | Password Hashing |
 | ASCII art text generator | ASCII Art Text |
 | ASCII to Text Converter | ASCII ↔ Text |
 | ASN lookup | IP Lookup |
+| AsyncAPI specification designer | AsyncAPI Designer |
+| Audio DSP filter designer | Audio DSP Filter Designer |
+| AudioMass | AudioMass Audio Editor |
 | Avery Design & Print | Certificates, Badges and Labels |
 | AVIF Converter | Image Converter |
 | Avro viewers | Parquet and Avro Viewer |
@@ -669,19 +898,25 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Basic auth generator | Basic Auth Header |
 | Basic Commands - Ubuntu/Windows | Command Cheat Sheet |
 | Batch file processing | Workflow Builder |
+| Battery pack designer | Battery Pack Designer |
 | BBCode to HTML | BBCode ↔ HTML |
 | Bcrypt | Password Hashing |
+| Bearing selection assistant | Bearing Selection |
 | Benchmark builder | Benchmark Statistics |
+| Benchmarking workbench | Benchmark Statistics |
 | BetterSerialPlotter | Serial Plotter |
 | Bhashini | Text Translator |
 | bigtext tools | Large Type |
 | BIMI checker | Email DNS Check |
 | Binary Calculator | Binary Calculator |
+| Binary format designer | Binary Format Designer |
+| Binary structure visualiser | Binary Structure Visualiser |
 | Binary Translator | Binary ↔ Text |
 | BIP39 passphrase generator | BIP39 Mnemonic |
 | bl.ocks.org | D3.js Editor |
 | BLAKE3 hash | Hash and HMAC |
 | Blob Generator | Blob Generator |
+| Blockly | Blockly Playground |
 | BloomRPC | gRPC Client |
 | Blynk-style panels over serial | Instrument Panel |
 | Bookbinder | Booklet and Zine Imposer |
@@ -693,34 +928,48 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Box Shadow | Box Shadow |
 | Boxy SVG | Vector Editor |
 | Braille translators (grade 1) | Braille Translator |
+| Breadboard wiring designer | Breadboard Designer |
 | Breadcrumb Schema Generator | Config File Generator |
 | Broken link checker | Broken Link Checker |
+| Bruno | API Client |
 | Bulk Rename Utility | Bulk Rename |
 | Cable Size Calculator | Cable Size and Voltage Drop |
 | Calcpad | Calcpad Worksheet |
 | Calculator apps | Scientific Calculator |
+| Calendar generator | Calendar Maker |
+| Call graph visualiser | Call Graph |
 | Cam design software (basic) | Cams, Geneva Drive and Gear Trains |
+| Camera lens calculator | Camera Lens Calculator |
 | Canva bulk create | Certificates, Badges and Labels |
 | Canva resumes | Resume Builder |
+| CapCut-style editor | OpenCut Video Editor |
 | Carbon | Code Screenshot |
+| CascadeStudio | JSCAD Playground |
 | Case Converter | Case Converter |
 | Certifier | Certificates, Badges and Labels |
 | Changelog Generator | Config File Generator |
 | Character Map | Glyph Browser |
 | Chart maker | Chart Maker |
+| Chat text cleaner | Chat Text Tools |
+| ChatML converter | Chat Text Tools |
 | checkov | Kubernetes, Compose, Terraform and Dockerfile Checker |
 | ChemicalAid | Chemistry Solver |
 | Chemistry problem solvers (basic) | Chemistry Solver |
 | Chroma key in OBS, Shotcut and DaVinci Resolve (simple shots) | Green Screen Editor |
 | Chronometer | Stopwatch and Timer |
+| CI/CD pipeline designer | CI/CD Pipeline Designer |
 | CircleCI Config Generator | Config File Generator |
 | Circuit Breaker Size Calculator | Circuit Breaker Size |
 | CircuitLab (DC, transient and AC analysis) | Circuit Simulator |
+| Citation generator | Citation Maker |
 | ClearCalcs beam | Beam Calculator |
+| Clock accuracy test | Clock Check |
 | Cloud Build Config Generator | Config File Generator |
 | Cloud Run Config Generator | Config File Generator |
 | CloudFormation Template Generator | Config File Generator |
 | CNAME lookup | DNS Lookup |
+| Code complexity analyser | Code Complexity |
+| Code dependency visualiser | Code Dependency Graph |
 | Code for Email | Email Link Builder |
 | CodeCogs Equation Editor | Equation Editor (LaTeX) |
 | CodePen (anime.js sketches) | anime.js Editor |
@@ -732,18 +981,26 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Color Shades Generator | Colour Shades |
 | Color Swapper | Colour Replacer |
 | ColorBrewer | Palette Library |
+| Compiler and assembly explorer | Compiler Explorer |
 | Connection String Builder | Config File Generator |
+| Container image inspector | Container Image Inspector |
+| Control system designer | Control System Designer |
 | convertunits.com | Unit Converter |
 | ConvertX | File Converter |
+| Conveyor system simulator | Conveyor Line Simulator |
 | Coolors palettes (curated) | Palette Library |
 | CoolTerm capture | Data Logger |
 | Coordinates converter | Coordinates Converter |
 | CopyQ | Clipboard History |
 | CORS Policy Generator | Config File Generator |
+| CPU/GPU info | Processor & Graphics |
+| Craft.js | GrapesJS Page Builder |
+| Crawler IP verifier | Crawler IP Verifier |
 | Create Booklet | Booklet and Zine Imposer |
 | Creative Commons attribution builders | Asset Credits |
 | Credit card validator | Card Number Validator |
 | Cron Expression Generator | Cron Expression |
+| Crontab and systemd timer designer | systemd Timer Designer |
 | CSS Animation Kit | Animation |
 | CSS Beautifier | CSS Formatter |
 | CSS Border Radius Generator | Border Radius |
@@ -753,6 +1010,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | CSS Gradient | Gradient Generator |
 | CSS Gradient Generator | Gradient Generator |
 | CSS Grid Generator | Grid |
+| CSS inliner | CSS Inliner |
 | CSS Media Query | Media Query |
 | CSS minify and beautify | CSS Formatter |
 | CSS selector tester | XPath and CSS Selector Tester |
@@ -766,15 +1024,22 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Cubic Bezier Generator | Cubic Bezier |
 | cURL to Code Converter | cURL to Code |
 | cURL to Fetch Converter | cURL to Code |
+| Curve fitting workbench | Curve Fitting Workbench |
 | Custom scripts | Plugins |
 | Customer Acquisition Cost (CAC) Calculator | CAC Calculator |
 | CyberChef | Recipe |
 | Czkawka | Duplicate File Finder |
+| Database ERD studio | ERD Studio |
+| Database migration designer | Migration Designer |
+| Database schema comparison | Database Schema Compare |
+| Datasheet library | Datasheet Library |
 | Date calculator | Date Calculator |
 | Days between dates | Date Calculator |
 | DB Browser for SQLite (browsing) | SQLite Browser |
 | dbdiagram.io (from SQL) | SQL to ER Diagram |
 | DeepL | Text Translator |
+| Dependency vulnerability checker | Dependency Vulnerability Check |
+| Depth-of-field visualiser | Depth of Field |
 | Derivative calculator | Calculus Solver |
 | Desmos (basic plotting) | Graphing Calculator |
 | Device information | Device Information |
@@ -782,7 +1047,10 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | diff-pdf | PDF Compare |
 | diff2html | Patch Viewer |
 | Digi-Key and Mouser code calculators | Resistor and Capacitor Codes |
+| Digital timing diagram editor | Timing Diagram (WaveJSON) |
+| Digital twin dashboard builder | Digital Twin Dashboard |
 | Dillinger | Markdown Editor |
+| Dimensional analysis checker | Dimensional Analysis |
 | ditherit | Dither and Halftone |
 | Ditto | Clipboard History |
 | DKIM checker | Email DNS Check |
@@ -791,28 +1059,38 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | DNS propagation checker | DNS Propagation |
 | DNSSEC check | DNS Lookup |
 | DocFetcher | Offline Search |
+| Docker Compose visual editor | Docker Compose Editor |
 | Dockerfile Generator | Config File Generator |
 | Dockerfile Validator | Kubernetes, Compose, Terraform and Dockerfile Checker |
 | Document scanner apps (manual corners) | Perspective Fix |
+| Document similarity checker | Document Similarity |
 | DocuSign-style self signing | PDF Signer |
 | Domain age checker | Domain WHOIS and Expiry |
+| Domain availability checker | Domain WHOIS and Expiry |
 | Domain expiry checker | Domain WHOIS and Expiry |
 | Domain to IP | IP Lookup |
 | draw9patch | Nine-patch Maker |
 | drawSQL | SQL to ER Diagram |
 | Drik Panchang (daily panchang) | Kundli and Panchang |
 | DuckDB shell | Data Playground (SQL) |
+| Dummy file generator | Dummy File Generator |
 | dupeGuru | Duplicate File Finder |
 | Duplicate Line Remover | Duplicate Line Remover |
 | Ecology and epidemiology simulators | Biology Lab |
 | ECS Task Definition Generator | Config File Generator |
 | Edotor | Graphviz (DOT) Viewer |
+| EEPROM image editor | EEPROM Image Editor |
+| Electromagnetic field visualiser | Electromagnetic Field Visualiser |
+| Electronic component pinout | Pinout Reference |
 | Email extractor | Extract from Text |
 | Email header analyzer | Email Header Analyzer |
 | Email normalizer | Email Normalizer |
 | Emoji picker | Emoji Picker |
+| Encoder configuration calculator | Resistor and Capacitor Codes |
 | Encoding converter | Text Encoding Converter |
 | Encrypt / decrypt text | Text Encryption (CryptoJS) |
+| Engineering calculator expansion | Civil Engineering Calculators |
+| Engineering drawing checker | Drawing Checker (DXF) |
 | Engineering ToolBox acoustics calculators | Sound and Acoustics Calculators |
 | Engineering ToolBox area moment of inertia | Section Properties |
 | Engineering ToolBox AWG and SWG tables | Wire Gauge Chart |
@@ -820,32 +1098,50 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Engineering ToolBox heat loss and combustion calculators | Heat and Combustion Calculators |
 | Engineering ToolBox steam tables | Steam Tables |
 | Engineering ToolBox unit converters | Unit Converter |
+| Engineering uncertainty calculator | Measurement Uncertainty |
 | Enzyme kinetics calculators | Biology Lab |
+| Equation system solver | Equation System Solver |
 | ESLint Config Generator | Config File Generator |
 | ETA calculator | ETA Calculator |
 | Evernote | Notes |
 | Everything | Offline Search |
+| Excalidraw | Excalidraw |
 | Excalidraw (sketches in notes) | Notes |
 | Excel to CSV | Table Converter |
+| Experimental design tool | Design of Experiments |
 | Factory Load Calculator | Load and Energy Cost |
+| Failure mode analysis (FMEA) | FMEA Worksheet |
 | Falstad Circuit Simulator | Circuit Simulator |
 | FAQ Schema Generator | Config File Generator |
+| Fault tree editor | Fault Tree Analysis |
 | Favicon Generator | Favicon and ICO |
 | fdupes | Duplicate File Finder |
 | Fing | LAN Scanner |
+| Finite automata designer | Finite Automata Designer |
+| Firewall rule visualiser | Firewall Rule Visualiser |
+| Firmware file inspector | Firmware File Inspector |
+| Flashcards | Flashcards |
 | Flexbox layout Generator | Flexbox |
 | FlipHTML5 | Flipbook Editor |
 | FlipHTML5 reader | Flipbook Reader |
+| Fluid flow sandbox | Fluid Flow Sandbox |
 | FluidSIM (basic circuits) | Pneumatic and Hydraulic Circuits |
 | FontDrop | Font File Explorer |
+| Forward and inverse kinematics | Robot Arm Kinematics |
+| Four-bar linkage synthesiser | Four-bar Linkage Synthesis |
 | FreeConvert (documents, e-mails, PostScript, XPS, HEIC, tracing, archives) | File Converter |
 | FreeFileSync (compare) | Folder Compare |
 | Freesound | Asset Finder |
+| FTP test | Mail, FTP & SSH Server Test |
+| Gamepad test | Gamepad Tester |
 | gang-run and nesting calculators | Print Production Studio |
+| GD&T designer | GD&T Feature Control Frame |
 | GeoGebra (geometry basics) | Geometry Lab |
 | GeoGebra graphing (basic) | Graphing Calculator |
 | geojson.io | Map Viewer (GeoJSON, KML, GPX) |
+| Gerber and Excellon viewer | Gerber and Drill Viewer |
 | gImageReader | PDF Studio |
+| Git history simulator | Git Simulator |
 | git mergetool | Git Workbench |
 | GitHub Actions Generator | Config File Generator |
 | GitHub diff view | Patch Viewer |
@@ -863,7 +1159,10 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Gradient Generator | Gradient Generator |
 | Gradient Image | Gradient Generator |
 | Grafana Dashboard Generator | Config File Generator |
+| GrapesJS | GrapesJS Page Builder |
+| Graphite editor | Graphite Vector and Raster Editor |
 | GraphvizOnline | Graphviz (DOT) Viewer |
+| Gravit Designer-style editor | SVG-Edit Vector Editor |
 | Grid layout Generator | Grid |
 | grpcurl | gRPC Client |
 | GTKWave (digital signals) | Logic Analyser |
@@ -873,12 +1172,15 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Hash Identifier | Hash Identifier |
 | Hash text | Hash and HMAC |
 | hashID | Hash Identifier |
+| Heat sink calculator | Heat Sink Calculator |
+| Heat transfer simulator | Heat Transfer Simulator |
 | Helm Chart Generator | Config File Generator |
 | Hex Decoder | Hex ↔ Text |
 | Hex to Decimal Converter | Number Base Converter |
 | HexEd.it (viewing) | Hex Viewer |
 | Heyzine | Flipbook Editor |
 | Heyzine viewer | Flipbook Reader |
+| Hoppscotch | API Client |
 | Hreflang Generator | Config File Generator |
 | HTML Encoder / Decoder | HTML Entities |
 | HTML Formatter | HTML Formatter |
@@ -887,6 +1189,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | HTML to Markdown Converter | HTML to Markdown |
 | HTML WYSIWYG editor | HTML Editor (WYSIWYG) |
 | Htpasswd Generator | Htpasswd Generator |
+| HTTP archive timeline | HAR Viewer |
 | HTTP headers checker | Website Status |
 | HTTP status checker | Website Status |
 | HTTrack | Website Copier |
@@ -894,6 +1197,9 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | ICO Transparency Creator | Favicon and ICO |
 | Iconify | Asset Finder |
 | IconKitchen | App Icon Maker |
+| IES/LDT photometric viewer | IES and LDT Photometric Viewer |
+| Iframe generator | Iframe Generator |
+| Illumination layout calculator | Illumination Layout |
 | Image Base64 | Image to Base64 |
 | Image Color Picker/Palette | Image Colour Picker |
 | Image combiner sites | Image Stitcher |
@@ -903,17 +1209,24 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Image Filter | Image Filter |
 | Image Filter (CSS) | Filter |
 | Image Grayscale | Image Filter |
+| Image processing pipeline | Image Processing Pipeline |
 | Image Resize | Image Resize |
 | Image Rotate | Image Rotate |
 | Inkscape (basics) | Vector Editor |
+| Insomnia | API Client |
 | Instagram grid makers | Image Splitter |
 | Integral calculator | Calculus Solver |
+| Interferometer simulator | Interferometer Simulator |
+| Interrupt priority visualiser | Interrupt Priority Visualiser |
+| Invoice with GST | GST Invoice |
 | ios-resolution.com | Screen Size and Density |
+| IP location | IP Geolocation (offline) |
 | IP WHOIS | IP Lookup |
 | iperf3 | LAN Speed Test |
 | IPv4 address converter | IP Address Converter |
 | IPv4 range expander | IP Address Converter |
 | IPv6 ULA generator | IP Address Converter |
+| ISO fits and tolerances explorer | ISO Fits and Tolerances |
 | Issuu flipbooks | Flipbook Editor |
 | Istio config generators | Config File Generator |
 | JavaScript encode and decode | JavaScript Minifier |
@@ -923,10 +1236,13 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Jest Config Generator | Config File Generator |
 | Jmol | Molecule Viewer |
 | JS Paint | Paint |
+| JSCAD | JSCAD Playground |
+| JSON Crack | JSON Graph |
 | JSON diff | Diff Checker |
 | JSON diff checkers | JSON Diff |
 | JSON Formatter | JSON Formatter |
 | JSON Resume themes | Resume Builder |
+| JSON Schema visual designer | JSON Schema Designer |
 | JSON to C# | JSON to Code |
 | JSON to CSV Converter | JSON to CSV |
 | JSON to Go | JSON to Code |
@@ -942,20 +1258,27 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | JSON to Zod Schema | JSON to Code |
 | JSON viewer | JSON Viewer |
 | json-server | Mock API Server and Webhook Catcher |
+| JSXGraph | JSXGraph Playground |
 | JWT Decoder | JWT Decoder |
 | JWT Encoder | JWT Encoder |
 | jwt.io debugger | JWT Decoder |
 | jwt.io encoder | JWT Encoder |
 | Kahoot! | Live Quiz |
 | KaiOS Manifest Convertor | KaiOS Manifest Maker |
+| Kanban / Pomodoro | Kanban Board |
 | Karnaugh map solvers | Karnaugh Map Solver |
 | KDiff3 | Git Workbench |
 | Keccak-256 | Hash and HMAC |
+| Keyboard test | Keyboard Tester |
 | Keycode info | Keycode Info |
 | Keyshape | Animation Studio (Theatre.js) |
+| Kinematic chain designer | Kinematic Chain (DH) Designer |
+| Kiri:Moto | STL Slicer |
+| KJots-style notes | Notebooks |
 | KML to GPX converters | Map Viewer (GeoJSON, KML, GPX) |
 | kube-linter | Kubernetes, Compose, Terraform and Dockerfile Checker |
 | kube-score | Kubernetes, Compose, Terraform and Dockerfile Checker |
+| Kubernetes topology designer | Kubernetes Topology |
 | Kubernetes YAML generators | Config File Generator |
 | Kundli software (AstroSage, Jagannatha Hora basics) | Kundli and Panchang |
 | Kustomize Configuration Generator | Config File Generator |
@@ -963,12 +1286,20 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | kW to kVA Calculator | Power Converter (kW, kVA, Amps, hp) |
 | L-network calculators | Smith Chart |
 | LabVIEW front panels (simple cases) | Instrument Panel |
+| LabVIEW-style virtual instruments | Virtual Instrument Lab |
 | Lambda Config Generator | Config File Generator |
 | LAN Speed Test | LAN Speed Test |
+| LANChat | LAN Chat |
+| Laser beam propagation simulator | Laser Beam Propagation |
 | LaTeX to image converters | Equation Editor (LaTeX) |
+| Leap year checker | Dates & Times |
+| LED optical mixing simulator | LED Colour Mixing |
+| Legacy Hindi font converter | Kruti Dev ⇄ Unicode |
+| Lens assembly designer | Lens Assembly Designer |
 | LESS to CSS | SCSS and Less to CSS |
 | Limit calculator | Calculus Solver |
 | Linkage (David Rector) | Mechanism Simulator |
+| Linux package inspector | Linux Package Inspector |
 | List converter | List Converter |
 | List randomizer | Random Generator |
 | llms.txt Generator | llms.txt Generator |
@@ -977,13 +1308,17 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | LogExpert | Log Viewer |
 | Logic Friday (minimisation) | Karnaugh Map Solver |
 | Logisim (basic logic) | Circuit Simulator |
+| Loudspeaker enclosure designer | Loudspeaker Enclosure Designer |
 | MAC address generator | MAC Address Lookup |
 | MAC address lookup | LAN Scanner |
 | MAC address lookup | MAC Address Lookup |
 | macOS Large Type | Large Type |
+| Mail server test | Mail, FTP & SSH Server Test |
+| Maker.js | Maker.js Playground |
 | mapshaper (viewing) | Map Viewer (GeoJSON, KML, GPX) |
 | Markdown to HTML Converter | Markdown to HTML |
 | Marp | Slide Deck (reveal.js) |
+| Material Maker | Procedural Materials |
 | Material Theme Builder | Material Theme Builder |
 | Math evaluator | Math Evaluator |
 | Mathcad worksheets (basic) | Calcpad Worksheet |
@@ -992,6 +1327,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Matrix calculators | Matrix Calculator |
 | Matrix Transform | Transform |
 | MD5 hash generator | Hash and HMAC |
+| Mechanism balancing calculator | Rotor Balancing |
 | mechsim.app (linkages) | Mechanism Simulator |
 | mechsimulator.com (cams, Geneva, gear trains) | Cams, Geneva Drive and Gear Trains |
 | mechsimulator.com (engine cycles) | Engine and Power Cycles |
@@ -1009,15 +1345,23 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | MeshLab (basics) | 3D Model Toolbox |
 | Meshmixer (repair) | 3D Model Toolbox |
 | Method Draw | Vector Editor |
+| Microphone array simulator | Microphone Array Simulator |
+| Microphone test | Webcam & Microphone Tester |
 | Microsoft Paint | Paint |
+| Military time converter | Dates & Times |
 | Minify JS | JavaScript Minifier |
 | miniserve | LAN File Sharing |
 | Mock data generator | Mock Data Generator |
 | Mockoon | Mock API Server and Webhook Catcher |
 | MolView | Molecule Viewer |
 | MongoDB ObjectId generator | UUID and ID Generator |
+| Monitor test | Monitor Tester |
+| Monte Carlo simulation | Monte Carlo Simulation |
 | Morse Code Translator | Morse Code |
+| Motioning / Motionity | Motionity Motion Graphics |
 | Motor FLA Calculator | Motor Current and Torque |
+| Motor selection assistant | Motor Selection |
+| Mouse test | Mouse Tester |
 | MTA-STS checker | Email DNS Check |
 | MuseScore (simple scores) | Sheet Music Writer |
 | MX lookup | DNS Lookup |
@@ -1028,6 +1372,9 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | NC Viewer | 3D Model and G-code Viewer |
 | ncdu | Disk Usage |
 | Netfabb Basic | 3D Model Toolbox |
+| Network packet file inspector | Packet Capture Inspector |
+| Network topology editor | Network Topology Editor |
+| Nginx configuration designer | WireGuard Config Generator |
 | No-crop apps | Social Media Sizer |
 | Node-RED (file flows) | Workflow Builder |
 | Nokia Composer (phones) | Ringtone Composer |
@@ -1037,6 +1384,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | NS lookup | DNS Lookup |
 | NTLM hash | Hash and HMAC |
 | Number to Words Converter | Number to Words |
+| Numerical methods laboratory | Numerical Methods Lab |
 | Numeronym generator | Numeronym Generator |
 | Observable notebooks (D3 sketches) | D3.js Editor |
 | OCRmyPDF | PDF Studio |
@@ -1082,25 +1430,39 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Open Asset Finder | Asset Finder |
 | Open graph meta generator | Meta Tag Generator |
 | Open port checker | Port Checker |
+| OpenAPI specification designer | Swagger Editor (OpenAPI Designer) |
+| OpenCut | OpenCut Video Editor |
+| OpenPlan3D | Floor Planner |
 | OpenSpeedTest | LAN Speed Test |
 | Openverse | Asset Finder |
+| Optical bench designer | Lens Assembly Designer |
 | Optical Character Recognition | Text Recognition (OCR) |
 | Optics bench simulators | Optics Bench |
+| Optimisation workbench | Optimisation Workbench |
 | Outlook Safelink decoder | Link Unwrapper |
+| p5.js playground | p5.js Playground |
 | Package.json Generator | Config File Generator |
+| Paint 3D-style editor | 3D Paint |
 | Paintbrush | Paint |
 | Pandoc (Markdown export) | Markdown Editor |
+| Panel cut-list optimiser | Panel Cut List Optimiser |
 | paper cutting calculators | Print Production Studio |
+| Paper.js | Paper.js Playground |
 | papersizes.org | Paper Sizes |
+| Parametric enclosure designer | Finger-joint Box Maker |
 | Parquet viewers | Parquet and Avro Viewer |
+| Parser and grammar playground | Grammar Playground |
+| Pascal Editor | Pascal 3D Building Editor |
 | Password strength analyser | Password Strength |
 | Paste-to-file sites | Paste Image |
+| PCB stack-up designer | PCB Stack-up and Impedance |
 | PDF compare | Diff Checker |
 | PDF Redact Tools | PDF Studio |
 | PDF signature checker | PDF Signature Checker |
 | PDF to text | Document to Text |
 | PDFCrowd | Web Page to PDF |
 | Percentage calculator | Percentage Calculator |
+| Petri net simulator | Petri Net Simulator |
 | PhET (geometric optics, bending light, wave interference) | Optics Bench |
 | PhET (natural selection, gene expression) | Genetics Lab |
 | PhET (neuron, diffusion) | Biology Lab |
@@ -1111,6 +1473,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | PhotoJoiner | Image Stitcher |
 | Photoshop soft proofing and Convert to Profile | Print Production Studio |
 | PICSimLab (ESP32) | Circuit Simulator |
+| PID controller tuner / simulator | PID Tuner and Simulator |
 | piesocket tester | WebSocket and SSE Client |
 | Pine Tools image splitter | Image Splitter |
 | Piper | Text to Speech |
@@ -1121,8 +1484,10 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | PNG to WebP Converter | Image Converter |
 | Poly Haven | Asset Finder |
 | PostCSS Config Generator | Config File Generator |
+| Postman | API Client |
 | Postman gRPC | gRPC Client |
 | Postman WebSocket | WebSocket and SSE Client |
+| Power supply designer | Power Supply Designer |
 | PowerRename | Bulk Rename |
 | Previewed | Store Graphics Maker |
 | Print Friendly & PDF | Web Page to PDF |
@@ -1132,11 +1497,13 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | ProjectorCentral projection calculator | Projector Calculator |
 | ProjectorCentral screen size calculator | Screen Size Calculator |
 | Prometheus Config Generator | Config File Generator |
+| Protocol Buffers schema editor | Protocol Buffers Editor |
 | Ptable | Periodic Table |
 | PubChem 3D viewer | Molecule Viewer |
 | PubChem Periodic Table | Periodic Table |
 | PulseView (viewing and decoding I²C, SPI, UART) | Logic Analyser |
 | Punnett square calculators | Genetics Lab |
+| PWM signal designer | PWM Designer |
 | PX to REM Converter | PX ↔ REM |
 | python -m http.server | LAN File Sharing |
 | QR code generator | QR Code Generator |
@@ -1146,6 +1513,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Random Word Generator | Random Words |
 | ray.so | Code Screenshot |
 | RDAP lookup | Domain WHOIS and Expiry |
+| React Flow | Digital Twin Dashboard |
 | Reactive Resume | Resume Builder |
 | Recoll | Offline Search |
 | Redirect checker | Website Status |
@@ -1153,43 +1521,58 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Redocly preview | OpenAPI Viewer |
 | Regex cheatsheet | Regex Cheat Sheet and Code |
 | Regex code generator | Regex Cheat Sheet and Code |
+| Register map editor | Register Map Editor |
+| Release packaging wizard | Release Packaging Wizard |
 | Remove extra spaces | Text Cleaner |
 | Remove Line Breaks | Remove Line Breaks |
 | RequestBin | Mock API Server and Webhook Catcher |
+| Rete.js | Image Processing Pipeline |
 | reveal-md | Slide Deck (reveal.js) |
 | reveal.js | Slide Deck (reveal.js) |
 | Reverse DNS | DNS Lookup |
 | Rive (simple scenes) | Animation Studio (Theatre.js) |
+| Robot trajectory planner | Robot Trajectory Planner |
 | robots.txt Generator | robots.txt Generator |
 | Rollup Config Generator | Config File Generator |
 | Roman numeral converter | Roman Numerals |
+| Room acoustics simulator | Room Acoustics |
 | ROT13 Encoder/Decoder | ROT13 and Caesar |
 | RSC Periodic Table | Periodic Table |
 | RTTTL editors and players | Ringtone Composer |
+| Ruffle Flash player | Flash Player |
 | S3 Bucket Policy Generator | Config File Generator |
 | Saleae Logic (viewing exports) | Logic Analyser |
 | Saturated steam table | Steam Tables |
+| SBOM generator and viewer | SBOM Generator |
 | Schema.org Generator | Config File Generator |
 | scipy.signal.butter | Filter Designer |
+| Screen resolution | Monitor Tester |
 | Screen size calculators | Screen Size and Density |
 | screensiz.es | Screen Size and Density |
 | SCSS to CSS | SCSS and Less to CSS |
+| SculptGL | SculptGL |
 | Section property calculators | Section Properties |
 | Send Anywhere (local) | LAN File Sharing |
+| Sensor fusion playground | Sensor Fusion Playground |
+| Sequential function chart editor | Sequential Function Chart |
 | Serial Studio (dashboards) | Instrument Panel |
 | SerialPlot | Serial Plotter |
 | SerialPlot logging | Data Logger |
 | Service Worker Generator | Config File Generator |
+| Servo choreography editor | Servo Choreography |
 | Session save and restore | Projects |
 | SHA-1 Hash Generator | Hash and HMAC |
 | SHA-384 Hash Generator | Hash and HMAC |
 | SHA-512 Hash Generator | Hash and HMAC |
 | Shadcn Theme Generator | shadcn/ui Theme |
 | Shavian transliterators | IPA and Shavian |
+| Sheet-metal unfolding | Sheet Metal Flat Pattern |
+| Signal processing workbench | Signal Processing Workbench |
 | SimulIDE | Circuit Simulator |
 | Sitemap XML Generator | Config File Generator |
 | SiteSucker | Website Copier |
 | Sketchfab downloads | Asset Finder |
+| SketchForge 3D | Sketch & Extrude CAD |
 | Sky charts | Star Chart |
 | SkyCiv beam calculator | Beam Calculator |
 | Slides.com | Slide Deck (reveal.js) |
@@ -1199,6 +1582,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Smallpdf eSign | PDF Signer |
 | SMath Studio (basic) | Calcpad Worksheet |
 | Smith V4 | Smith Chart |
+| SMTP test | Mail, FTP & SSH Server Test |
 | Snagit and Greenshot editors | Image Annotator |
 | Snapdrop | LAN File Sharing |
 | SnapOtter Audio tools | Audio Toolkit |
@@ -1230,20 +1614,33 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | SnapOtter Watermark | Image Watermark |
 | SnapOtter ZIP tools | ZIP and Archives |
 | Social image resizers | Social Media Sizer |
+| Software licence compatibility | Licence Compatibility |
 | Sourcetree (browsing) | Git Workbench |
+| Speaker crossover designer | Speaker Crossover Designer |
+| Speaker test | Speaker Tester |
+| Spectral colour analyser | Spectral Colour Analyser |
+| Spell checker | Spell Checker |
 | SPF checker | Email DNS Check |
 | Spirax Sarco steam tables | Steam Tables |
 | Spotlight | Offline Search |
 | Spreadsheets of picture credits | Asset Credits |
+| Spring visual designer | Spring Designer |
+| SQL execution plan visualiser | SQL Plan Visualiser |
+| SSH test | Mail, FTP & SSH Server Test |
 | SSL checker | SSL Certificate Checker |
 | SSL expiry checker | SSL Certificate Checker |
 | StackEdit | Markdown Editor |
+| State machine designer | State Machine Designer |
+| State-space model editor | State-space Model Editor |
+| Statistical process control | Statistical Process Control |
 | Statistics calculators | Statistics |
 | Stellarium (basic sky view) | Star Chart |
+| Stepper motion profile generator | Stepper Motion Profile |
 | Stirling PDF (bookmarks, attachments, overlay, colours, blank pages, sanitise, flatten, unlock forms, repair, get info, show JavaScript, extract images, single large page, page size, auto rotate, auto rename, split scanned photos, stamps, form fields, accessibility, timestamp) | PDF Toolbox |
 | Stirling PDF (repair, remove images, greyscale) | PDF Passwords and Compression |
 | Stirling PDF compare | PDF Compare |
 | Stirling PDF viewer and annotations | PDF Reader |
+| Storage speed test | Storage Speed Test |
 | StPageFlip | Flipbook Editor |
 | String obfuscator | String Obfuscator |
 | Strip HTML tags | Text Cleaner |
@@ -1260,18 +1657,23 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | SVG to React Component Converter | SVG to React |
 | SVG Viewer | SVG Viewer |
 | SVG-Edit | Vector Editor |
+| SVG-Edit | SVG-Edit Vector Editor |
 | SVG.js playground (JSFiddle, CodePen) | SVG.js Editor |
 | svg2vector | SVG, VectorDrawable and Compose |
 | Swagger Editor (viewing) | OpenAPI Viewer |
+| SWFTools | SWF Inspector |
 | Symbolab (basic) | Algebra Solver |
 | Symbolab calculus | Calculus Solver |
 | Syntax highlighter | Syntax Highlighter |
 | Table converter | Table Converter |
+| Tables from scans to CSV | Table from Picture |
 | Tailwind cheat sheet sites | Tailwind Cheat Sheet |
 | Tailwind Colors | Tailwind Colours |
 | Temperature converter | Unit Converter |
 | Tera Term log | Data Logger |
+| Terraform architecture designer | Terraform Architecture |
 | Terraform AWS Module Generator | Config File Generator |
+| Test data generator | Mock Data Generator |
 | Text Compare | Diff Checker |
 | Text repeater | Text Repeater |
 | Text Reverser | Text Reverser |
@@ -1280,20 +1682,29 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | tfsec | Kubernetes, Compose, Terraform and Dockerfile Checker |
 | Theatre.js Studio | Animation Studio (Theatre.js) |
 | Thermodynamic cycle simulators | Engine and Power Cycles |
+| Thread and fastener designer | Thread Profile Designer |
+| Three.js Editor | three.js Editor |
 | TI Filter Design Tool | Filter Designer |
+| Time ago calculator | Dates & Times |
 | Time sheet calculator | Time Sheet Calculator |
+| Time tracker | Time Tracker |
 | timeanddate.com meeting planner | Time Zone Planner |
 | timeanddate.com sun calculator | Sunrise, Sun and Moon |
 | Timecode calculators | Timecode Calculator |
+| Timetable / exam planner | Exam & Study Planner |
 | Tinkercad Circuits | Circuit Simulator |
 | TLS checker | SSL Certificate Checker |
+| Tolerance stack-up analyser | Tolerance Stack-up |
 | TOML to YAML | Data Format Converter |
 | toPhonetics | IPA and Shavian |
+| Touch screen test | Touch & Stylus Tester |
 | Traefik Config Generator | Config File Generator |
 | transform.tools HTML to JSX | HTML to JSX |
 | Transformer Calculator | Transformer Size |
 | Transformer Size Calculator | Transformer Size |
 | Transition | Transition |
+| Truss and frame analyser | Truss and Frame Analyser |
+| TSL Node Editor | TSL Node Editor |
 | TXT lookup | DNS Lookup |
 | typescale.com | Type Scale |
 | Typora | Markdown Editor |
@@ -1304,28 +1715,42 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | Unix Timestamp Converter | Unix Timestamp |
 | unscreen-style background replacement for studio shots | Green Screen Editor |
 | Unsplash and Pexels apps | Asset Finder |
+| untools thinking tools | Thinking Tools |
 | UPS Capacity Calculator | UPS Sizing and Runtime |
 | UPS Runtime Calculator | UPS Sizing and Runtime |
+| URDF editor | URDF Editor |
 | URL extractor | Extract from Text |
+| USB descriptor file inspector | USB Descriptor Inspector |
 | UTF-8 Decoder | UTF-8 Bytes |
 | Utopia fluid type calculator | Type Scale |
 | UUID & GUID Generator | UUID and ID Generator |
+| Vibration spectrum analyser | Vibration Spectrum Analyser |
 | viewstl.com | 3D Model and G-code Viewer |
+| Visual regular expression debugger | Regex Debugger |
+| Visual SQL query builder | Visual SQL Query Builder |
 | Vite Config Generator | Config File Generator |
 | Voice recorder sites | Screen and Voice Recorder |
+| VRAM calculator | AI Cost & VRAM Calculator |
 | Wakamai Fondue | Font File Explorer |
 | WakeOnLAN apps | Wake-on-LAN |
 | wakeonlan command | Wake-on-LAN |
 | Wave Generator | Wave Generator |
 | web2pdfconvert | Web Page to PDF |
+| WebAssembly inspector | WebAssembly Inspector |
+| WebAssembly playground | WebAssembly Playground |
+| Webcam test | Webcam & Microphone Tester |
 | webhook.site | Mock API Server and Webhook Catcher |
 | Webpack Config Generator | Config File Generator |
 | WebQC equation balancer | Chemistry Solver |
 | WebQC molar mass | Molar Mass Calculator |
+| WebRTC leak test | WebRTC Leak Check |
 | Website down checker | Website Status |
 | websocat | WebSocket and SSE Client |
+| Week number | Dates & Times |
+| Weibull analysis | Weibull Analysis |
 | wget --mirror | Website Copier |
 | What is my IP | IP Lookup |
+| Whisper dictation | Transcription and Subtitles |
 | WHOIS lookup | Domain WHOIS and Expiry |
 | WiFi QR code generator | QR Code Generator |
 | WinDirStat | Disk Usage |
@@ -1334,6 +1759,7 @@ Benchtop has 432 tools. All of them work without a network connection except the
 | WinMerge (folders) | Folder Compare |
 | Wire gauge converters | Wire Gauge Chart |
 | WireGuard config generators | WireGuard Config Generator |
+| Wiring harness designer | Wiring Harness Designer |
 | Wokwi (Uno, Mega, ATtiny85, Pico and ESP32) | Circuit Simulator |
 | Wolfram Alpha calculus (basic) | Calculus Solver |
 | Word compare | Diff Checker |
@@ -1355,9 +1781,9 @@ Benchtop has 432 tools. All of them work without a network connection except the
 - **AI Dashboard Generator**: Depends on a hosted AI model to write its insights; there is no faithful offline equivalent.
 - **Projector model database (ProjectorCentral)**: A catalogue of thousands of projectors needs constant updating from a web service; enter the throw ratio from the projector’s data sheet instead.
 - **Ping and traceroute (DNS Checker)**: They need raw network sockets or administrator rights; Port Checker tests TCP reachability without either.
-- **IP geolocation and reverse IP lookup (DNS Checker)**: Both need large commercial databases that change daily; IP Lookup shows the owner and network from the registries instead.
+- **Reverse IP lookup (DNS Checker)**: Listing the sites on an address needs a commercial crawl database that changes daily; IP Lookup shows the owner from the registries, and IP Geolocation reads a DB-IP or MaxMind file you import.
 - **Website speed test and blocklist checks (DNS Checker)**: They depend on measurement servers or blocklist operators that restrict automated queries.
-- **Camera and microphone recorders (IT Tools)**: Benchtop asks for no camera or microphone access; your system’s own recorder does this better.
+- **Camera video recorder (IT Tools)**: Webcam & Microphone Tester previews cameras and saves stills, and Transcribe records dictation; long video recordings are better left to your system’s camera app.
 - **Code formatters for C, Go and Python (freecodeformat)**: Each would add a compiler-sized WebAssembly download; use the language’s own formatter (clang-format, gofmt, ruff format).
 - **Games and astrology calculators (CalcPanel)**: Outside the scope of a developer and engineering toolbox. Health and sports calculators are in the calculator library.
 - **Medicine dose calculators (Omni Calculator: drug dosage, IV drip rate, insulin, paediatric doses)**: A wrong dose can cause serious harm, and safe dosing depends on the product label and a clinician’s judgement, so these are deliberately left out.
@@ -1365,6 +1791,11 @@ Benchtop has 432 tools. All of them work without a network connection except the
 - **Omni Calculator: currency and live-price calculators**: They need exchange rates and prices from the internet; Benchtop’s calculators work offline.
 - **Pantone colour lookup**: Pantone colour data is proprietary; Colour Converter covers RGB, HSL, HSV, CMYK and Lab.
 - **CyberChef: Automated Validation Test Op**: An internal helper of CyberChef’s own test suite; every other CyberChef operation is in the Recipe tool.
+- **AI writing tools (TinyWow: paraphraser, essay, story and e-mail writers, summariser, AI chat)**: They need a large language model, and Benchtop leaves LLM tools out by design. AI utilities that need no model are in: Token Counter, AI Cost & VRAM Calculator, Chat Text Tools and AI Image Metadata Check.
+- **PlayCanvas Editor**: The editor runs against PlayCanvas’s hosted project service; the open-source engine alone has no editor.
+- **LidoJS**: Its published packages carry no licence, so they cannot be redistributed.
+- **WordNet dictionary**: The WordNet database would add about 30 MB to every installer; Spell Checker suggests spellings offline.
+- **Chanakya, Shree-Lipi, Nudi and Baraha font converters**: Each legacy font uses its own glyph layout, and no mapping could be verified against real documents for this release; Kruti Dev 010 ⇄ Unicode is included.
 
 ### Differences from the web versions
 

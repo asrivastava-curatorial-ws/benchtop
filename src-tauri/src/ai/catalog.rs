@@ -43,6 +43,8 @@ pub enum Kind {
     Speech,
     Vad,
     Voice,
+    /// IndicXlit: romanised typing to Indian scripts (encoder, decoder and vocabulary).
+    Transliteration,
 }
 
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -805,6 +807,61 @@ const MODELS: &[Item] = &[
             size: 67_213_467,
             archive: Archive::TarBz2,
             keep: &[("ne_NP-chitwan-medium.onnx", "voice.onnx"), ("ne_NP-chitwan-medium.onnx.json", "voice.onnx.json"), ("MODEL_CARD", "MODEL_CARD")],
+        },
+    },
+    // IndicXlit (AI4Bharat) as converted to ONNX by the Universal Transliterator project.
+    Item {
+        id: "indicxlit-encoder",
+        kind: Kind::Transliteration,
+        name: "IndicXlit encoder",
+        description: "Typing in Indian scripts by sound (with the decoder and vocabulary): 21 languages, from AI4Bharat.",
+        licence: "MIT",
+        homepage: "https://github.com/AI4Bharat/IndicXlit",
+        default: true,
+        multilingual: true,
+        download: Download {
+            file: "indicxlit_encoder.onnx",
+            urls: urls!("https://raw.githubusercontent.com/asrivastava-curatorial-ws/universal-transliterator/18d854632d3cf9507c41d1c9690e180961536517/resources/indic/models/indicxlit_encoder.onnx", mirror!("indicxlit_encoder.onnx")),
+            sha256: "468cfd76d779ec3bebcc7aa10f852b7f66de2c5133feba3537d18496db58c6c0",
+            size: 20_225_148,
+            archive: Archive::None,
+            keep: &[],
+        },
+    },
+    Item {
+        id: "indicxlit-decoder",
+        kind: Kind::Transliteration,
+        name: "IndicXlit decoder",
+        description: "The second half of IndicXlit, which writes the word in the chosen script.",
+        licence: "MIT",
+        homepage: "https://github.com/AI4Bharat/IndicXlit",
+        default: true,
+        multilingual: true,
+        download: Download {
+            file: "indicxlit_decoder_v2.onnx",
+            urls: urls!("https://raw.githubusercontent.com/asrivastava-curatorial-ws/universal-transliterator/18d854632d3cf9507c41d1c9690e180961536517/resources/indic/models/indicxlit_decoder_v2.onnx", mirror!("indicxlit_decoder_v2.onnx")),
+            sha256: "b811bcad8521849f17c7a02997465093639d7bbc76fae49c1b137b8f72df8f83",
+            size: 28_241_504,
+            archive: Archive::None,
+            keep: &[],
+        },
+    },
+    Item {
+        id: "indicxlit-vocab",
+        kind: Kind::Transliteration,
+        name: "IndicXlit vocabulary",
+        description: "The letters IndicXlit reads and writes.",
+        licence: "MIT",
+        homepage: "https://github.com/AI4Bharat/IndicXlit",
+        default: true,
+        multilingual: true,
+        download: Download {
+            file: "vocab.json",
+            urls: urls!("https://raw.githubusercontent.com/asrivastava-curatorial-ws/universal-transliterator/18d854632d3cf9507c41d1c9690e180961536517/resources/indic/models/vocab.json", mirror!("vocab.json")),
+            sha256: "f711ffc2b2ab97e85486798beb8b344ff80b48692aef46557f40c600df1dc697",
+            size: 9_657,
+            archive: Archive::None,
+            keep: &[],
         },
     },
 ];

@@ -351,6 +351,181 @@ pub async fn code_run(request: RunRequest) -> Result<RunResult, String> {
         .map_err(|e| e.to_string())?
 }
 
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct AsmRequest {
+    language: String,
+    source: String,
+    /// "0", "1", "2", "3" or "s".
+    #[serde(default)]
+    opt: String,
+    /// Intel syntax on x86 (AT&T otherwise).
+    #[serde(default)]
+    intel: bool,
+    #[serde(default)]
+    flags: Vec<String>,
+}
+
+#[derive(Serialize, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct AsmResult {
+    program: String,
+    assembly: String,
+    messages: String,
+    ok: bool,
+    ms: u64,
+}
+
+/// Compiles one file to assembly with the compiler installed for C, C++, Rust or Go.
+#[tauri::command]
+pub async fn code_asm(request: AsmRequest) -> Result<AsmResult, String> {
+    tauri::async_runtime::spawn_blocking(move || asm(request))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Extra compiler flags the user may add: plain options, never an output path.
+pub fn safe_flag(flag: &str) -> bool {
+    flag.starts_with('-')
+        && !flag.starts_with("-o")
+        && flag.len() <= 64
+        && flag
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-=_.,+:".contains(c))
+}
+
+fn asm(request: AsmRequest) -> Result<AsmResult, String> {
+    let t = toolchain(&request.language)
+        .filter(|t| matches!(t.id, "c" | "cpp" | "rust" | "go"))
+        .ok_or("Assembly output is available for C, C++, Rust and Go.")?;
+    let program = find(t.id, t.programs)
+        .ok_or_else(|| format!("No {} compiler was found on this computer.", t.id))?;
+    if request.source.len() > 1024 * 1024 {
+        return Err("The program is too large.".into());
+    }
+    if let Some(bad) = request.flags.iter().find(|f| !safe_flag(f)) {
+        return Err(format!("The flag {bad} is not allowed here."));
+    }
+    let opt = match request.opt.as_str() {
+        "0" | "1" | "2" | "3" | "s" => request.opt.clone(),
+        _ => "2".to_string(),
+    };
+    let x86 = matches!(std::env::consts::ARCH, "x86_64" | "x86");
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let dir = std::env::temp_dir().join(format!(
+        "benchtop-asm-{}-{}-{}",
+        std::process::id(),
+        RUNS.fetch_add(1, Ordering::Relaxed),
+        stamp
+    ));
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("Could not make a folder to compile in: {e}"))?;
+    let result = (|| {
+        let src = dir.join(t.file.replace("{class}", "Main"));
+        let out = dir.join("out.s");
+        std::fs::write(&src, &request.source)
+            .map_err(|e| format!("Could not write the source file: {e}"))?;
+        let prog = program.to_string_lossy().into_owned();
+        let (s, o) = (
+            src.to_string_lossy().into_owned(),
+            out.to_string_lossy().into_owned(),
+        );
+        let mut parts: Vec<String> = match t.id {
+            "c" | "cpp" => {
+                let mut v = vec![
+                    prog.clone(),
+                    format!("-O{opt}"),
+                    if t.id == "c" {
+                        "-std=c17".into()
+                    } else {
+                        "-std=c++20".into()
+                    },
+                    "-S".into(),
+                    "-fno-asynchronous-unwind-tables".into(),
+                ];
+                if request.intel && x86 {
+                    v.push("-masm=intel".into());
+                }
+                v
+            }
+            "rust" => {
+                let mut v = vec![
+                    prog.clone(),
+                    "--edition".into(),
+                    "2021".into(),
+                    "--crate-type".into(),
+                    "lib".into(),
+                    "-C".into(),
+                    format!("opt-level={opt}"),
+                    "--emit".into(),
+                    "asm".into(),
+                ];
+                if request.intel && x86 {
+                    v.push("-C".into());
+                    v.push("llvm-args=-x86-asm-syntax=intel".into());
+                }
+                v
+            }
+            _ => {
+                let mut v = vec![
+                    prog.clone(),
+                    "tool".into(),
+                    "compile".into(),
+                    "-p".into(),
+                    "main".into(),
+                    "-S".into(),
+                ];
+                if opt == "0" {
+                    v.push("-N".into());
+                    v.push("-l".into());
+                }
+                v.push("-o".into());
+                v.push(dir.join("main.o").to_string_lossy().into_owned());
+                v
+            }
+        };
+        parts.extend(request.flags.iter().cloned());
+        if t.id != "go" {
+            parts.push("-o".into());
+            parts.push(o);
+        }
+        parts.push(s);
+        let started = Instant::now();
+        let outcome = run_limited(
+            command_from(&parts, &dir)?,
+            b"",
+            COMPILE_TIMEOUT,
+            OUTPUT_CAP,
+        )?;
+        let ok = outcome.status.map(|s| s.success()).unwrap_or(false) && !outcome.timed_out;
+        let assembly = if t.id == "go" {
+            outcome.stdout.clone()
+        } else {
+            std::fs::read_to_string(&out).unwrap_or_default()
+        };
+        Ok(AsmResult {
+            program: prog,
+            assembly,
+            messages: format!(
+                "{}{}",
+                if t.id == "go" {
+                    ""
+                } else {
+                    outcome.stdout.as_str()
+                },
+                outcome.stderr
+            ),
+            ok,
+            ms: started.elapsed().as_millis() as u64,
+        })
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    result
+}
+
 /// The public class a Java file declares (the file must be named after it), else Main.
 pub fn java_class(source: &str) -> String {
     let words: Vec<&str> = source
@@ -740,6 +915,32 @@ mod tests {
             assert_eq!(r.stdout, "Hello Ada\n6\n");
             assert_eq!(r.exit_code, Some(0));
         }
+    }
+
+    #[test]
+    fn only_plain_flags_are_accepted() {
+        assert!(safe_flag("-march=native"));
+        assert!(safe_flag("-fno-inline"));
+        assert!(!safe_flag("-o/tmp/x"));
+        assert!(!safe_flag("foo"));
+        assert!(!safe_flag("-Wl,$(rm)"));
+    }
+
+    #[test]
+    fn compiles_c_to_assembly() {
+        if find("c", &["gcc", "clang", "cc"]).is_none() {
+            return;
+        }
+        let result = asm(AsmRequest {
+            language: "c".into(),
+            source: "int square(int x) { return x * x; }".into(),
+            opt: "2".into(),
+            intel: true,
+            flags: vec![],
+        })
+        .unwrap();
+        assert!(result.ok, "{}", result.messages);
+        assert!(result.assembly.contains("square"));
     }
 
     #[test]

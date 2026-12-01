@@ -134,7 +134,7 @@ describe('built-in connectors', () => {
     }
     engine.stopAll();
     expect(new Set(metas.map((m) => m.id)).size).toBe(BUILTIN_CONNECTORS.length);
-    expect(BUILTIN_CONNECTORS.length).toBe(34);
+    expect(BUILTIN_CONNECTORS.length).toBe(35);
     // Every kind of asset has at least two libraries.
     for (const type of ['image', 'video', 'video3d', 'audio', 'text', 'model', 'texture', 'icon', 'font'] as const) expect(metas.filter((m) => m.types.includes(type)).length, type).toBeGreaterThan(0);
     expect(metas.filter((m) => m.stock).map((m) => m.id)).toEqual(['pexels', 'pixabay', 'unsplash']);

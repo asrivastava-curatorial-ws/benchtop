@@ -637,6 +637,94 @@ pub(crate) fn plan(recipe: &str, inputs: &[PathBuf], o: &Value) -> Result<Plan, 
             ));
             ffmpeg(args, to, "", info().duration)
         }
+        "video-add-audio" => {
+            if inputs.len() < 2 {
+                return Err("Choose the music or narration file too.".into());
+            }
+            let p = info();
+            let mix = choice(o, "mode", &["replace", "mix"]) == "mix" && p.audio;
+            let mut args = if mix {
+                // amix halves each input; volume=2 brings the sum back to the original level.
+                os(&[
+                    "-filter_complex",
+                    "[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=0,volume=2[a]",
+                    "-map",
+                    "0:v:0",
+                    "-map",
+                    "[a]",
+                ])
+            } else {
+                os(&["-map", "0:v:0", "-map", "1:a:0"])
+            };
+            args.extend(os(&["-c:v", "copy"]));
+            args.extend(audio_codec("m4a", 192));
+            match (choice(o, "length", &["video", "shortest"]), p.duration) {
+                ("video", Some(d)) => args.extend(os(&["-t", &format!("{d:.3}")])),
+                _ => args.extend(os(&["-shortest"])),
+            }
+            args.extend(os(&["-movflags", "+faststart"]));
+            ffmpeg(
+                args,
+                "mp4",
+                if mix {
+                    " (sound mixed)"
+                } else {
+                    " (new sound)"
+                },
+                p.duration,
+            )
+        }
+        "video-reverse" => {
+            let p = info();
+            // FFmpeg's reverse filter keeps every frame in memory.
+            if p.duration.unwrap_or(0.0) > 120.0 {
+                return Err("Reversing keeps every frame in memory, so it is limited to two minutes. Trim the video first.".into());
+            }
+            let mut args = os(&["-vf", "reverse"]);
+            if p.audio {
+                args.extend(os(&["-af", "areverse"]));
+                args.extend(audio_codec("m4a", 192));
+            }
+            args.extend(video_codec("mp4", 20.0, "veryfast"));
+            args.extend(os(&["-movflags", "+faststart"]));
+            ffmpeg(args, "mp4", " (reversed)", p.duration)
+        }
+        "video-loop" => {
+            let times = number(o, "times", 3.0, 2.0, 20.0) as usize;
+            let p = info();
+            let copies: Vec<PathBuf> = vec![first.clone(); times];
+            let (program, mut base) = ffmpeg_base(&copies)?;
+            let mut filter = String::new();
+            for i in 0..times {
+                filter.push_str(&format!("[{i}:v:0]"));
+                if p.audio {
+                    filter.push_str(&format!("[{i}:a:0]"));
+                }
+            }
+            filter.push_str(&format!(
+                "concat=n={times}:v=1:a={}[v]{}",
+                u8::from(p.audio),
+                if p.audio { "[a]" } else { "" }
+            ));
+            let mut args = os(&["-filter_complex", &filter, "-map", "[v]"]);
+            if p.audio {
+                args.extend(os(&["-map", "[a]"]));
+                args.extend(audio_codec("m4a", 192));
+            }
+            args.extend(video_codec("mp4", 20.0, "veryfast"));
+            args.extend(os(&["-movflags", "+faststart"]));
+            base.extend(args);
+            Ok(Plan {
+                program,
+                args: finish(base),
+                ext: "mp4".into(),
+                suffix: format!(" (x{times})"),
+                runner: Runner::Ffmpeg,
+                duration: p.duration.map(|d| d * times as f64),
+                cwd: None,
+                scratch: None,
+            })
+        }
         "video-mute" => ffmpeg(
             os(&["-an", "-c:v", "copy"]),
             &video_ext(first, true),
@@ -2483,6 +2571,33 @@ mod tests {
             "{info}"
         );
         assert!((length(&dubbed) - 2.0).abs() < 0.3, "{}", length(&dubbed));
+        // Backwards, three times over, and with a new or mixed soundtrack cut to the video.
+        let reversed = check("video-reverse", vec![video.clone()], json!({}), "mp4");
+        assert!(
+            (length(&reversed) - 2.0).abs() < 0.3,
+            "{}",
+            length(&reversed)
+        );
+        let looped = check(
+            "video-loop",
+            vec![video.clone()],
+            json!({"times": 3}),
+            "mp4",
+        );
+        assert!((length(&looped) - 6.0).abs() < 0.4, "{}", length(&looped));
+        for mode in ["replace", "mix"] {
+            let scored = check(
+                "video-add-audio",
+                vec![video.clone(), wav.clone()],
+                json!({"mode": mode, "length": "video"}),
+                "mp4",
+            );
+            assert!(
+                (length(&scored) - 2.0).abs() < 0.3,
+                "{mode}: {}",
+                length(&scored)
+            );
+        }
 
         // Audio
         check(

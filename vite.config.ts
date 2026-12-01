@@ -1,6 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -26,7 +26,8 @@ export const CONTENT_SECURITY_POLICY = [
   // ipc: and http://ipc.localhost are how the desktop shell talks to its Rust side.
   "connect-src 'self' ipc: http://ipc.localhost data: blob:",
   "worker-src 'self' blob:",
-  "frame-src 'self' blob: data:",
+  // The bundled editors and studios are served on an origin of their own in the desktop app.
+  "frame-src 'self' blob: data: benchtopapp: http://benchtopapp.localhost https://benchtopapp.localhost",
   "child-src 'self' blob:",
   "form-action 'none'",
   "base-uri 'none'",
@@ -72,6 +73,63 @@ function codeFrames(): Plugin {
     }
   };
   return { name: 'benchtop:code-frames', buildStart: write, configureServer: write };
+}
+
+/** Content types the bundled apps' files need from the development server. */
+const APP_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.glb': 'model/gltf-binary',
+  '.hdr': 'image/vnd.radiance',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.php': 'text/plain; charset=utf-8',
+};
+
+/**
+ * The bundled editors and studios (vendor-dist/apps, made by `pnpm vendor`).  The web
+ * build copies them to dist/apps; desktop builds leave them out of dist, because the
+ * installers carry them as resources served on an origin of their own.  The dev server
+ * serves them at /apps/.
+ */
+function bundledApps(): Plugin {
+  const source = fileURLToPath(new URL('vendor-dist/apps', import.meta.url));
+  let outDir = '';
+  return {
+    name: 'benchtop:bundled-apps',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use('/apps', (request, response, next) => {
+        const path = decodeURIComponent((request.url ?? '/').split('?')[0] ?? '/');
+        let file = normalize(join(source, path));
+        if (!file.startsWith(source + sep) && file !== source) return next();
+        if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+        if (!existsSync(file) || !statSync(file).isFile()) return next();
+        response.setHeader('Content-Type', APP_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
+        response.end(readFileSync(file));
+      });
+    },
+    closeBundle() {
+      if (process.env.TAURI_ENV_PLATFORM || !existsSync(join(source, 'index.json'))) return;
+      // Adminer needs PHP on the computer, which a web page cannot start.
+      cpSync(source, join(outDir, 'apps'), { recursive: true, filter: (from) => !from.endsWith('README.md') && !from.includes(`${sep}adminer`) });
+    },
+  };
 }
 
 function contentSecurityPolicy(): Plugin {
@@ -201,7 +259,7 @@ function licenceNotices(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [preact(), ocrAssets(), codeRuntimes(), svgjsFrame(), codeFrames(), contentSecurityPolicy(), workerSafeChunks(), licenceNotices()],
+  plugins: [preact(), ocrAssets(), codeRuntimes(), svgjsFrame(), codeFrames(), contentSecurityPolicy(), workerSafeChunks(), licenceNotices(), bundledApps()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

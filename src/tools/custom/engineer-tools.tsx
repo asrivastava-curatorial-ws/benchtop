@@ -510,10 +510,206 @@ const THEMES = {
     tag: '#cb4b16',
     back: 'linear',
   },
+  'One Dark': {
+    bg: '#282c34',
+    fg: '#abb2bf',
+    keyword: '#c678dd',
+    string: '#98c379',
+    number: '#d19a66',
+    comment: '#5c6370',
+    fn: '#61afef',
+    type: '#e5c07b',
+    prop: '#e06c75',
+    tag: '#e06c75',
+    back: 'linear',
+  },
+  'One Light': {
+    bg: '#fafafa',
+    fg: '#383a42',
+    keyword: '#a626a4',
+    string: '#50a14f',
+    number: '#986801',
+    comment: '#a0a1a7',
+    fn: '#4078f2',
+    type: '#c18401',
+    prop: '#e45649',
+    tag: '#e45649',
+    back: 'linear',
+  },
+  Monokai: {
+    bg: '#272822',
+    fg: '#f8f8f2',
+    keyword: '#f92672',
+    string: '#e6db74',
+    number: '#ae81ff',
+    comment: '#75715e',
+    fn: '#a6e22e',
+    type: '#66d9ef',
+    prop: '#fd971f',
+    tag: '#f92672',
+    back: 'linear',
+  },
+  Nord: { bg: '#2e3440', fg: '#d8dee9', keyword: '#81a1c1', string: '#a3be8c', number: '#b48ead', comment: '#616e88', fn: '#88c0d0', type: '#8fbcbb', prop: '#d8dee9', tag: '#81a1c1', back: 'linear' },
+  'Night Owl': {
+    bg: '#011627',
+    fg: '#d6deeb',
+    keyword: '#c792ea',
+    string: '#ecc48d',
+    number: '#f78c6c',
+    comment: '#637777',
+    fn: '#82aaff',
+    type: '#ffcb8b',
+    prop: '#7fdbca',
+    tag: '#caece6',
+    back: 'linear',
+  },
+  Material: {
+    bg: '#263238',
+    fg: '#eeffff',
+    keyword: '#c792ea',
+    string: '#c3e88d',
+    number: '#f78c6c',
+    comment: '#546e7a',
+    fn: '#82aaff',
+    type: '#ffcb6b',
+    prop: '#f07178',
+    tag: '#f07178',
+    back: 'linear',
+  },
+  'Solarized Dark': {
+    bg: '#002b36',
+    fg: '#93a1a1',
+    keyword: '#859900',
+    string: '#2aa198',
+    number: '#d33682',
+    comment: '#586e75',
+    fn: '#268bd2',
+    type: '#b58900',
+    prop: '#268bd2',
+    tag: '#cb4b16',
+    back: 'linear',
+  },
+  'Gruvbox Dark': {
+    bg: '#282828',
+    fg: '#ebdbb2',
+    keyword: '#fb4934',
+    string: '#b8bb26',
+    number: '#d3869b',
+    comment: '#928374',
+    fn: '#fabd2f',
+    type: '#8ec07c',
+    prop: '#83a598',
+    tag: '#fe8019',
+    back: 'linear',
+  },
+  'Tokyo Night': {
+    bg: '#1a1b26',
+    fg: '#c0caf5',
+    keyword: '#bb9af7',
+    string: '#9ece6a',
+    number: '#ff9e64',
+    comment: '#565f89',
+    fn: '#7aa2f7',
+    type: '#2ac3de',
+    prop: '#73daca',
+    tag: '#f7768e',
+    back: 'linear',
+  },
+  "Synthwave '84": {
+    bg: '#262335',
+    fg: '#ffffff',
+    keyword: '#fede5d',
+    string: '#ff8b39',
+    number: '#f97e72',
+    comment: '#848bbd',
+    fn: '#36f9f6',
+    type: '#fe4450',
+    prop: '#ff7edb',
+    tag: '#72f1b8',
+    back: 'linear',
+  },
+  Panda: {
+    bg: '#292a2b',
+    fg: '#e6e6e6',
+    keyword: '#ff75b5',
+    string: '#19f9d8',
+    number: '#ffb86c',
+    comment: '#676b79',
+    fn: '#6fc1ff',
+    type: '#ffcc95',
+    prop: '#b084eb',
+    tag: '#ff2c6d',
+    back: 'linear',
+  },
+  Cobalt: {
+    bg: '#193549',
+    fg: '#ffffff',
+    keyword: '#ff9d00',
+    string: '#3ad900',
+    number: '#ff628c',
+    comment: '#0088ff',
+    fn: '#ffc600',
+    type: '#80ffbb',
+    prop: '#9effff',
+    tag: '#9effff',
+    back: 'linear',
+  },
+  'VS Code Dark+': {
+    bg: '#1e1e1e',
+    fg: '#d4d4d4',
+    keyword: '#569cd6',
+    string: '#ce9178',
+    number: '#b5cea8',
+    comment: '#6a9955',
+    fn: '#dcdcaa',
+    type: '#4ec9b0',
+    prop: '#9cdcfe',
+    tag: '#569cd6',
+    back: 'linear',
+  },
+  'Ayu Light': {
+    bg: '#fafafa',
+    fg: '#5c6166',
+    keyword: '#fa8d3e',
+    string: '#86b300',
+    number: '#a37acc',
+    comment: '#adaeb1',
+    fn: '#f2ae49',
+    type: '#399ee6',
+    prop: '#55b4d4',
+    tag: '#55b4d4',
+    back: 'linear',
+  },
+  'Catppuccin Mocha': {
+    bg: '#1e1e2e',
+    fg: '#cdd6f4',
+    keyword: '#cba6f7',
+    string: '#a6e3a1',
+    number: '#fab387',
+    comment: '#6c7086',
+    fn: '#89b4fa',
+    type: '#f9e2af',
+    prop: '#89dceb',
+    tag: '#f38ba8',
+    back: 'linear',
+  },
 } as const;
 type ThemeName = keyof typeof THEMES;
 
-const BACKDROPS: Record<string, [string, string]> = { Sunrise: ['#ff9a8b', '#ff6a88'], Ocean: ['#2193b0', '#6dd5ed'], Forest: ['#134e5e', '#71b280'], Night: ['#232526', '#414345'], None: ['', ''] };
+const BACKDROPS: Record<string, [string, string]> = {
+  Sunrise: ['#ff9a8b', '#ff6a88'],
+  Ocean: ['#2193b0', '#6dd5ed'],
+  Forest: ['#134e5e', '#71b280'],
+  Night: ['#232526', '#414345'],
+  Candy: ['#a18cd1', '#fbc2eb'],
+  Peach: ['#ffecd2', '#fcb69f'],
+  Lagoon: ['#43cea2', '#185a9d'],
+  Ember: ['#f12711', '#f5af19'],
+  Slate: ['#4b6cb7', '#182848'],
+  'Carbon grey': ['#adb7c1', '#adb7c1'],
+  Custom: ['', ''],
+  None: ['', ''],
+};
 
 type Language = 'javascript' | 'typescript' | 'python' | 'rust' | 'go' | 'java' | 'cpp' | 'css' | 'html' | 'json' | 'sql' | 'yaml' | 'markdown' | 'php' | 'xml';
 
@@ -601,27 +797,75 @@ interface ShotSettings {
   readonly title: string;
   readonly numbers: boolean;
   readonly size: number;
+  readonly pad: number;
+  readonly chrome: 'mac' | 'windows' | 'none';
+  readonly shadow: boolean;
+  readonly radius: number;
+  readonly lineHeight: number;
+  readonly firstLine: number;
+  /** Lines to highlight, e.g. "2, 4-6". */
+  readonly marks: string;
+  readonly colour: string;
+  readonly scale: number;
+  readonly font: string;
+  readonly minWidth: number;
+}
+
+const SHOT_FONTS = ['JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Source Code Pro', 'IBM Plex Mono', 'Ubuntu Mono', 'Consolas', 'monospace'];
+
+export function markedLines(spec: string): Set<number> {
+  const out = new Set<number>();
+  for (const part of spec.split(',')) {
+    const m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(part);
+    if (!m) continue;
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : a;
+    for (let k = Math.min(a, b); k <= Math.min(Math.max(a, b), a + 5000); k++) out.add(k);
+  }
+  return out;
+}
+
+interface ShotLayout {
+  lines: [string, string][][];
+  font: string;
+  charWidth: number;
+  lineHeight: number;
+  gutter: number;
+  pad: number;
+  winW: number;
+  winH: number;
+  head: number;
+}
+
+async function layoutShot(s: ShotSettings, probe: CanvasRenderingContext2D): Promise<ShotLayout> {
+  const lines = await highlight(s.code.replace(/\s+$/, ''), s.language);
+  const font = `${s.size}px "${s.font}", "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace`;
+  await document.fonts?.load(font).catch(() => undefined);
+  probe.font = font;
+  const charWidth = probe.measureText('M').width;
+  const lineHeight = Math.round(s.size * s.lineHeight);
+  const lastNumber = s.firstLine + lines.length - 1;
+  const gutter = s.numbers ? (String(lastNumber).length + 2) * charWidth : 0;
+  const longest = Math.max(s.minWidth, ...lines.map((line) => line.reduce((n, [text]) => n + text.length, 0)));
+  const pad = s.backdrop === 'None' ? 0 : s.pad;
+  const head = s.chrome === 'none' && !s.title ? 18 : 44;
+  return { lines, font, charWidth, lineHeight, gutter, pad, head, winW: Math.ceil(gutter + longest * charWidth + 48), winH: Math.ceil(lines.length * lineHeight + head + 26) };
+}
+
+function backdropOf(s: ShotSettings): [string, string] {
+  if (s.backdrop === 'Custom') return [s.colour, s.colour];
+  return BACKDROPS[s.backdrop] ?? ['', ''];
 }
 
 async function drawShot(canvas: HTMLCanvasElement, s: ShotSettings, scale: number): Promise<void> {
-  const theme = THEMES[s.theme];
-  const lines = await highlight(s.code.replace(/\s+$/, ''), s.language);
-  const font = `${s.size}px "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace`;
-  await document.fonts?.load(font).catch(() => undefined);
-  const probe = canvas.getContext('2d') as CanvasRenderingContext2D;
-  probe.font = font;
-  const charWidth = probe.measureText('M').width;
-  const lineHeight = Math.round(s.size * 1.55);
-  const gutter = s.numbers ? (String(lines.length).length + 2) * charWidth : 0;
-  const longest = Math.max(20, ...lines.map((line) => line.reduce((n, [text]) => n + text.length, 0)));
-  const pad = s.backdrop === 'None' ? 0 : 56;
-  const winW = Math.ceil(gutter + longest * charWidth + 48);
-  const winH = Math.ceil(lines.length * lineHeight + 44 + 36);
+  const theme = THEMES[s.theme] as Record<string, string>;
+  const L = await layoutShot(s, canvas.getContext('2d') as CanvasRenderingContext2D);
+  const { pad, winW, winH } = L;
   canvas.width = (winW + pad * 2) * scale;
   canvas.height = (winH + pad * 2) * scale;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   ctx.scale(scale, scale);
-  const [a, b] = BACKDROPS[s.backdrop] ?? ['', ''];
+  const [a, b] = backdropOf(s);
   if (a) {
     const g = ctx.createLinearGradient(0, 0, winW + pad * 2, winH + pad * 2);
     g.addColorStop(0, a);
@@ -630,41 +874,101 @@ async function drawShot(canvas: HTMLCanvasElement, s: ShotSettings, scale: numbe
     ctx.fillRect(0, 0, winW + pad * 2, winH + pad * 2);
   }
   ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = pad ? 30 : 0;
-  ctx.shadowOffsetY = pad ? 12 : 0;
-  ctx.fillStyle = theme.bg;
+  if (s.shadow && pad) {
+    ctx.shadowColor = 'rgba(0,0,0,0.4)';
+    ctx.shadowBlur = Math.min(40, pad * 0.6);
+    ctx.shadowOffsetY = Math.min(16, pad * 0.25);
+  }
+  ctx.fillStyle = theme.bg as string;
   ctx.beginPath();
-  ctx.roundRect(pad, pad, winW, winH, 10);
+  ctx.roundRect(pad, pad, winW, winH, s.radius);
   ctx.fill();
   ctx.restore();
-  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => {
-    ctx.fillStyle = c;
+  if (s.chrome === 'mac')
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(pad + 20 + i * 20, pad + 20, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  if (s.chrome === 'windows') {
+    ctx.strokeStyle = theme.comment as string;
+    ctx.lineWidth = 1.2;
+    const x = pad + winW - 22;
     ctx.beginPath();
-    ctx.arc(pad + 20 + i * 20, pad + 20, 6, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.font = `13px system-ui, sans-serif`;
-  ctx.fillStyle = theme.comment;
+    ctx.moveTo(x - 4, pad + 16);
+    ctx.lineTo(x + 4, pad + 24);
+    ctx.moveTo(x + 4, pad + 16);
+    ctx.lineTo(x - 4, pad + 24);
+    ctx.strokeRect(x - 34, pad + 16, 8, 8);
+    ctx.moveTo(x - 64, pad + 20);
+    ctx.lineTo(x - 56, pad + 20);
+    ctx.stroke();
+  }
+  ctx.font = '13px system-ui, sans-serif';
+  ctx.fillStyle = theme.comment as string;
   ctx.textAlign = 'center';
   if (s.title) ctx.fillText(s.title, pad + winW / 2, pad + 24);
   ctx.textAlign = 'left';
-  ctx.font = font;
+  ctx.font = L.font;
   ctx.textBaseline = 'alphabetic';
-  lines.forEach((line, i) => {
-    const y = pad + 44 + (i + 1) * lineHeight - lineHeight * 0.3;
+  const marks = markedLines(s.marks);
+  L.lines.forEach((line, i) => {
+    const number = s.firstLine + i;
+    const top = pad + L.head + i * L.lineHeight;
+    if (marks.has(number)) {
+      ctx.fillStyle = 'rgba(255, 213, 79, 0.16)';
+      ctx.fillRect(pad, top + L.lineHeight * 0.05, winW, L.lineHeight);
+    }
+    const y = top + L.lineHeight - L.lineHeight * 0.3;
     let x = pad + 24;
     if (s.numbers) {
-      ctx.fillStyle = theme.comment;
-      ctx.fillText(String(i + 1).padStart(String(lines.length).length, ' '), x, y);
-      x += gutter;
+      ctx.fillStyle = theme.comment as string;
+      ctx.fillText(String(number).padStart(String(s.firstLine + L.lines.length - 1).length, ' '), x, y);
+      x += L.gutter;
     }
+    // Lines that are not highlighted dim when some are.
+    ctx.globalAlpha = marks.size && !marks.has(number) ? 0.55 : 1;
     for (const [text, role] of line) {
-      ctx.fillStyle = (theme as Record<string, string>)[role] ?? theme.fg;
+      ctx.fillStyle = theme[role] ?? (theme.fg as string);
       ctx.fillText(text, x, y);
-      x += text.length * charWidth;
+      x += text.length * L.charWidth;
     }
+    ctx.globalAlpha = 1;
   });
+}
+
+/** The same picture as SVG text, so it stays sharp and searchable in slides and documents. */
+async function shotSvg(s: ShotSettings): Promise<string> {
+  const theme = THEMES[s.theme] as Record<string, string>;
+  const L = await layoutShot(s, document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D);
+  const { pad, winW, winH } = L;
+  const W = winW + pad * 2;
+  const H = winH + pad * 2;
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const [a, b] = backdropOf(s);
+  const parts: string[] = [];
+  if (a)
+    parts.push(
+      `<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="${Math.min(16, pad * 0.25)}" stdDeviation="${Math.min(20, pad * 0.3)}" flood-opacity="0.4"/></filter></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>`,
+    );
+  parts.push(`<rect x="${pad}" y="${pad}" width="${winW}" height="${winH}" rx="${s.radius}" fill="${theme.bg}"${s.shadow && a ? ' filter="url(#sh)"' : ''}/>`);
+  if (s.chrome === 'mac')
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => {
+      parts.push(`<circle cx="${pad + 20 + i * 20}" cy="${pad + 20}" r="6" fill="${c}"/>`);
+    });
+  if (s.title) parts.push(`<text x="${pad + winW / 2}" y="${pad + 24}" font-family="system-ui, sans-serif" font-size="13" fill="${theme.comment}" text-anchor="middle">${esc(s.title)}</text>`);
+  const marks = markedLines(s.marks);
+  L.lines.forEach((line, i) => {
+    const number = s.firstLine + i;
+    const top = pad + L.head + i * L.lineHeight;
+    if (marks.has(number)) parts.push(`<rect x="${pad}" y="${top + L.lineHeight * 0.05}" width="${winW}" height="${L.lineHeight}" fill="rgba(255,213,79,0.16)"/>`);
+    const y = top + L.lineHeight * 0.7;
+    const spans = line.map(([text, role]) => `<tspan fill="${theme[role] ?? theme.fg}">${esc(text)}</tspan>`).join('');
+    const num = s.numbers ? `<tspan fill="${theme.comment}">${String(number).padStart(String(s.firstLine + L.lines.length - 1).length, ' ')}  </tspan>` : '';
+    parts.push(`<text x="${pad + 24}" y="${y}" xml:space="preserve" opacity="${marks.size && !marks.has(number) ? 0.55 : 1}">${num}${spans}</text>`);
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'${s.font}', 'JetBrains Mono', monospace" font-size="${s.size}">${parts.join('')}</svg>`;
 }
 
 const SAMPLE_CODE = `// Benchtop works offline
@@ -686,6 +990,17 @@ function CodeShot({ toolId }: { toolId: string }) {
       title: typeof v?.title === 'string' ? v.title : 'greet.ts',
       numbers: v?.numbers === true,
       size: typeof v?.size === 'number' ? v.size : 15,
+      pad: typeof v?.pad === 'number' ? v.pad : 56,
+      chrome: v?.chrome === 'windows' || v?.chrome === 'none' ? v.chrome : 'mac',
+      shadow: v?.shadow !== false,
+      radius: typeof v?.radius === 'number' ? v.radius : 10,
+      lineHeight: typeof v?.lineHeight === 'number' ? v.lineHeight : 1.55,
+      firstLine: typeof v?.firstLine === 'number' ? v.firstLine : 1,
+      marks: typeof v?.marks === 'string' ? v.marks : '',
+      colour: typeof v?.colour === 'string' ? v.colour : '#adb7c1',
+      scale: typeof v?.scale === 'number' ? v.scale : 2,
+      font: typeof v?.font === 'string' ? v.font : 'JetBrains Mono',
+      minWidth: typeof v?.minWidth === 'number' ? v.minWidth : 20,
     }),
     (v) => ({ ...v }),
   );
@@ -703,11 +1018,25 @@ function CodeShot({ toolId }: { toolId: string }) {
   const save = () =>
     attempt(async () => {
       const out = document.createElement('canvas');
-      await drawShot(out, s, 2);
+      await drawShot(out, s, s.scale);
       const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Could not make the picture.');
       const saved = await saveFile(`${s.title.replace(/[^\w.-]+/g, '-') || 'code'}.png`, blob, 'image/png');
       if (saved.saved) notify(`Saved to ${saved.location}`);
+    });
+  const saveSvg = () =>
+    attempt(async () => {
+      const saved = await saveFile(`${s.title.replace(/[^\w.-]+/g, '-') || 'code'}.svg`, await shotSvg(s), 'image/svg+xml');
+      if (saved.saved) notify(`Saved to ${saved.location}`);
+    });
+  const copyPicture = () =>
+    attempt(async () => {
+      const out = document.createElement('canvas');
+      await drawShot(out, s, s.scale);
+      const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'));
+      if (!blob || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) throw new Error('This system cannot put pictures on the clipboard; save the PNG instead.');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      notify('Picture copied.');
     });
   return (
     <div data-testid="tool" class="tool split-tool">
@@ -739,11 +1068,76 @@ function CodeShot({ toolId }: { toolId: string }) {
           </label>
           <input class="input tz-hour" type="number" min={10} max={28} aria-label="Font size" value={s.size} onInput={(e) => set((v) => ({ ...v, size: Number(e.currentTarget.value) || 15 }))} />
         </div>
+        <details class="pane-footer shot-more">
+          <summary>Window, spacing and lines</summary>
+          <div class="control-row">
+            <select class="input" aria-label="Window controls" value={s.chrome} onChange={(e) => set((v) => ({ ...v, chrome: e.currentTarget.value as ShotSettings['chrome'] }))}>
+              <option value="mac">macOS buttons</option>
+              <option value="windows">Windows buttons</option>
+              <option value="none">No buttons</option>
+            </select>
+            <select class="input" aria-label="Font" value={s.font} onChange={(e) => set((v) => ({ ...v, font: e.currentTarget.value }))}>
+              {SHOT_FONTS.map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+            {s.backdrop === 'Custom' && <input type="color" aria-label="Background colour" value={s.colour} onInput={(e) => set((v) => ({ ...v, colour: e.currentTarget.value }))} />}
+            <label class="check">
+              <input type="checkbox" checked={s.shadow} onChange={(e) => set((v) => ({ ...v, shadow: e.currentTarget.checked }))} /> Shadow
+            </label>
+          </div>
+          <div class="control-row">
+            <label>
+              Padding{' '}
+              <input class="input tz-hour" type="number" min={0} max={160} step={8} value={s.pad} onInput={(e) => set((v) => ({ ...v, pad: Math.max(0, Number(e.currentTarget.value) || 0) }))} />
+            </label>
+            <label>
+              Corners <input class="input tz-hour" type="number" min={0} max={24} value={s.radius} onInput={(e) => set((v) => ({ ...v, radius: Math.max(0, Number(e.currentTarget.value) || 0) }))} />
+            </label>
+            <label>
+              Line height{' '}
+              <input
+                class="input tz-hour"
+                type="number"
+                min={1.1}
+                max={2.4}
+                step={0.05}
+                value={s.lineHeight}
+                onInput={(e) => set((v) => ({ ...v, lineHeight: Number(e.currentTarget.value) || 1.55 }))}
+              />
+            </label>
+            <label>
+              Min. width <input class="input tz-hour" type="number" min={10} max={160} value={s.minWidth} onInput={(e) => set((v) => ({ ...v, minWidth: Number(e.currentTarget.value) || 20 }))} />
+            </label>
+          </div>
+          <div class="control-row">
+            <label>
+              First line number <input class="input tz-hour" type="number" min={0} value={s.firstLine} onInput={(e) => set((v) => ({ ...v, firstLine: Number(e.currentTarget.value) || 1 }))} />
+            </label>
+            <label>
+              Highlight lines <input class="input" placeholder="2, 4-6" value={s.marks} onInput={(e) => set((v) => ({ ...v, marks: e.currentTarget.value }))} data-testid="shot-marks" />
+            </label>
+            <label>
+              PNG size
+              <select class="input" value={s.scale} onChange={(e) => set((v) => ({ ...v, scale: Number(e.currentTarget.value) }))}>
+                <option value={1}>1×</option>
+                <option value={2}>2×</option>
+                <option value={4}>4×</option>
+              </select>
+            </label>
+          </div>
+        </details>
       </div>
       <div class="pane">
         <div class="pane-header">
           <h2 class="pane-title">Picture</h2>
           <div class="pane-actions">
+            <button type="button" class="button button-small" onClick={copyPicture}>
+              Copy
+            </button>
+            <button type="button" class="button button-small" onClick={saveSvg} data-testid="shot-svg">
+              Save SVG
+            </button>
             <button type="button" class="button button-small button-primary" onClick={save} data-testid="shot-save">
               Save PNG
             </button>

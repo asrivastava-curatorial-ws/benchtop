@@ -44,6 +44,8 @@ const PAGES = [
   '/#/tool/asset-finder',
   '/#/tool/asset-credits',
   '/#/tool/translator',
+  '/#/tool/api-client',
+  '/#/tool/vi-lab',
 ];
 
 async function check(page: Page, theme: 'light' | 'dark', path: string) {

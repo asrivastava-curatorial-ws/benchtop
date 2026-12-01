@@ -9,8 +9,10 @@
 //! cannot reach the network.
 
 mod ai;
+mod apps;
 mod arduino;
 mod assets;
+mod bench;
 mod bulk;
 mod cli;
 mod coderun;
@@ -23,6 +25,7 @@ mod git;
 mod grpc;
 mod indic;
 mod lan;
+mod lanchat;
 mod links;
 mod mirror;
 mod net;
@@ -53,7 +56,7 @@ use std::path::{Path, PathBuf};
 use percent_encoding::percent_decode_str;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::webview::PageLoadEvent;
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Runtime, Url, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
 /// Whether `route` (a "#/…" address inside the app) is safe to open the window on:
@@ -67,9 +70,15 @@ pub(crate) fn safe_route(route: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || "-/_?=&.~%+".contains(c))
 }
 
-/// Pages the main window may show.  Anything else (a link, a stray redirect)
-/// is refused, so the app can never turn into a general web browser.
+/// Pages a window may show: Benchtop's own, and the bundled apps inside its frames.
+/// Anything else (a link, a stray redirect) is refused, so the app can never turn
+/// into a general web browser.  The web view asks about frames as well as the page.
 fn is_allowed(url: &Url) -> bool {
+    is_own_page(url) || apps::is_app_origin(url)
+}
+
+/// Benchtop's own pages, the only ones a window's top page may be.
+fn is_own_page(url: &Url) -> bool {
     match url.scheme() {
         // The bundled app on Linux and macOS, and blank or inline documents used by previews.
         "tauri" => url.host_str() == Some("localhost"),
@@ -82,6 +91,36 @@ fn is_allowed(url: &Url) -> bool {
         }
         _ => false,
     }
+}
+
+/// A window showing Benchtop's own page: the main window, and tools opened in a window
+/// of their own.  `route` (a "#/…" address) is the page it starts on.
+pub(crate) fn page_window<'a, R: Runtime, M: Manager<R>>(
+    manager: &'a M,
+    label: &str,
+    route: Option<&str>,
+) -> WebviewWindowBuilder<'a, R, M> {
+    let mut window =
+        WebviewWindowBuilder::new(manager, label, WebviewUrl::App("index.html".into()));
+    if let Some(route) = route.filter(|route| safe_route(route)) {
+        // The router reads the hash on load.
+        window = window.initialization_script(format!(
+            "if (!location.hash || location.hash === '#/') location.hash = '{route}';"
+        ));
+    }
+    window
+        // Files dropped on the window go to the page (drop zones, editors), not to the shell.
+        .disable_drag_drop_handler()
+        .zoom_hotkeys_enabled(true)
+        .on_navigation(is_allowed)
+        .on_page_load(|window, payload| {
+            if payload.event() == PageLoadEvent::Finished && !is_own_page(payload.url()) {
+                let _ = window.eval("location.replace('index.html')");
+            }
+        })
+        // Files a page or a bundled app downloads go to the Downloads folder.
+        .on_download(apps::on_download)
+        .on_permission_request(apps::on_permission)
 }
 
 /// Keeps only the final component of a suggested file name.
@@ -156,8 +195,22 @@ pub fn run_with(route: Option<String>) {
                 })
                 .build(),
         )
+        .register_asynchronous_uri_scheme_protocol(apps::SCHEME, |context, request, responder| {
+            let app = context.app_handle().clone();
+            std::thread::spawn(move || {
+                static ROOT: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+                let root = ROOT.get_or_init(|| apps::root(&app));
+                responder.respond(apps::respond(root.as_deref(), &request));
+            });
+        })
         .invoke_handler(tauri::generate_handler![
             save_file,
+            apps::tool_window,
+            apps::apps_index,
+            apps::adminer_check,
+            apps::adminer_start,
+            apps::adminer_stop,
+            apps::adminer_window,
             assets::asset_library,
             assets::asset_pick_library,
             assets::asset_keys,
@@ -171,11 +224,27 @@ pub fn run_with(route: Option<String>) {
             coderun::code_toolchains,
             coderun::code_version,
             coderun::code_run,
+            coderun::code_asm,
             net::net_http,
             net::net_tls,
             net::net_dns,
             net::net_whois,
             net::net_tcp_probe,
+            net::net_banner,
+            net::net_ntp,
+            bench::disk_speed,
+            bench::disk_pick_folder,
+            lanchat::lanchat_start,
+            lanchat::lanchat_stop,
+            lanchat::lanchat_connect,
+            lanchat::lanchat_accept,
+            lanchat::lanchat_send,
+            lanchat::lanchat_send_file,
+            lanchat::lanchat_file_answer,
+            lanchat::lanchat_media,
+            lanchat::lanchat_disconnect,
+            lanchat::lanchat_forget,
+            lanchat::lanchat_sessions,
             files::pick_paths,
             files::stage_file,
             ai::ai_status,
@@ -306,6 +375,8 @@ pub fn run_with(route: Option<String>) {
         .manage(search::SearchState::default())
         .manage(frames::FrameState::default())
         .manage(quiz::QuizState::default())
+        .manage(apps::AdminerState::default())
+        .manage(lanchat::LanChatState::default())
         .on_window_event(|window, event| {
             // With the tray icon on, closing the window hides it; Quit is in the tray menu.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -317,29 +388,13 @@ pub fn run_with(route: Option<String>) {
         })
         .setup(move |app| {
             app.manage(ai::AiState::new(ai::models_root(app.handle())));
-            let mut window =
-                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
-            if let Some(route) = route.as_deref().filter(|route| safe_route(route)) {
-                // `benchtop open <tool>`: start on that tool (the router reads the hash on load).
-                window = window.initialization_script(format!(
-                    "if (!location.hash || location.hash === '#/') location.hash = '{route}';"
-                ));
-            }
-            window
+            let window = page_window(app, "main", route.as_deref())
                 .title("Benchtop")
                 .inner_size(1360.0, 860.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
-                // Files dropped on the window go to the page (drop zones, editors), not to the shell.
-                .disable_drag_drop_handler()
-                .zoom_hotkeys_enabled(true)
-                .on_navigation(is_allowed)
-                .on_page_load(|window, payload| {
-                    if payload.event() == PageLoadEvent::Finished && !is_allowed(payload.url()) {
-                        let _ = window.eval("location.replace('index.html')");
-                    }
-                })
                 .build()?;
+            apps::enable_media(&window);
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -348,6 +403,8 @@ pub fn run_with(route: Option<String>) {
             // No translation server or setup outlives the app.
             if let tauri::RunEvent::Exit = event {
                 indic::shutdown(app);
+                apps::shutdown(app);
+                lanchat::shutdown(app);
             }
         });
 }
@@ -373,6 +430,15 @@ mod tests {
         assert!(!is_allowed(&url("file:///etc/passwd")));
         assert!(!is_allowed(&url("data:text/html,hi")));
         assert!(!is_allowed(&url("javascript:alert(1)")));
+        // Bundled apps may fill a frame, never a window.
+        assert!(is_allowed(&url(
+            "benchtopapp://localhost/sculptgl/index.html"
+        )));
+        assert!(!is_own_page(&url(
+            "benchtopapp://localhost/sculptgl/index.html"
+        )));
+        assert!(!is_own_page(&url("http://benchtopapp.localhost/sculptgl/")));
+        assert!(is_own_page(&url("tauri://localhost/index.html")));
     }
 
     #[test]

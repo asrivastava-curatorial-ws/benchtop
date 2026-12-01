@@ -9,6 +9,7 @@ pub mod speech;
 pub mod store;
 pub mod tts;
 pub mod worker;
+pub mod xlit;
 
 #[cfg(test)]
 mod tests;
@@ -256,6 +257,18 @@ pub(crate) fn build_request(
                 "Piper voices need eSpeak NG to turn text into speech sounds. Install it (Linux: sudo apt install espeak-ng; macOS: brew install espeak-ng; Windows: the espeak-ng .msi from github.com/espeak-ng/espeak-ng/releases) and try again.",
             )?;
             object.insert("espeak".into(), json!(espeak));
+        }
+        "xlit" => {
+            for (key, id, file) in [
+                ("encoder", "indicxlit-encoder", "indicxlit_encoder.onnx"),
+                ("decoder", "indicxlit-decoder", "indicxlit_decoder_v2.onnx"),
+                ("vocab", "indicxlit-vocab", "vocab.json"),
+            ] {
+                let path = state.store.file(id, file).ok_or(
+                    "Typing by sound needs the IndicXlit models. Download them in Settings → AI models (about 48 MB).",
+                )?;
+                object.insert(key.into(), json!(path));
+            }
         }
         "probe" => {}
         other => return Err(format!("Unknown AI operation \"{other}\".")),

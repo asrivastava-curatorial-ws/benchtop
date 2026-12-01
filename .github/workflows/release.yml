@@ -51,7 +51,8 @@ jobs:
           test -s benchtop-esp32-source.tar.xz
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          # WebAssembly for Graphite, one of the bundled editors.
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin,wasm32-unknown-unknown' || 'wasm32-unknown-unknown' }}
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -61,6 +62,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The bundled editors and studios, built from pinned sources into vendor-dist/apps.
+      - run: pnpm vendor
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

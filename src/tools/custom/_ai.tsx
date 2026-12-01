@@ -387,6 +387,7 @@ export function AiModelsPanel() {
     ['speech', 'Speech recognition'],
     ['vad', 'Speech detection'],
     ['voice', 'Voices for text to speech (Piper; each voice has its own licence, shown on its card)'],
+    ['transliteration', 'Writing Indian scripts by sound (IndicXlit from AI4Bharat, for Text Translator)'],
   ];
   const used = status.items.filter((i) => i.installed).reduce((s, i) => s + i.download.size, 0);
   return (

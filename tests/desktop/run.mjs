@@ -334,7 +334,7 @@ try {
   await check('the AI model catalogue is available', async () => {
     const status = await invoke('ai_status');
     const kinds = new Set(status.items.map((item) => item.kind));
-    for (const kind of ['runtime', 'background', 'upscale', 'faces', 'eraser', 'speech']) if (!kinds.has(kind)) throw new Error(`no ${kind} models listed`);
+    for (const kind of ['runtime', 'background', 'upscale', 'faces', 'eraser', 'speech', 'transliteration']) if (!kinds.has(kind)) throw new Error(`no ${kind} models listed`);
   });
 
   if (process.env.BENCHTOP_TEST_DOWNLOADS) {
@@ -370,6 +370,28 @@ try {
       await open('background-remover');
       await driver.sleep(1500);
       if ((await driver.findElements(By.css('[data-testid=ai-gate]'))).length > 0) throw new Error('the tool still asks for downloads');
+    });
+
+    await check('Text Translator downloads IndicXlit and writes Roman names in a script as they sound', async () => {
+      await open('translator');
+      await (await driver.wait(until.elementLocated(By.css('[data-testid=tr-mode-convert]')), 10_000)).click();
+      await driver.wait(until.elementLocated(By.css('[data-testid=tr-convert-to]')), 10_000);
+      await driver.executeScript("const s = document.querySelector('[data-testid=tr-convert-to]'); s.value = 'Devanagari'; s.dispatchEvent(new Event('change', { bubbles: true }));");
+      await driver.executeScript(
+        "const box = document.querySelector('[data-testid=tr-convert-input]'); box.value = arguments[0]; box.dispatchEvent(new Event('input', { bubbles: true }));",
+        'Abhisht Srivastava',
+      );
+      // Until IndicXlit is here the exact ITRANS rules write it, and the tool offers the download.
+      const download = await driver.wait(until.elementLocated(By.css('[data-testid=tr-convert-sound-download]')), 20_000, 'the tool does not offer to download IndicXlit');
+      await download.click();
+      const value = () => driver.executeScript("return document.querySelector('[data-testid=tr-convert-output]').value");
+      await driver
+        .wait(async () => (await value()) === 'अभिष्ट श्रीवास्तव', 600_000, 'IndicXlit did not write अभिष्ट श्रीवास्तव')
+        .catch(async (error) => {
+          const note = await driver.executeScript("return document.querySelector('[data-testid=tr-convert-sound]')?.textContent ?? ''");
+          throw new Error(`${error.message} (output "${await value()}", note "${note}")`);
+        });
+      await driver.wait(until.elementLocated(By.css('[data-testid=tr-spelling]')), 10_000, 'no other spellings are offered');
     });
   }
 
@@ -1291,6 +1313,185 @@ try {
     } finally {
       server.close();
     }
+  });
+
+  await check('a bundled editor opens on an origin of its own, under a policy that forbids the network (SVG-Edit)', async () => {
+    await open('svg-edit');
+    const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'SVG-Edit is not part of this build (run pnpm vendor)');
+    const src = String(await frame.getAttribute('src'));
+    if (!/^(benchtopapp:\/\/localhost\/|https?:\/\/benchtopapp\.localhost\/)/.test(src)) throw new Error(`the editor is served from ${src}`);
+    await driver.switchTo().frame(frame);
+    try {
+      await driver.wait(async () => driver.executeScript("return document.readyState === 'complete' && document.querySelectorAll('svg').length > 0"), 30_000, 'SVG-Edit did not draw its canvas');
+      const policy = String(await driver.executeScript("return document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')?.content ?? ''"));
+      if (!policy.includes("connect-src 'self'")) throw new Error(`the page has no network policy: ${policy}`);
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+  });
+
+  await check('Graphite starts in the web view and keeps a new document between visits', async () => {
+    await open('graphite');
+    const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'Graphite is not part of this build (run pnpm vendor)');
+    await driver.switchTo().frame(frame);
+    try {
+      const state = () => driver.executeScript("return document.querySelector('.startup-error')?.innerText ?? (document.querySelector('.main-window') ? 'ready' : '')");
+      await driver.wait(async () => (await state()) !== '', 120_000, 'Graphite did not start');
+      if ((await state()) !== 'ready') throw new Error(`Graphite could not start: ${await state()}`);
+      // Clicked from a timer, so the script returns at once: the editor answers a click with work in
+      // WebAssembly that can outlast the WebDriver script timeout on a slow machine.
+      const click = (text) =>
+        driver.executeScript(
+          "const el = [...document.querySelectorAll('*')].reverse().find((e) => e.childElementCount === 0 && e.textContent.trim() === arguments[0]); if (el) setTimeout(() => el.click(), 0); return !!el;",
+          text,
+        );
+      const shown = (pattern) =>
+        driver.executeScript("return [...document.querySelectorAll('*')].some((e) => e.childElementCount === 0 && new RegExp(arguments[0]).test(e.textContent.trim()))", pattern).catch(() => false);
+      if (!(await click('New Document'))) throw new Error('no New Document button');
+      await driver.wait(async () => shown('^OK$'), 60_000, 'the New Document dialog did not open');
+      await click('OK');
+      await driver.wait(async () => shown('^Untitled Document'), 120_000, 'the new document did not open');
+      const problem = await driver.executeScript("return [...document.querySelectorAll('*')].some((e) => e.childElementCount === 0 && /storage failed/i.test(e.textContent))");
+      if (problem) throw new Error('Graphite says its document storage failed');
+      // WebKitGTK cannot write the origin-private file system, so Benchtop's stand-in keeps the files in IndexedDB.
+      const stored = () =>
+        driver
+          .executeAsyncScript(
+            `const done = arguments[arguments.length - 1];
+             if (typeof FileSystemFileHandle !== 'undefined' && typeof FileSystemFileHandle.prototype.createWritable === 'function' && !navigator.storage.getDirectory.toString().includes('root')) return done('native');
+             (async () => {
+               if (!(await indexedDB.databases()).some((db) => db.name === 'benchtop-graphite-files')) return 0;
+               const db = await new Promise((resolve, reject) => { const r = indexedDB.open('benchtop-graphite-files'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+               if (!db.objectStoreNames.contains('entries')) return 0;
+               const keys = await new Promise((resolve, reject) => { const r = db.transaction('entries').objectStore('entries').getAllKeys(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+               db.close();
+               return keys.filter((key) => key.startsWith('/documents/')).length;
+             })().then(done, (error) => done('failed: ' + error));`,
+          )
+          .catch((error) => `failed: ${error.message}`);
+      let kept = 0;
+      await driver
+        .wait(async () => {
+          kept = await stored();
+          return kept === 'native' || kept > 0;
+        }, 60_000)
+        .catch(() => {});
+      if (kept !== 'native' && !(kept > 0)) throw new Error(`the new document was not kept (${kept})`);
+      // A second visit opens the document again from storage.
+      await driver.executeScript('setTimeout(() => location.reload(), 0)');
+      await driver.sleep(1000);
+      await driver.wait(async () => (await state().catch(() => '')) !== '', 120_000, 'Graphite did not start again');
+      await driver.wait(async () => shown('^Untitled Document'), 120_000, 'the document was not opened again on the next visit');
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+  });
+
+  await check('Pascal Editor starts a project and keeps it', async () => {
+    await open('pascal-editor');
+    const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'Pascal Editor is not part of this build (run pnpm vendor)');
+    await driver.switchTo().frame(frame);
+    try {
+      const button = (pattern) =>
+        driver.executeScript(`const el = [...document.querySelectorAll('button')].find((e) => new RegExp(arguments[0], 'i').test(e.textContent.trim())); if (el) el.click(); return !!el;`, pattern);
+      await driver.wait(async () => button('new project'), 60_000, 'Pascal Editor did not show its projects');
+      await driver.wait(async () => driver.executeScript("return location.hash.startsWith('#/project/') && !!document.querySelector('canvas')"), 60_000, 'the project did not open with its 3D view');
+      await driver.sleep(3000);
+      const saved = await driver.executeAsyncScript(
+        "const done = arguments[arguments.length - 1]; fetch('/api/scenes').then((r) => r.json()).then((d) => done(d.scenes.length), (e) => done('failed: ' + e));",
+      );
+      if (!(saved > 0)) throw new Error(`the project was not kept (${saved})`);
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+  });
+
+  await check('OpenCut opens its editor and keeps an imported clip', async () => {
+    await open('opencut');
+    const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'OpenCut is not part of this build (run pnpm vendor)');
+    await driver.switchTo().frame(frame);
+    try {
+      const button = (pattern) =>
+        driver.executeScript(`const el = [...document.querySelectorAll('button')].find((e) => new RegExp(arguments[0], 'i').test(e.textContent.trim())); if (el) el.click(); return !!el;`, pattern);
+      await driver.wait(async () => button('new project'), 60_000, 'OpenCut did not show its projects');
+      await driver.wait(async () => driver.executeScript("return [...document.querySelectorAll('button')].some((e) => /export/i.test(e.textContent))"), 60_000, 'the editor did not open');
+      for (let i = 0; i < 5; i++) if (!(await button('^(next|done|get started|skip)'))) break;
+      const clip = resolve(ROOT, 'tests/e2e/fixtures/sample.png');
+      await driver.executeScript("const i = document.querySelector('input[type=file]'); i.style.display = 'block'; i.classList.remove('hidden');");
+      await (await driver.findElement(By.css('input[type=file]'))).sendKeys(clip);
+      await driver.wait(
+        async () => driver.executeScript("return [...document.querySelectorAll('*')].some((e) => e.childElementCount === 0 && e.textContent.trim() === 'sample.png')"),
+        30_000,
+        'the imported picture is not listed',
+      );
+      // A second visit finds the project and its picture in storage.
+      await driver.sleep(2000);
+      await driver.executeScript('setTimeout(() => location.reload(), 0)');
+      await driver.sleep(1000);
+      await driver.wait(
+        async () => driver.executeScript("return [...document.querySelectorAll('*')].some((e) => e.childElementCount === 0 && e.textContent.trim() === 'sample.png')").catch(() => false),
+        60_000,
+        'the imported picture was gone on the next visit',
+      );
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+  });
+
+  await check('the coding playgrounds run their examples in the web view (p5.js, Blockly)', async () => {
+    // WebKit fires a frame's load event before its module script runs: the output frame has to say when it listens.
+    for (const [tool, finished] of [
+      ['p5-playground', 'Sketch running'],
+      ['blockly-playground', 'Finished'],
+    ]) {
+      await open(tool);
+      const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'the playgrounds are not part of this build (run pnpm vendor)');
+      await driver.switchTo().frame(frame);
+      try {
+        const status = () => driver.executeScript("return document.getElementById('status')?.textContent ?? ''");
+        await driver.wait(async () => (await status()) === finished, 30_000, `${tool} did not run its example (status "${await status()}")`);
+      } finally {
+        await driver.switchTo().defaultContent();
+      }
+    }
+  });
+
+  await check("Adminer is served by this computer's PHP on 127.0.0.1, and stops on request", async () => {
+    const call = (command) =>
+      driver.executeAsyncScript(`const done = arguments[arguments.length - 1]; window.__TAURI_INTERNALS__.invoke('${command}').then((r) => done(r ?? null), (e) => done({ error: String(e) }))`);
+    const php = await call('adminer_check');
+    if (php?.error) throw new Error(php.error);
+    if (!php.php) {
+      console.log('        (PHP is not installed here: Adminer is not started)');
+      return;
+    }
+    if (!php.bundled) throw new Error('Adminer is not part of this build (run pnpm vendor)');
+    const info = await call('adminer_start');
+    if (info?.error) throw new Error(info.error);
+    try {
+      const url = new URL(info.url);
+      if (url.hostname !== '127.0.0.1') throw new Error(`Adminer listens on ${url.hostname}`);
+      const page = await (await fetch(info.url)).text();
+      if (!/Adminer/.test(page)) throw new Error(`Adminer did not answer: ${page.slice(0, 200)}`);
+    } finally {
+      await call('adminer_stop');
+    }
+    const after = await fetch(info.url).then(
+      () => 'answered',
+      () => 'stopped',
+    );
+    if (after !== 'stopped') throw new Error('Adminer still answers after it was stopped');
+  });
+
+  await check('LAN Chat goes online with an identity of its own, and offline again', async () => {
+    await open('lan-chat');
+    const name = await driver.wait(until.elementLocated(By.css('[data-testid=lc-name]')), 20_000);
+    await name.sendKeys('Desk test');
+    await driver.findElement(By.xpath("//button[normalize-space()='Go online']")).click();
+    const text = () => driver.executeScript("return document.querySelector('[data-testid=lan-chat]')?.textContent ?? ''");
+    await driver.wait(async () => (await text()).includes('Go offline'), 15_000, `it did not go online: ${await text()}`);
+    await driver.findElement(By.xpath("//button[normalize-space()='Go offline']")).click();
+    await driver.wait(async () => (await text()).includes('Go online'), 15_000, 'it did not go offline');
   });
 
   await check('the window refuses to navigate away from the app', async () => {

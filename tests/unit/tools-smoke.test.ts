@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ToolError } from '../../src/lib/errors';
 import { textToolLoaders } from '../../src/tools/text/index';
 import { run } from './helpers';
 
-/** These parse with the browser's DOM; the end-to-end smoke test covers them. */
-const NEEDS_DOM = new Set(['device-info', 'selector-tester', 'xslt']);
+// Node has its own build of sql.js; the browser one is served as a file by Vite.
+vi.mock('sql.js/dist/sql-wasm-browser.wasm?url', () => ({ default: `${process.cwd()}/node_modules/sql.js/dist/sql-wasm.wasm` }));
+
+/** These need the browser's DOM or workers; the end-to-end smoke test covers them. */
+const NEEDS_DOM = new Set(['device-info', 'selector-tester', 'xslt', 'css-inliner', 'wasm-playground']);
 
 describe('every text tool', () => {
   it('runs its sample with default options, or explains what it needs', async () => {

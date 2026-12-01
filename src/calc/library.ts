@@ -2,6 +2,7 @@
 import { ACOUSTICS } from './library/acoustics';
 import { BIOLOGY } from './library/biology';
 import { CHEMISTRY } from './library/chemistry';
+import { CIVIL } from './library/civil';
 import { CONSTRUCTION } from './library/construction';
 import { CONVERSION } from './library/conversion';
 import { ECOLOGY } from './library/ecology';
@@ -30,6 +31,7 @@ export const CALCULATORS: readonly Calculator[] = [
   ...MATH,
   ...STATISTICS,
   ...CONSTRUCTION,
+  ...CIVIL,
   ...CONVERSION,
   ...EVERYDAY,
   ...FOOD,

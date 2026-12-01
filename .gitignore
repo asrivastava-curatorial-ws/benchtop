@@ -19,3 +19,8 @@ public/coderun/
 src-tauri/resources/esp32/benchtop-esp32*
 src-tauri/resources/esp32/*.bin
 __pycache__/
+
+# Bundled web apps: fetched and built by scripts/vendor-apps.mjs (pinned in vendor/apps-lock.json).
+.vendor-cache/
+vendor-dist/apps/*
+!vendor-dist/apps/README.md

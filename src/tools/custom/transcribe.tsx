@@ -11,6 +11,43 @@ import { defineCustomTool, type Values } from '../types';
 import { chosenModel, itemsOf, JobStatus, ModelGate, ModelPicker, ModelRow, useJob, useModels } from './_ai';
 import { Segmented, usePersistentState } from './_shared';
 
+/** Records from the microphone (dictation) and hands the recording over as a file to transcribe. */
+function Dictate({ onDone }: { onDone: (file: File) => void }) {
+  const [recorder, setRecorder] = useState<MediaRecorder | null>(null);
+  const [seconds, setSeconds] = useState(0);
+  const start = () =>
+    attempt(async () => {
+      if (typeof MediaRecorder === 'undefined') throw new Error('This system web view cannot record sound.');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const type = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
+      const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      const chunks: Blob[] = [];
+      const began = Date.now();
+      const timer = setInterval(() => setSeconds(Math.round((Date.now() - began) / 1000)), 500);
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => {
+        clearInterval(timer);
+        for (const t of stream.getTracks()) t.stop();
+        const mime = rec.mimeType || 'audio/webm';
+        const ext = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
+        onDone(new File(chunks, `dictation-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${ext}`, { type: mime }));
+        setRecorder(null);
+        setSeconds(0);
+      };
+      rec.start(1000);
+      setRecorder(rec);
+    });
+  return recorder ? (
+    <button type="button" class="button button-danger" onClick={() => recorder.stop()} data-testid="tx-dictate-stop">
+      Stop dictation ({seconds} s)
+    </button>
+  ) : (
+    <button type="button" class="button" onClick={start} data-testid="tx-dictate">
+      Dictate…
+    </button>
+  );
+}
+
 interface Segment {
   readonly start: number;
   readonly end: number;
@@ -224,6 +261,12 @@ function Transcribe({ toolId }: { toolId: string }) {
             >
               Choose a recording
             </button>
+            <Dictate
+              onDone={(file) => {
+                setSource({ file });
+                setResult(null);
+              }}
+            />
             <button
               type="button"
               class="button button-quiet"

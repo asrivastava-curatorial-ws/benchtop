@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the Benchtop window may do: read and write text on the clipboard. Saving files goes through the app's own save_file command.",
-  "windows": ["main"],
+  "description": "What Benchtop's windows (the main window and tools opened in a window of their own) may do: read and write text on the clipboard. Saving files goes through the app's own save_file command.",
+  "windows": ["main", "tool-*"],
   "permissions": ["core:default", "core:webview:allow-set-webview-zoom", "clipboard-manager:allow-read-text", "clipboard-manager:allow-write-text"]
 }

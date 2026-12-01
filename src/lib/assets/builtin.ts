@@ -20,6 +20,7 @@ import jamendo from './connectors/jamendo.js?raw';
 import librivox from './connectors/librivox.js?raw';
 import loc from './connectors/loc.js?raw';
 import met from './connectors/met.js?raw';
+import morphosource from './connectors/morphosource.js?raw';
 import nasa3d from './connectors/nasa-3d.js?raw';
 import nasaImages from './connectors/nasa-images.js?raw';
 import nasaSvs from './connectors/nasa-svs.js?raw';
@@ -57,6 +58,7 @@ export const BUILTIN_CONNECTORS: readonly { readonly id: string; readonly code: 
   { id: 'nasa-3d', code: nasa3d },
   { id: 'freecad', code: freecad },
   { id: 'thingiverse', code: thingiverse },
+  { id: 'morphosource', code: morphosource },
   { id: 'polyhaven', code: polyhaven },
   { id: 'ambientcg', code: ambientcg },
   { id: 'freesound', code: freesound },

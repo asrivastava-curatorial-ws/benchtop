@@ -7,6 +7,7 @@ Run: python3 -I -m unittest discover -s tests/python
 
 import importlib.util
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -131,6 +132,47 @@ class RequestTest(unittest.TestCase):
     def test_unknown_download_direction_is_refused(self):
         with self.assertRaises(SystemExit):
             server.main(["--download", "fr-de"])
+
+
+class CompletenessTest(unittest.TestCase):
+    def test_a_download_that_stopped_part_way_is_not_a_model(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertFalse(server.complete(folder))
+            with open(os.path.join(folder, "config.json"), "w") as f:
+                f.write("{}")
+            self.assertFalse(server.complete(folder), "configuration without weights")
+            with open(os.path.join(folder, "model.safetensors"), "wb") as f:
+                f.write(b"x")
+            self.assertTrue(server.complete(folder))
+        self.assertFalse(server.complete(None))
+        self.assertFalse(server.complete("/nonexistent/folder"))
+
+    def test_preloading_a_broken_model_reports_it_and_keeps_serving(self):
+        said = []
+        original = (server.available, server.load, server.say, server.ThreadingHTTPServer)
+
+        class FakeServer:
+            server_address = ("127.0.0.1", 1)
+
+            def __init__(self, *_):
+                pass
+
+            def serve_forever(self):
+                said.append("serving")
+
+        try:
+            server.available = lambda direction: True
+            server.load = lambda direction: (_ for _ in ()).throw(OSError("couldn't connect to 'https://huggingface.co'"))
+            server.say = said.append
+            server.ThreadingHTTPServer = FakeServer
+            self.assertEqual(server.main(["--preload", "--port", "0"]), 0)
+        finally:
+            server.available, server.load, server.say, server.ThreadingHTTPServer = original
+        self.assertIn("serving", said)
+        self.assertTrue(any(line.startswith("@@missing en-indic OSError") for line in said), said)
+        self.assertIn("@@ready", said)
 
 
 class CertificatesTest(unittest.TestCase):

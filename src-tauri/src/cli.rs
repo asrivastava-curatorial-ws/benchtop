@@ -81,6 +81,9 @@ const RECIPES: &[(&str, &str)] = &[
     ("video-fps", "Change the frame rate (-s fps=30)"),
     ("video-extract-audio", "Save the soundtrack (-s to=mp3 bitrate=192)"),
     ("video-mute", "Remove the soundtrack"),
+    ("video-add-audio", "Put music or narration on a video (video then sound; -s mode=replace|mix length=video|shortest)"),
+    ("video-reverse", "Play a video backwards (up to two minutes)"),
+    ("video-loop", "Repeat a video (-s times=3)"),
     ("video-gif", "Animated GIF (-s fps=12 width=480)"),
     ("video-frame", "One frame as a picture (-s at=0:05)"),
     ("video-merge", "Join videos end to end (all files in one job)"),
@@ -121,6 +124,7 @@ const JOINING: &[&str] = &[
     "video-burn-subtitles",
     "video-add-subtitles",
     "video-watermark",
+    "video-add-audio",
 ];
 
 const COMMANDS: &[&str] = &[
@@ -200,7 +204,8 @@ pub fn main(args: Vec<String>) -> i32 {
 #[cfg(windows)]
 fn attach_console() {
     #[link(name = "kernel32")]
-    extern "system" {
+    unsafe extern "system" {
+        #[allow(non_snake_case)]
         fn AttachConsole(process_id: u32) -> i32;
     }
     const ATTACH_PARENT_PROCESS: u32 = u32::MAX;

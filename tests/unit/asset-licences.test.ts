@@ -219,7 +219,7 @@ describe('connector list', () => {
 
   it('starts with every built-in connector on, and keeps edits, order and custom ones', () => {
     const fresh = loadConnectors();
-    expect(fresh).toHaveLength(34);
+    expect(fresh).toHaveLength(35);
     expect(fresh.every((r) => r.enabled && r.code === null && !r.custom)).toBe(true);
     const custom = connectorTemplate('my-library-1');
     saveConnectors([
@@ -230,9 +230,9 @@ describe('connector list', () => {
     // Built-in connectors missing from the stored list come back in their place; yours stay after them.
     expect(again.map((r) => r.id).slice(0, 2)).toEqual([fresh[0]?.id, fresh[1]?.id]);
     expect(again[1]?.enabled).toBe(false);
-    expect(again).toHaveLength(35);
-    expect(again[34]).toMatchObject({ id: 'my-library-1', custom: true, settings: { api: 'https://x.org' } });
-    expect(codeOf(again[34] as (typeof again)[number])).toBe(custom);
+    expect(again).toHaveLength(36);
+    expect(again[35]).toMatchObject({ id: 'my-library-1', custom: true, settings: { api: 'https://x.org' } });
+    expect(codeOf(again[35] as (typeof again)[number])).toBe(custom);
   });
 
   it('exports without keys and imports files or single connectors', () => {

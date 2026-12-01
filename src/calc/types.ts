@@ -10,6 +10,7 @@ export const CALC_CATEGORIES = [
   { id: 'math', name: 'Math', blurb: 'Geometry, triangles, equations, ratios and logarithms' },
   { id: 'statistics', name: 'Statistics', blurb: 'Z-scores, sampling, margins of error, probability and combinations' },
   { id: 'construction', name: 'Construction', blurb: 'Concrete, bricks, tiles, paint, roofs, tanks and timber' },
+  { id: 'civil', name: 'Civil engineering', blurb: 'Reinforced concrete, footings, soils, retaining walls, channels, pipes, curves and earthwork' },
   { id: 'conversion', name: 'Conversion', blurb: 'Fuel economy, pace and speed, temperature, cooking measures and screens' },
   { id: 'everyday', name: 'Everyday life', blurb: 'Electricity and fuel bills, unit prices, marks and gas cylinders' },
   { id: 'food', name: 'Food', blurb: 'Recipe scaling, cups to grams, calories, pizza, coffee and baking' },

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code playgrounds</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <label>Library <select id="lib"></select></label>
+  <label>Example <select id="example"></select></label>
+  <button id="run" title="Ctrl+Enter">▶ Run</button>
+  <span id="status" class="muted"></span>
+  <span class="grow"></span>
+  <span id="exports"></span>
+</header>
+<main>
+  <section id="left">
+    <textarea id="code" spellcheck="false" aria-label="Code"></textarea>
+    <div id="blockly" hidden></div>
+  </section>
+  <section id="right">
+    <iframe id="stage" title="Output" src="./run.html"></iframe>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

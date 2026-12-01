@@ -112,6 +112,52 @@ const SPEC: KitSpec = {
       fields: [],
     },
     {
+      id: 'video-reverse',
+      label: 'Reverse',
+      group: 'Time',
+      verb: 'Reverse',
+      description: 'Play the video (and its sound) backwards. Up to two minutes; trim longer videos first.',
+      fields: [],
+    },
+    {
+      id: 'video-loop',
+      label: 'Loop',
+      group: 'Time',
+      verb: 'Loop',
+      description: 'Repeat the video several times in one file.',
+      fields: [{ key: 'times', label: 'Times', type: 'number', min: 2, max: 20, value: 3 }],
+    },
+    {
+      id: 'video-add-audio',
+      label: 'Add music or narration',
+      group: 'Sound',
+      verb: 'Add sound to',
+      description: 'Replace the soundtrack with another audio file, or mix it with the original sound.',
+      extra: { label: 'Sound', name: 'Audio', extensions: ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'opus'] },
+      fields: [
+        {
+          key: 'mode',
+          label: 'Sound',
+          type: 'select',
+          value: 'replace',
+          choices: [
+            { value: 'replace', label: 'Replace the original' },
+            { value: 'mix', label: 'Mix with the original' },
+          ],
+        },
+        {
+          key: 'length',
+          label: 'Length',
+          type: 'select',
+          value: 'video',
+          choices: [
+            { value: 'video', label: 'Keep the video length' },
+            { value: 'shortest', label: 'Stop when either ends' },
+          ],
+        },
+      ],
+    },
+    {
       id: 'video-extract-audio',
       label: 'Extract the sound',
       group: 'Sound',

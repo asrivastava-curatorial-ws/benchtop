@@ -292,13 +292,24 @@ translate_lock = threading.Lock()
 settings = argparse.Namespace(beams=4, cpu=False, use_cache=True)
 
 
+WEIGHTS = ("model.safetensors", "pytorch_model.bin", "model.safetensors.index.json", "pytorch_model.bin.index.json")
+
+
+def complete(folder):
+    """Whether a downloaded model folder has what loading needs: its configuration and its weights.
+    A download that stopped part-way (or was refused for a gated model) leaves a folder without them."""
+    if not folder or not os.path.isdir(folder):
+        return False
+    names = set(os.listdir(folder))
+    return "config.json" in names and any(name in names for name in WEIGHTS)
+
+
 def available(direction):
-    """Whether the model for a direction is already on this computer."""
+    """Whether the model for a direction is completely on this computer."""
     try:
         from huggingface_hub import snapshot_download
 
-        snapshot_download(repo_for(direction), local_files_only=True)
-        return True
+        return complete(snapshot_download(repo_for(direction), local_files_only=True))
     except Exception:
         return False
 
@@ -577,8 +588,11 @@ class Handler(BaseHTTPRequestHandler):
 def exit_with_stdin():
     """Stops the server when the program that started it goes away (its end of the pipe closes)."""
     def watch():
+        # The raw descriptor, not sys.stdin: a thread blocked in Python's buffered reader holds its
+        # lock, and an interpreter that shuts down for another reason then stops with
+        # "Fatal Python error: _enter_buffered_busy" instead of the real error.
         try:
-            while sys.stdin.buffer.read(1024):
+            while os.read(sys.stdin.fileno(), 1024):
                 pass
         except Exception:
             pass
@@ -614,11 +628,16 @@ def main(argv=None):
     say(f"IndicTrans2 server on http://{args.host}:{port}/v1/chat/completions")
     say(f"@@listening {port}")
     if args.preload:
+        # Models that are not here (or not complete) are reported, not fatal: the server still
+        # answers for the others, such as M2M-100 or NLLB-200 without IndicTrans2.
         for direction in MODELS:
-            if available(direction):
-                load(direction)
-            else:
+            if not available(direction):
                 say(f"@@missing {direction}")
+                continue
+            try:
+                load(direction)
+            except Exception as error:
+                say(f"@@missing {direction} {type(error).__name__}: {error}")
     say("@@ready")
     try:
         server.serve_forever()

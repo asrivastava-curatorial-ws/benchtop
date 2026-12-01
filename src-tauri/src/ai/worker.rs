@@ -254,6 +254,13 @@ pub(crate) fn handle(
             &options,
             reply,
         ),
+        "xlit" => super::xlit::transliterate(
+            engine,
+            &path_option(header, "encoder").ok_or("The IndicXlit encoder is not installed.")?,
+            &path_option(header, "decoder").ok_or("The IndicXlit decoder is not installed.")?,
+            &path_option(header, "vocab").ok_or("The IndicXlit vocabulary is not installed.")?,
+            &options,
+        ),
         other => Err(format!("Unknown AI operation \"{other}\".")),
     }
     .map(|mut result| {

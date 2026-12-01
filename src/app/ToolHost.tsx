@@ -89,6 +89,12 @@ export function ToolHost({ entry }: { entry: ToolEntry }) {
     if (spec.kind === 'text' && views.TextToolView) body = <views.TextToolView entry={entry} spec={spec} />;
     else if (spec.kind === 'visual' && views.VisualToolView) body = <views.VisualToolView entry={entry} spec={spec} />;
     else if (spec.kind === 'image' && views.ImageToolView) body = <views.ImageToolView entry={entry} spec={spec} />;
+    else if (spec.kind === 'custom' && spec.framed)
+      body = (
+        <div class="tool tool-frame" data-testid="tool" data-state="done">
+          <spec.component toolId={entry.id} />
+        </div>
+      );
     else if (spec.kind === 'custom') body = <spec.component toolId={entry.id} />;
   }
 

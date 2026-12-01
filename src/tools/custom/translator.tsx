@@ -12,12 +12,13 @@
  * and any Indian script into another or into IAST, ISO 15919 or ITRANS, with the
  * rules of the author's Universal Transliterator (lib/transliterate.ts).
  */
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import indicTransServer from '../../../scripts/indictrans2-server.py?raw';
 import { extensionOf, useIncomingFiles } from '../../app/handoff';
 import { getSettings } from '../../app/store';
 import { fromBase64 } from '../../lib/bytes';
 import { parseChatReply } from '../../lib/dubbing';
+import { errorMessage } from '../../lib/errors';
 import {
   detectLanguage,
   MODEL_CATALOGUE,
@@ -38,19 +39,23 @@ import {
   detectIndicScript,
   hasNativeDigits,
   INDIC_SCRIPTS,
+  type IndicScript,
   isRomanization,
   keyboardFor,
   ROMANIZATIONS,
   TYPING_LANGUAGES,
+  transliterate,
   transliterateParts,
   typingLanguage,
 } from '../../lib/transliterate';
 import { copyText, isDesktop, pickFile, readTextFile, saveFile } from '../../platform';
+import { formatSize, type ModelItem, runJob } from '../../platform/ai';
 import { isLoopback, netFor, networkStatus } from '../../platform/net';
 import { Icon } from '../../ui/icons';
 import { SendTo } from '../../ui/SendTo';
 import { attempt, notify } from '../../ui/toast';
 import { defineCustomTool, type Values } from '../types';
+import { itemsOf, startDownload, useModels } from './_ai';
 import { IndicPanel } from './_indic';
 import { usePersistentState } from './_shared';
 
@@ -78,6 +83,8 @@ interface Prefs {
   readonly typeLang: string;
   readonly digits: boolean;
   readonly keyboard: boolean;
+  /** Spell Roman words by sound with the IndicXlit model, once it is downloaded (desktop, Indian languages). */
+  readonly sound: boolean;
   /** What Convert script writes. */
   readonly target: ConvertTarget;
   /** Spellings chosen for words with more than one: "language:word" → spelling. */
@@ -85,6 +92,177 @@ interface Prefs {
 }
 
 const OLLAMA = 'http://localhost:11434/v1/chat/completions';
+
+/** Languages the IndicXlit model writes (its language codes match the typing languages'). */
+const XLIT_LANGUAGES = new Set(['as', 'bn', 'brx', 'gom', 'gu', 'hi', 'kn', 'ks', 'mai', 'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sd', 'si', 'ta', 'te', 'ur']);
+
+/** The language IndicXlit (and the typing rules) write each script for, in Convert script. */
+const SCRIPT_LANGUAGE: Readonly<Record<IndicScript, string>> = {
+  Devanagari: 'hi',
+  Bengali: 'bn',
+  Assamese: 'as',
+  Gurmukhi: 'pa',
+  Gujarati: 'gu',
+  Odia: 'or',
+  Tamil: 'ta',
+  Telugu: 'te',
+  Kannada: 'kn',
+  Malayalam: 'ml',
+  Sinhala: 'si',
+};
+
+/** A Roman word IndicXlit can spell (it reads letters only, up to 48). */
+const ROMAN_WORD = /^[A-Za-z]{1,48}$/;
+
+/** Spellings IndicXlit gave, by "language:word", shared by Type in a script and Convert script. */
+const xlitSpellings = new Map<string, string[]>();
+
+interface XlitSetup {
+  /** IndicXlit's three files and the AI engine are on this computer. */
+  readonly ready: boolean;
+  /** What is still to download (the AI engine too, when missing). */
+  readonly offers: readonly ModelItem[];
+  readonly size: number;
+  /** Percent downloaded, while downloading. */
+  readonly percent: number | null;
+  readonly download: () => void;
+}
+
+/** Whether IndicXlit can run here, and a way to download it from the tool itself. */
+function useXlitSetup(): XlitSetup {
+  const { status, progress } = useModels();
+  const runtime = itemsOf(status, 'runtime');
+  const files = itemsOf(status, 'transliteration');
+  const offers = [...(runtime.some((item) => item.installed) ? [] : [runtime.find((item) => item.default) ?? runtime[0]]), ...files.filter((item) => !item.installed)].filter(
+    (item): item is ModelItem => item !== undefined,
+  );
+  const active = offers.map((item) => progress[item.id]).filter((p) => p && (p.stage === 'downloading' || p.stage === 'unpacking'));
+  const total = offers.reduce((sum, item) => sum + item.download.size, 0);
+  const received = offers.reduce((sum, item) => {
+    const p = progress[item.id];
+    return sum + (p?.stage === 'done' ? item.download.size : p && (p.stage === 'downloading' || p.stage === 'unpacking') ? p.received : 0);
+  }, 0);
+  return {
+    ready: isDesktop && files.length > 0 && offers.length === 0,
+    offers,
+    size: total,
+    percent: active.length ? Math.min(99, Math.floor((received / Math.max(1, total)) * 100)) : null,
+    download: () => {
+      for (const item of offers) if (!progress[item.id] || progress[item.id]?.stage === 'error') startDownload(item.id);
+    },
+  };
+}
+
+/**
+ * IndicXlit's spellings of `words` in `lang` (desktop, once downloaded), asked for after a
+ * short pause in typing, 400 words at a time; spellings already known are not asked again.
+ */
+function useXlit(words: readonly string[], lang: string, enabled: boolean): { spellings: Record<string, string[]>; error: string } {
+  const [spellings, setSpellings] = useState<Record<string, string[]>>({});
+  const [error, setError] = useState('');
+  const key = words.join(' ');
+  useEffect(() => {
+    if (!enabled) return;
+    const list = key ? key.split(' ') : [];
+    const known = () => Object.fromEntries(list.map((w) => [w, xlitSpellings.get(`${lang}:${w}`) ?? []]));
+    const missing = list.filter((w) => !xlitSpellings.has(`${lang}:${w}`));
+    if (!missing.length) {
+      setSpellings(known());
+      return;
+    }
+    let live = true;
+    const timer = setTimeout(async () => {
+      try {
+        for (let start = 0; start < missing.length && live; start += 400) {
+          const batch = missing.slice(start, start + 400);
+          const { header } = await runJob<{ words?: Record<string, string[]> }>({ op: 'xlit', options: { lang, words: batch, count: 5 } });
+          for (const w of batch) xlitSpellings.set(`${lang}:${w}`, header.words?.[w] ?? []);
+          if (live) {
+            setError('');
+            setSpellings(known());
+          }
+        }
+      } catch (e) {
+        if (live) setError(errorMessage(e));
+      }
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [enabled, key, lang]);
+  return { spellings, error };
+}
+
+/** The line that says how Roman letters are read, with IndicXlit's download when it is missing. */
+function XlitNote({ setup, error, testId }: { setup: XlitSetup; error: string; testId: string }) {
+  if (setup.ready) {
+    return (
+      <p class={`control-help tr-note${error ? ' is-warning' : ''}`} data-testid={testId}>
+        {error || 'Roman letters are read as they sound, with IndicXlit (AI4Bharat): Abhisht Srivastava → अभिष्ट श्रीवास्तव. Pick other spellings below.'}
+      </p>
+    );
+  }
+  if (!isDesktop) {
+    return (
+      <p class="control-help tr-note" data-testid={testId}>
+        Roman letters follow exact ITRANS spelling here (aa = आ, sh = श, Sh = ष). Writing words as they sound, the usual way (Abhisht Srivastava → अभिष्ट श्रीवास्तव), needs IndicXlit in the desktop app.
+      </p>
+    );
+  }
+  return (
+    <p class="control-help tr-note is-warning" data-testid={testId}>
+      Roman letters follow exact ITRANS spelling (aa = आ, sh = श, Sh = ष) until IndicXlit is downloaded. With it, write words as they sound: Abhisht Srivastava → अभिष्ट श्रीवास्तव.{' '}
+      {setup.offers.length > 0 && (
+        <button type="button" class="button button-small button-primary" disabled={setup.percent !== null} onClick={setup.download} data-testid={`${testId}-download`}>
+          {setup.percent !== null ? `Downloading IndicXlit… ${setup.percent}%` : `Download IndicXlit (${formatSize(setup.size)})`}
+        </button>
+      )}
+    </p>
+  );
+}
+
+interface Spelling {
+  /** The Roman word, with the "ai:" prefix the choices are kept under. */
+  readonly source: string;
+  readonly output: string;
+  readonly options: readonly string[];
+}
+
+/** Buttons for picking another spelling of the words that have more than one. */
+function SpellingChoices({ items, lang, dir, onChoose }: { items: readonly Spelling[]; lang: string; dir: 'ltr' | 'rtl'; onChoose: (source: string, spelling: string) => void }) {
+  if (items.length === 0) return null;
+  return (
+    <div class="tr-spellings" data-testid="tr-spellings">
+      <span class="control-label">Other spellings</span>
+      {items.map((part) => (
+        <div key={part.source} class="tr-spelling-row">
+          <span class="tr-spelling-word">{part.source.replace(/^ai:/, '')}</span>
+          {part.options.map((option) => (
+            <button
+              key={option}
+              type="button"
+              class="button button-small"
+              aria-pressed={option === part.output}
+              lang={lang}
+              dir={dir}
+              onClick={() => onChoose(part.source, option)}
+              data-testid="tr-spelling"
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The latest 12 Roman words in `text` with more than one IndicXlit spelling, each once. */
+function spellingsToPick(words: readonly string[], spellings: Record<string, string[]>, choices: Readonly<Record<string, string>>): Spelling[] {
+  const recent = [...new Set([...words].reverse())].slice(0, 12).reverse();
+  return recent.filter((w) => (spellings[w]?.length ?? 0) > 1).map((w) => ({ source: `ai:${w}`, output: choices[`ai:${w}`] ?? (spellings[w]?.[0] as string), options: spellings[w] as string[] }));
+}
 
 function readChoices(value: unknown): Record<string, string> {
   const out: Record<string, string> = {};
@@ -109,6 +287,8 @@ const readPrefs = (stored: Values | undefined): Prefs => {
     typeLang: TYPING_LANGUAGES.some((l) => l.id === stored?.typeLang) ? (stored?.typeLang as string) : 'hi',
     digits: stored?.digits === true,
     keyboard: stored?.keyboard === true,
+    // On unless turned off (the earlier switch, "ai", was off by default and is not carried over).
+    sound: stored?.sound !== false,
     target: CONVERT_TARGETS.some((t) => t.id === stored?.target) ? (stored?.target as ConvertTarget) : 'iast',
     choices: readChoices(stored?.choices),
   };
@@ -554,9 +734,19 @@ function TypingMode({
     return own;
   }, [prefs.choices, prefix]);
   const parts = useMemo(() => transliterateParts(text, language.id, { nativeDigits: prefs.digits && digits, choices }), [text, language.id, prefs.digits, digits, choices]);
-  const output = parts.map((part) => part.output).join('');
+  // IndicXlit: Roman words spelt by sound (desktop, once downloaded); the rules otherwise.
+  const soundLanguage = XLIT_LANGUAGES.has(language.id);
+  const setup = useXlitSetup();
+  const bySound = prefs.sound && soundLanguage && setup.ready;
+  const romanWords = useMemo(() => parts.filter((part) => part.kind === 'word' && ROMAN_WORD.test(part.source)).map((part) => part.source), [parts]);
+  const { spellings, error: soundError } = useXlit(romanWords, language.id, bySound);
+  const output = useMemo(
+    () => parts.map((part) => (bySound && part.kind === 'word' && ROMAN_WORD.test(part.source) ? (choices[`ai:${part.source}`] ?? spellings[part.source]?.[0] ?? part.output) : part.output)).join(''),
+    [parts, bySound, spellings, choices],
+  );
   // Words with more than one spelling, each once (the latest last, at most 12).
-  const ambiguous = useMemo(() => {
+  const ambiguous = useMemo((): readonly Spelling[] => {
+    if (bySound) return spellingsToPick(romanWords, spellings, choices);
     const seen = new Map<string, (typeof parts)[number]>();
     for (const part of parts) {
       if (part.options.length > 1) {
@@ -565,7 +755,7 @@ function TypingMode({
       }
     }
     return [...seen.values()].slice(-12);
-  }, [parts]);
+  }, [parts, bySound, romanWords, spellings, choices]);
   const keys = keyboardFor(language.id);
   const dir = language.rtl ? 'rtl' : 'ltr';
 
@@ -615,12 +805,26 @@ function TypingMode({
         <button type="button" class="button button-small" aria-pressed={prefs.keyboard} onClick={() => setPrefs({ ...prefs, keyboard: !prefs.keyboard })} data-testid="tr-type-keyboard">
           On-screen keyboard
         </button>
+        {XLIT_LANGUAGES.has(language.id) && (
+          <button
+            type="button"
+            class="button button-small"
+            aria-pressed={prefs.sound && isDesktop}
+            disabled={!isDesktop}
+            title={isDesktop ? 'Spell each word as it sounds with the IndicXlit model; off, Roman letters follow exact ITRANS spelling' : 'Needs the desktop app'}
+            onClick={() => setPrefs({ ...prefs, sound: !prefs.sound })}
+            data-testid="tr-type-ai"
+          >
+            Type by sound (AI)
+          </button>
+        )}
         {language.example && (
           <button type="button" class="button button-small button-quiet" onClick={() => setText(language.example)} data-testid="tr-type-example">
             Try “{language.example}”
           </button>
         )}
       </div>
+      {soundLanguage && prefs.sound && <XlitNote setup={setup} error={soundError} testId="tr-type-ai-note" />}
       <p class="control-help tr-note" data-testid="tr-type-note">
         {language.engine === 'exact' ? 'Exact spelling' : language.engine === 'rules' ? 'Phonetic rules' : 'Keyboard'}:{' '}
         {/* Each "Roman → letter" pair is kept left to right, so right-to-left letters do not reorder the line. */}
@@ -676,30 +880,7 @@ function TypingMode({
         </div>
       </div>
 
-      {ambiguous.length > 0 && (
-        <div class="tr-spellings" data-testid="tr-spellings">
-          <span class="control-label">Other spellings</span>
-          {ambiguous.map((part) => (
-            <div key={part.source} class="tr-spelling-row">
-              <span class="tr-spelling-word">{part.source}</span>
-              {part.options.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  class="button button-small"
-                  aria-pressed={option === part.output}
-                  lang={language.id}
-                  dir={dir}
-                  onClick={() => choose(part.source, option)}
-                  data-testid="tr-spelling"
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      <SpellingChoices items={ambiguous} lang={language.id} dir={dir} onChoose={choose} />
 
       {prefs.keyboard && (
         <div class="tr-keyboard" dir={keys.layout?.rtl ? 'rtl' : 'ltr'} lang={language.id} role="group" aria-label={`${keys.layout?.name ?? language.name} keyboard`} data-testid="tr-keyboard">
@@ -727,18 +908,53 @@ const KEYBOARD_PLACEHOLDER = 'Type with the on-screen keyboard (turn it on above
 /** A key that is only a vowel sign or mark, shown on a dotted circle. */
 const MARK_ONLY = /^\p{M}+$/u;
 
-/** Text in any Indian script into another, or into Roman letters. */
+/**
+ * Text in any Indian script into another, or into Roman letters.  Roman words (names, labels)
+ * are written in the chosen script as they sound, with IndicXlit when it is downloaded and
+ * the exact ITRANS rules otherwise.
+ */
 function ConvertMode({ prefs, setPrefs, text, setText, toolId }: { prefs: Prefs; setPrefs: SetPrefs; text: string; setText: (text: string) => void; toolId: string }) {
   const script = text.trim() ? detectIndicScript(text) : null;
-  const output = useMemo(() => convertIndic(text, prefs.target), [text, prefs.target]);
+  const lang = isRomanization(prefs.target) ? null : SCRIPT_LANGUAGE[prefs.target];
+  const romanWords = useMemo(() => (lang ? (text.match(/[A-Za-z]+/g) ?? []).filter((w) => ROMAN_WORD.test(w)) : []), [text, lang]);
+  const setup = useXlitSetup();
+  const bySound = lang !== null && setup.ready && romanWords.length > 0;
+  const { spellings, error } = useXlit(romanWords, lang ?? 'hi', bySound);
+  const prefix = `${lang ?? 'hi'}:`;
+  const choices = useMemo(() => {
+    const own: Record<string, string> = {};
+    for (const [key, value] of Object.entries(prefs.choices)) if (key.startsWith(prefix)) own[key.slice(prefix.length)] = value;
+    return own;
+  }, [prefs.choices, prefix]);
+  const output = useMemo(() => {
+    if (!lang) return convertIndic(text, prefs.target);
+    return text.replace(/[A-Za-z]+|[^A-Za-z]+/g, (run) => {
+      if (!/^[A-Za-z]/.test(run)) return convertIndic(run, prefs.target);
+      return (bySound && (choices[`ai:${run}`] ?? spellings[run]?.[0])) || transliterate(run, lang);
+    });
+  }, [text, prefs.target, lang, bySound, spellings, choices]);
+  const toPick = bySound ? spellingsToPick(romanWords, spellings, choices) : [];
+  const choose = (source: string, spelling: string) =>
+    setPrefs((previous) => {
+      const next = { ...previous.choices };
+      delete next[prefix + source];
+      next[prefix + source] = spelling;
+      return { ...previous, choices: Object.fromEntries(Object.entries(next).slice(-MAX_CHOICES)) };
+    });
   const target = CONVERT_TARGETS.find((t) => t.id === prefs.target);
+  const roman = romanWords.length > 0;
+  const from = roman
+    ? `${script ? `${script} and ` : ''}Roman letters (${bySound ? 'read as they sound, with IndicXlit' : 'read as ITRANS spelling'})`
+    : script
+      ? `${script} (found in the text)`
+      : 'Any Indian script, or names and words in Roman letters';
   return (
     <>
       <div class="tr-bar">
         <span class="af-field">
           <span class="control-label">From</span>
           <span class="tr-detected" data-testid="tr-convert-detected">
-            {script ? `${script} (found in the text)` : 'Any Indian script: each letter is read in its own'}
+            {from}
           </span>
         </span>
         <button
@@ -780,6 +996,7 @@ function ConvertMode({ prefs, setPrefs, text, setText, toolId }: { prefs: Prefs;
         Devanagari, Bengali, Assamese, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam and Sinhala, in each script’s own spelling (Gurmukhi addak, Malayalam chillu letters, Odia ୱ, Tamil’s
         nearest letters for aspirates). Simple Roman is an English-style spelling for labels and names.
       </p>
+      {roman && <XlitNote setup={setup} error={error} testId="tr-convert-sound" />}
       <div class="tr-panes">
         <div class="pane">
           <div class="pane-header">
@@ -794,7 +1011,7 @@ function ConvertMode({ prefs, setPrefs, text, setText, toolId }: { prefs: Prefs;
           <textarea
             class="input tr-text tr-script"
             value={text}
-            placeholder="Paste text in any Indian script, for example: नमस्ते भारत or ನಮಸ್ಕಾರ"
+            placeholder="Paste text in any Indian script, or names and words in Roman letters, for example: नमस्ते भारत, ನಮಸ್ಕಾರ or Abhisht Srivastava"
             onInput={(e) => setText(e.currentTarget.value)}
             aria-label="Text to convert"
             data-testid="tr-convert-input"
@@ -810,6 +1027,7 @@ function ConvertMode({ prefs, setPrefs, text, setText, toolId }: { prefs: Prefs;
           <textarea class="input tr-text tr-script" value={output} readOnly aria-label={`${target?.name ?? 'Converted'} text`} data-testid="tr-convert-output" />
         </div>
       </div>
+      {lang && <SpellingChoices items={toPick} lang={lang} dir="ltr" onChoose={choose} />}
     </>
   );
 }
