@@ -609,7 +609,7 @@ const APPS = [
       const mdi = JSON.parse(readFileSync(join(await npm('@iconify-json/mdi', '1.2.3'), 'icons.json'), 'utf8'));
       const icons = writeIconStandIns(src, mdi);
       // The frontend, changed only where it needs a server or the network.
-      run('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: front });
+      run('npm', ['ci', '--include=dev', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: front });
       edit(
         join(front, 'vite.config.ts'),
         ['\t\t\tmode !== "native" && thirdPartyLicenses(),\n', ''], // made below from the crates actually compiled in
