@@ -1,7 +1,7 @@
 {
   "name": "benchtop",
   "private": true,
-  "version": "5.4.1",
+  "version": "5.6.0",
   "description": "Benchtop - a fully offline, open-source desktop toolbox of developer utilities",
   "license": "MIT",
   "type": "module",
@@ -25,7 +25,8 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "licenses": "node scripts/licenses.mjs",
-    "vendor": "node scripts/vendor-apps.mjs"
+    "vendor": "node scripts/vendor-apps.mjs",
+    "vendor:php": "node scripts/vendor-php.mjs"
   },
   "dependencies": {
     "@alexaltea/capstone-js": "^3.0.5",

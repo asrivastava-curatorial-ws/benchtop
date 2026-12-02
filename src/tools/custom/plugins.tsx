@@ -1,19 +1,34 @@
 /**
- * Plugins: add your own text tools as single JavaScript files.  Each runs in
- * a sandboxed worker (no network, no storage) and can also be a step in the
- * File Pipeline.
+ * Plugins: add your own text tools as single JavaScript files, or several at once from a tool pack.
+ * Each appears under Your tools like any other tool, runs in a sandboxed worker (no network, no
+ * storage) and can also be a step in the File Pipeline.
  */
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import { describePlugin, EXAMPLE_PLUGIN, loadPlugins, MAX_PLUGIN_SOURCE, type PluginInfo, type PluginRecord, runPlugin, savePlugins } from '../../lib/plugins';
-import { pickFile, readTextFile, saveFile } from '../../platform';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { clearQuery, useRoute } from '../../app/router';
+import {
+  describePlugin,
+  EXAMPLE_PLUGIN,
+  loadPlugins,
+  MAX_PLUGIN_SOURCE,
+  makePack,
+  mergePlugins,
+  newPluginId,
+  onPluginsChange,
+  type PluginInfo,
+  type PluginRecord,
+  parsePack,
+  runPlugin,
+  savePlugins,
+} from '../../lib/plugins';
+import { pickFiles, readTextFile, saveFile } from '../../platform';
 import { CodeEditor } from '../../ui/CodeEditor';
 import { ControlsForm } from '../../ui/Controls';
 import { attempt, notify } from '../../ui/toast';
 import { sanitizeValues } from '../options';
 import { defineCustomTool, type Values } from '../types';
+import { pluginToolId } from '../user-tools';
 import { Segmented } from './_shared';
 
-const newId = () => `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 const fileName = (name: string) =>
   `${
     name
@@ -22,8 +37,11 @@ const fileName = (name: string) =>
       .replace(/^-|-$/g, '') || 'plugin'
   }.js`;
 
-function Plugins() {
+function Plugins({ toolId }: { toolId: string }) {
   const [plugins, setPlugins] = useState<PluginRecord[]>(loadPlugins);
+  const [report, setReport] = useState<{ ok: boolean; text: string }[]>([]);
+  const route = useRoute();
+  const applied = useRef('');
   const [selected, setSelected] = useState(() => plugins[0]?.id ?? '');
   const [tab, setTab] = useState<'use' | 'code'>(plugins.length ? 'use' : 'code');
   const [draft, setDraft] = useState(() => plugins[0]?.source ?? EXAMPLE_PLUGIN);
@@ -34,6 +52,22 @@ function Plugins() {
   const [result, setResult] = useState<{ output: string; info?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const plugin = plugins.find((p) => p.id === selected);
+
+  // Added, changed or removed elsewhere (another window, or a tool pack).
+  useEffect(() => onPluginsChange(() => setPlugins(loadPlugins())), []);
+
+  // "Edit code" on one of your tools opens it here.
+  useEffect(() => {
+    const query = route.page === 'tool' ? route.query : undefined;
+    if (!query || query === applied.current) return;
+    applied.current = query;
+    const id = new URLSearchParams(query).get('edit');
+    if (id && plugins.some((p) => p.id === id)) {
+      setSelected(id);
+      setTab('code');
+    }
+    clearQuery(toolId);
+  }, [route]);
 
   useEffect(() => {
     let live = true;
@@ -66,12 +100,51 @@ function Plugins() {
     void attempt(async () => {
       if (source.length > MAX_PLUGIN_SOURCE) throw new Error('The plugin is larger than 2 MB.');
       const found = await describePlugin(source);
-      const record: PluginRecord = { id: asNew || !plugin ? newId() : plugin.id, name: found.name, description: found.description, source, added: asNew || !plugin ? Date.now() : plugin.added };
+      const record: PluginRecord = { id: asNew || !plugin ? newPluginId() : plugin.id, name: found.name, description: found.description, source, added: asNew || !plugin ? Date.now() : plugin.added };
       store(asNew || !plugin ? [...plugins, record] : plugins.map((p) => (p.id === record.id ? record : p)));
       setSelected(record.id);
       setTab('use');
       notify(`${found.name} is ready.`);
     });
+
+  /** Adds plugin files and tool packs, checking each tool before it is kept. */
+  const addFiles = async (files: readonly File[]) => {
+    if (files.length === 0) return;
+    const lines: { ok: boolean; text: string }[] = [];
+    const incoming: { name: string; description: string; source: string }[] = [];
+    for (const file of files) {
+      const text = await readTextFile(file);
+      let items: { name: string; source: string }[];
+      try {
+        items = /\.json$/i.test(file.name) || /^\s*\{/.test(text) ? parsePack(text).tools.map((t) => ({ name: t.name, source: t.source })) : [{ name: file.name, source: text }];
+      } catch (error) {
+        lines.push({ ok: false, text: `${file.name}: ${error instanceof Error ? error.message : String(error)}` });
+        continue;
+      }
+      for (const item of items) {
+        try {
+          if (item.source.length > MAX_PLUGIN_SOURCE) throw new Error('it is larger than 2 MB.');
+          const found = await describePlugin(item.source);
+          incoming.push({ name: found.name, description: found.description, source: item.source });
+        } catch (error) {
+          lines.push({ ok: false, text: `${item.name || file.name}: ${error instanceof Error ? error.message : String(error)}` });
+        }
+      }
+    }
+    const merged = mergePlugins(plugins, incoming);
+    if (merged.added.length + merged.updated.length > 0) store(merged.plugins);
+    const changed = [...merged.added, ...merged.updated];
+    if (merged.added.length) lines.unshift({ ok: true, text: `Added ${merged.added.map((p) => p.name).join(', ')}.` });
+    if (merged.updated.length) lines.unshift({ ok: true, text: `Updated ${merged.updated.map((p) => p.name).join(', ')}.` });
+    if (merged.unchanged.length) lines.push({ ok: true, text: `Already installed: ${merged.unchanged.map((p) => p.name).join(', ')}.` });
+    const last = changed.at(-1) ?? merged.unchanged.at(-1);
+    if (last) {
+      setSelected(last.id);
+      setTab('use');
+    }
+    setReport(lines);
+    if (changed.length) notify(`${changed.length === 1 ? (changed[0] as PluginRecord).name : `${changed.length} tools`} ready under Your tools.`);
+  };
 
   const run = () =>
     void attempt(async () => {
@@ -113,16 +186,7 @@ function Plugins() {
           >
             New plugin
           </button>
-          <button
-            type="button"
-            class="button"
-            onClick={() =>
-              attempt(async () => {
-                const file = await pickFile('.js,.mjs,text/javascript');
-                if (file) keep(await readTextFile(file), true);
-              })
-            }
-          >
+          <button type="button" class="button" onClick={() => attempt(async () => addFiles(await pickFiles('.js,.mjs,.json,text/javascript,application/json')))}>
             Add from file…
           </button>
           <button
@@ -132,6 +196,15 @@ function Plugins() {
             onClick={() => plugin && attempt(async () => void (await saveFile(fileName(plugin.name), plugin.source, 'text/javascript')))}
           >
             Save as .js
+          </button>
+          <button
+            type="button"
+            class="button button-quiet"
+            disabled={plugins.length === 0}
+            onClick={() => attempt(async () => void (await saveFile('my-benchtop-tools.json', makePack('My Benchtop tools', plugins), 'application/json')))}
+            data-testid="plugin-pack"
+          >
+            Save all as a pack
           </button>
           <button
             type="button"
@@ -159,6 +232,16 @@ function Plugins() {
           ]}
         />
       </div>
+
+      {report.length > 0 && (
+        <ul class="plugins-report" data-testid="plugin-report">
+          {report.map((line, i) => (
+            <li key={i} class={line.ok ? 'tone-ok' : 'tone-bad'}>
+              {line.text}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {tab === 'code' ? (
         <div class="plugins-code">
@@ -192,6 +275,13 @@ function Plugins() {
               <code>heading</code>, each with a <code>key</code>, <code>label</code> and <code>default</code>.
             </p>
             <p>
+              Also optional: <code>live: false</code> to run only when the button is pressed, <code>input: false</code> for a generator with no input, and <code>action</code>, the button’s label.
+            </p>
+            <p>
+              Each plugin appears under <strong>Your tools</strong> in the sidebar, in search and in the command palette. <strong>Save all as a pack</strong> keeps every plugin in one .json file to
+              share; <strong>Add from file…</strong> takes .js files and packs (a plugin with the name of one you have replaces it).
+            </p>
+            <p>
               For WebAssembly, put the module in the file as Base64 and call <code>WebAssembly.instantiate()</code> inside <code>run</code>. Plugins run in a worker of their own, without network
               access or access to Benchtop’s storage, and are stopped after 30 seconds. Only add code you have read or trust.
             </p>
@@ -199,7 +289,12 @@ function Plugins() {
         </div>
       ) : plugin ? (
         <div class="plugins-use">
-          <p class="tone-muted">{info?.description || plugin.description}</p>
+          <p class="tone-muted">
+            {info?.description || plugin.description}{' '}
+            <a href={`#/tool/${pluginToolId(plugin.id)}`} data-testid="plugin-open">
+              Open it as a tool
+            </a>
+          </p>
           {problem && <p class="tone-bad">{problem}</p>}
           {info && info.options.length > 0 && <ControlsForm defs={info.options} values={shown} onChange={(patch) => setValues({ ...shown, ...patch })} layout="bar" idPrefix="plugin-option" />}
           <div class="plugins-panes">
@@ -237,7 +332,7 @@ function Plugins() {
           </div>
         </div>
       ) : (
-        <p class="tone-muted plugins-empty">Add a plugin to use it here and in the File Pipeline: write one under Code, or open a .js file.</p>
+        <p class="tone-muted plugins-empty">Add a plugin to use it as one of your tools and in the File Pipeline: write one under Code, or add a .js file or a tool pack.</p>
       )}
     </div>
   );

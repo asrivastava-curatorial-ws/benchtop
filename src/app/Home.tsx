@@ -3,6 +3,7 @@ import type { ToolEntry } from '../tools/types';
 import { Icon } from '../ui/icons';
 import { toolHref } from './router';
 import { useSettings } from './store';
+import { useUserTools } from './user-tools';
 
 function Shortcuts({ title, tools }: { title: string; tools: ToolEntry[] }) {
   if (tools.length === 0) return null;
@@ -28,6 +29,7 @@ export function Home({ onOpenPalette }: { onOpenPalette: () => void }) {
   const resolve = (ids: readonly string[]) => ids.map(findTool).filter((tool): tool is ToolEntry => tool !== undefined);
   const favorites = resolve(settings.favorites);
   const recents = resolve(settings.recents).filter((tool) => !settings.favorites.includes(tool.id));
+  const yours = useUserTools();
 
   return (
     <div class="home">
@@ -43,6 +45,7 @@ export function Home({ onOpenPalette }: { onOpenPalette: () => void }) {
 
       <Shortcuts title="Favourites" tools={favorites} />
       <Shortcuts title="Recently used" tools={recents.slice(0, 6)} />
+      <Shortcuts title="Your tools" tools={[...yours]} />
 
       <section class="home-index" aria-label="All tools">
         {CATEGORIES.map((category) => (

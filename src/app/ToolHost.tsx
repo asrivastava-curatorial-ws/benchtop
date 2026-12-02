@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useErrorBoundary, useState } from 'preact/hooks';
 import { errorMessage } from '../lib/errors';
 import type { AnyToolSpec, ToolEntry } from '../tools/types';
+import { isUserToolId, pluginIdOf } from '../tools/user-tools';
 import { Icon } from '../ui/icons';
 import { noteRecent, toggleFavorite, useSettings } from './store';
 
@@ -105,6 +106,11 @@ export function ToolHost({ entry }: { entry: ToolEntry }) {
           <h1>{entry.name}</h1>
           <p>{entry.description}</p>
         </div>
+        {isUserToolId(entry.id) && (
+          <a class="button button-small" href={`#/tool/plugins?edit=${pluginIdOf(entry.id)}`} data-testid="edit-plugin">
+            Edit code
+          </a>
+        )}
         <button
           type="button"
           class={`icon-button favorite${favorite ? ' is-on' : ''}`}

@@ -1406,6 +1406,21 @@ try {
     }
   });
 
+  await check('the three.js editor starts, with its menus and viewport', async () => {
+    await open('threejs-editor');
+    const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'the three.js editor is not part of this build (run pnpm vendor)');
+    await driver.switchTo().frame(frame);
+    try {
+      await driver.wait(
+        async () => driver.executeScript("return !!document.querySelector('#menubar') && !!document.querySelector('#viewport canvas') && typeof window.editor === 'object'").catch(() => false),
+        60_000,
+        'the three.js editor did not start',
+      );
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+  });
+
   await check('OpenCut opens its editor and keeps an imported clip', async () => {
     await open('opencut');
     const frame = await driver.wait(until.elementLocated(By.css('[data-testid=bundled-frame]')), 20_000, 'OpenCut is not part of this build (run pnpm vendor)');
@@ -1456,7 +1471,34 @@ try {
     }
   });
 
-  await check("Adminer is served by this computer's PHP on 127.0.0.1, and stops on request", async () => {
+  await check('the office editor starts, makes a document and saves it as a PDF', async () => {
+    await driver.executeScript("location.hash = '#/tool/office-editor'");
+    const status = () => driver.findElement(By.css('[data-testid=office-status]')).getText();
+    await driver.wait(until.elementLocated(By.css('[data-testid=office-status]')), 20_000, 'the office editor is not part of this build (run pnpm vendor)');
+    await driver.wait(async () => (await status()).includes('Start a document'), 120_000, 'the editor did not start');
+    await driver.findElement(By.css('[data-testid=office-new-word]')).click();
+    await driver.wait(async () => (await status()).includes('Untitled.docx'), 120_000, 'no new document opened');
+    // Through the editor's own message channel: the Save button opens a dialog a test cannot answer.
+    const saved = JSON.parse(
+      await driver.executeAsyncScript(
+        `const done = arguments[arguments.length - 1];
+         const frame = document.querySelector('[data-testid=bundled-frame]');
+         const id = 'desktop-test';
+         const on = (event) => {
+           if (event.data && event.data.id === id) {
+             removeEventListener('message', on);
+             const p = event.data.payload || {};
+             done(JSON.stringify({ type: event.data.type, name: p.fileName, size: p.size, message: p.message }));
+           }
+         };
+         addEventListener('message', on);
+         frame.contentWindow.postMessage({ id, type: 'document:save', payload: { targetExt: 'PDF' } }, '*');`,
+      ),
+    );
+    if (saved.type !== 'document:saved' || saved.name !== 'Untitled.pdf' || !(saved.size > 1000)) throw new Error(`not saved: ${JSON.stringify(saved)}`);
+  });
+
+  await check("Adminer is served by PHP (Benchtop's own, or this computer's) on 127.0.0.1, and stops on request", async () => {
     const call = (command) =>
       driver.executeAsyncScript(`const done = arguments[arguments.length - 1]; window.__TAURI_INTERNALS__.invoke('${command}').then((r) => done(r ?? null), (e) => done({ error: String(e) }))`);
     const php = await call('adminer_check');
@@ -1466,6 +1508,12 @@ try {
       return;
     }
     if (!php.bundled) throw new Error('Adminer is not part of this build (run pnpm vendor)');
+    console.log(`        (PHP ${php.version}, ${php.source}: ${php.php})`);
+    if (php.source === 'bundled') {
+      const loaded = new Set(php.extensions.filter(([, on]) => on).map(([name]) => name));
+      const missing = ['mysqli', 'pdo_pgsql', 'pdo_sqlite', 'mongodb', 'imap'].filter((name) => !loaded.has(name));
+      if (missing.length) throw new Error(`Benchtop's own PHP lacks ${missing.join(', ')}`);
+    }
     const info = await call('adminer_start');
     if (info?.error) throw new Error(info.error);
     try {

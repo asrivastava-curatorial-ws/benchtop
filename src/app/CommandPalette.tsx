@@ -5,6 +5,7 @@ import { CALC_CATEGORIES } from '../calc/types';
 import { type OperationHit, openRecipeOperation, searchOperations } from '../recipe/launch';
 import { CATEGORIES, findTool, searchTools } from '../tools/registry';
 import type { ToolEntry } from '../tools/types';
+import { isUserToolId } from '../tools/user-tools';
 import { Icon } from '../ui/icons';
 import { navigate, toolHref } from './router';
 import { getSettings } from './store';
@@ -119,7 +120,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               <span class="palette-description">
                 {'operation' in hit ? `Recipe operation in ${hit.category}` : 'calculator' in hit ? `Calculator in ${CALC_NAMES.get(hit.category) ?? hit.category}` : hit.description}
               </span>
-              <span class="palette-category">{'operation' in hit ? 'Recipe' : 'calculator' in hit ? 'Calculator' : CATEGORY_NAMES.get(hit.category)}</span>
+              <span class="palette-category">{'operation' in hit ? 'Recipe' : 'calculator' in hit ? 'Calculator' : isUserToolId(hit.id) ? 'Your tools' : CATEGORY_NAMES.get(hit.category)}</span>
             </li>
           ))}
         </ul>

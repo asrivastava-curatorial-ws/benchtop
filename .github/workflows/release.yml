@@ -54,17 +54,49 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      php: ${{ steps.plan.outputs.php }}
     steps:
       - id: plan
         env:
           ONLY: ${{ inputs.platform || 'all' }}
         run: |
-          all='[{"key":"linux","name":"Linux x64","os":"ubuntu-22.04","args":""},{"key":"windows","name":"Windows x64","os":"windows-latest","args":""},{"key":"macos","name":"macOS (Apple silicon and Intel)","os":"macos-latest","args":"--target universal-apple-darwin"}]'
+          all='[{"key":"linux","name":"Linux x64","os":"ubuntu-22.04","args":"","php":"php-linux-x86_64"},{"key":"windows","name":"Windows x64","os":"windows-latest","args":"","php":"php-windows-x64"},{"key":"macos","name":"macOS (Apple silicon and Intel)","os":"macos-latest","args":"--target universal-apple-darwin","php":"php-macos-*"}]'
+          php='[{"key":"linux","target":"linux-x86_64","os":"ubuntu-22.04"},{"key":"windows","target":"windows-x64","os":"windows-latest"},{"key":"macos","target":"macos-aarch64","os":"macos-latest"},{"key":"macos","target":"macos-x86_64","os":"macos-15-intel"}]'
           echo "matrix=$(jq -c --arg only "$ONLY" '{include: [.[] | select($only == "all" or .key == $only)]}' <<< "$all")" >> "$GITHUB_OUTPUT"
+          echo "php=$(jq -c --arg only "$ONLY" '{include: [.[] | select($only == "all" or .key == $only)]}' <<< "$php")" >> "$GITHUB_OUTPUT"
+
+  # Benchtop's own PHP for Adminer, with the database and IMAP extensions (scripts/vendor-php.mjs).
+  # An installer is still built if this fails; Adminer then uses the PHP on the computer.
+  php:
+    name: PHP for Adminer (${{ matrix.target }})
+    needs: plan
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.php) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # A PHP built by this same script is reused rather than built again (about half an hour).
+      - uses: actions/cache@v5
+        with:
+          path: vendor-dist/php
+          key: php-${{ matrix.target }}-${{ hashFiles('scripts/vendor-php.mjs') }}
+      - run: node scripts/vendor-php.mjs ${{ matrix.target }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: php-${{ matrix.target }}
+          path: vendor-dist/php/
+          if-no-files-found: error
+          retention-days: 7
 
   build:
     name: Installers (${{ matrix.name }})
-    needs: [plan, vendor]
+    needs: [plan, vendor, php]
+    if: ${{ !cancelled() && needs.vendor.result == 'success' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -108,6 +140,20 @@ jobs:
         with:
           name: bundled-apps
           path: vendor-dist/apps/
+      # Benchtop's own PHP, when its job built it (artifacts do not keep the executable bit).
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: ${{ matrix.php }}
+          path: vendor-dist/php/
+          merge-multiple: true
+      - name: PHP for Adminer
+        shell: bash
+        run: |
+          for program in vendor-dist/php/php vendor-dist/php/php-aarch64 vendor-dist/php/php-x86_64; do
+            if [ -f "$program" ]; then chmod +x "$program"; fi
+          done
+          ls vendor-dist/php
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

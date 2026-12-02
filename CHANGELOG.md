@@ -1,5 +1,54 @@
 # Changelog
 
+## 5.6.0 (2026-12-02)
+
+Four everyday tools, a Touch Typing Tutor, a Money Tracker, a Bill Splitter and a Trip Planner, and plugins that become tools of your own: 619 tools.
+
+- **Touch Typing Tutor (new):** 25 lessons from the home row outwards (index fingers first, then each row, capitals, numbers, punctuation, brackets, symbols and sentences), defined by key position so the same course teaches QWERTY, Dvorak and Colemak.
+  - An on-screen keyboard coloured by finger lights the next key (and the Shift to use with it), and a line under the text names the finger.
+  - Choose whether a wrong key must be put right before going on, or is taken (Backspace then fixes it).
+  - Practice leans on the letters you miss or reach slowly; speed tests run 15 seconds to 2 minutes on everyday words, sentences, or numbers and punctuation, or type your own pasted text.
+  - Progress shows your best and recent speed and accuracy, a chart over time, the keys to work on (darker on the keyboard the more often missed) and recent results, saved as CSV if you like. A lesson passes at 92% accuracy.
+- **Money Tracker (new):** spending and income by category, month by month: totals, monthly budgets per category with what is left (or how far over), spending by category and six months of income against spending.
+  - Rupees with lakh and crore grouping, or any of 16 currencies; amounts are kept to the paisa, so totals never drift.
+  - Imports CSV, including bank statements with Debit and Credit columns (the header row is found below any account details, dates are read day first, and rows already in the book are skipped), and exports CSV.
+- **Bill Splitter (new):** groups for a trip or a shared flat where anyone pays, split equally, by shares, by exact amounts or by percentages, with each person's balance and the fewest payments that settle everyone up (mark them as paid as they happen).
+  - One bill shared item by item: a dish shared by those who had it, with tax, service charge, tip and discount in proportion to what each had, and each share rounded up to a rupee or ten if you like. It can be added to a group as one expense.
+  - Copy summary gives a message ready for WhatsApp; a group can be saved as a file and opened on another computer.
+- **Trip Planner (new):** a trip day by day, with places to fit in somewhere kept as ideas.
+  - Each place goes on the map from coordinates, a Google Maps or OpenStreetMap link, a click on the map, or the Indian cities Benchtop knows offline. The map (Natural Earth land and borders, with a scale) shows the day's route; travel times between stops are estimated on foot, by bus or metro, or by car.
+  - Shortest order puts a day's stops in the order with the least travelling, keeping the first stop (often the hotel) first if you like.
+  - Bookings with PNRs appear on their days; a budget compares planned costs and spending, and expenses are shared between travellers with balances and settling payments.
+  - Packing lists from ready lists (essentials, documents, clothes, toiletries, electronics, health, children, beach, cold weather), a to-do list and notes.
+  - Shared as a calendar (.ics), GPX for GPS apps and the Map Viewer, a printable page (or PDF), a message for a chat, or a trip file.
+  - Online only when you ask, in the desktop app with online checks allowed: Search online asks OpenStreetMap's Nominatim, and Street map shows OpenStreetMap tiles.
+- **Plugins become your own tools:** each plugin is listed under Your tools in the sidebar and on the home page, found by search and the command palette, and opens like a built-in text tool with its options remembered; Edit code takes you back to it. A plugin can now ask to run only on its button (`live: false`), be a generator with no input (`input: false`) and name its button (`action`).
+  - Tool packs: Save all as a pack writes every plugin into one file, and Add from file… takes packs and several .js files at once; each tool is checked first, the same code is not added twice, and a tool with the name of one you have replaces it.
+
+## 5.5.0 (2026-12-02)
+
+An office editor for Word, Excel and PowerPoint files, Adminer with a PHP of its own, every function in the Scientific Calculator, and the three.js editor starting again: 615 tools.
+
+- **Office Editor (new):** Word documents, Excel spreadsheets and PowerPoint presentations in the ONLYOFFICE editors, from ranuts/document v0.0.9 (AGPL-3.0), served from inside the app with the network forbidden.
+  - Opens DOCX, DOC, ODT, RTF, TXT, XLSX, XLS, ODS, CSV, PPTX, PPT, ODP and PDF.
+  - New, Open and Save are in Benchtop's bar. Save as offers DOCX, ODT, RTF, TXT or PDF for documents, XLSX, ODS, CSV or PDF for spreadsheets, and PPTX, ODP or PDF for presentations, through Benchtop's own Save dialog; the editors' own Save and "Download as" go there too.
+  - Built by Benchtop's own Vite from the project's source, without its service worker, AI assistant, install prompt or web-site pages; the converter's WebAssembly is stored uncompressed. It adds about 480 MB to the bundled apps, most of it the editors' fonts.
+- **Adminer with its own PHP:** each installer carries PHP 8.3 with the extensions Adminer's drivers use: MySQL and MariaDB, PostgreSQL, SQLite, MongoDB and IMAP (Redis, Elasticsearch, ClickHouse and SimpleDB need none). On Windows it also has SQL Server, which needs Microsoft's ODBC Driver for SQL Server installed.
+  - Benchtop runs it before looking for a PHP on the computer (BENCHTOP_PHP still decides when set), without the computer's php.ini; if it cannot start there (a system that stops unsigned programs, for one), Adminer uses the computer's PHP. Adminer's page says which PHP it uses.
+  - Linux and macOS get a static build from source by static-php-cli 2.8.5, pinned by checksum. Windows gets the PHP team's own 8.3 build, checked against the checksum they publish, with the MongoDB 2.5.9 and Microsoft SQL Server 5.13.3 extensions, pinned by checksum, and the Visual C++ runtime files beside it, so that runtime need not be installed.
+  - Oracle and Firebird are not included: their client libraries cannot be built in.
+- **Scientific Calculator, every function:** a panel of function keys beside the keypad, in five groups.
+  - **Trigonometry:** sin, cos, tan, cot, sec and csc with all their inverses and atan2. Also the rarer ratios with their inverses: versine, vercosine, coversine, covercosine, haversine, havercosine, hacoversine, hacovercosine, exsecant, excosecant and chord. Also sinc, conversions between degrees, radians and gradians, and degrees, minutes and seconds. Angles can be in gradians as well as degrees and radians. In degrees and gradians, whole quarter turns are exact: sin(180) is 0, and tan(90) has no real answer.
+  - **Hyperbolic:** all twelve hyperbolic functions and their inverses, and the Gudermannian.
+  - **Bitwise:** AND, OR, XOR, NOT, NAND, NOR and XNOR; arithmetic and logical shifts and rotation; popcount, parity, leading and trailing zeros; getting, setting, clearing and flipping a bit; bit and byte reversal; and 0x, 0b and 0o numbers. Works on 8-, 16-, 32- or 64-bit words in two's complement. Whole-number answers are also shown in hex, octal and binary.
+  - **Logic:** and, or, not, xor, nand, nor, xnor, implies and iff, comparisons, and a ? b : c, with answers shown as true or false.
+  - **More:** nth roots, log to any base, gamma, double factorial, nPr and nCr, mod, gcd, lcm, rounding, sums, means and standard deviation, random numbers, φ and τ.
+  - Complex answers (sqrt(-4) = 2i) and unit conversions (5 cm to mm) now show instead of an error.
+  - Whole numbers up to 2⁵³ show in full; larger numbers use E notation.
+- **three.js editor, starts again:** it stopped at start-up because its path tracer (the Realistic render mode) was imported from a CDN, which the bundled editors may not reach. That library and the one it needs (three-gpu-pathtracer 0.0.23, three-mesh-bvh 0.7.4) now come from npm, pinned by checksum, and are served beside the editor. New checks in the end-to-end and desktop tests make sure the editor actually starts, not just that its page loads.
+- **Graphing Calculator:** a point where a function has no real value (asin of 2, tan of 90°) leaves a gap in the curve.
+- **Release builds:** the bundled editors are built once, on Linux, for all three installers, and a PHP job runs for each platform (Linux, Windows, and macOS on Apple silicon and Intel), cached between releases; if it fails, the installers are still made and Adminer uses the computer's PHP. The release workflow can also be run by hand to add one platform's installers to an existing release. Fixes for Windows Clippy and a timing problem in one end-to-end test.
+
 ## 5.4.1 (2026-12-01)
 
 Five new tools, bringing the total to 614: Graphite, Pascal Editor and OpenCut join the bundled editors, with an API Client in the manner of Postman and Insomnia and a Virtual Instrument Lab in the manner of LabVIEW. Text Translator writes Roman names in Indian scripts, and the coding playgrounds run again in the desktop app.

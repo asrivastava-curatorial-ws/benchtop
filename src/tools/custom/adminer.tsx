@@ -1,6 +1,7 @@
 /**
- * Adminer 5 (database manager in one PHP file) served by this computer's PHP on
- * 127.0.0.1, with every database driver Adminer publishes and a set of its plugins.
+ * Adminer 5 (database manager in one PHP file) served on 127.0.0.1 by the PHP that comes with
+ * Benchtop (or, in builds without one, this computer's), with every database driver Adminer
+ * publishes and a set of its plugins.
  */
 import { useEffect, useState } from 'preact/hooks';
 import { copyText, isDesktop, openLink } from '../../platform';
@@ -65,7 +66,7 @@ function AdminerTool() {
   if (!isDesktop) {
     return (
       <div class="tool">
-        <p class="tool-note">Adminer runs with the PHP installed on this computer, so it needs the Benchtop desktop app. The SQLite Browser and Data Playground work here.</p>
+        <p class="tool-note">Adminer runs a PHP program on this computer, so it needs the Benchtop desktop app. The SQLite Browser and Data Playground work here.</p>
       </div>
     );
   }
@@ -106,8 +107,8 @@ function AdminerTool() {
           </div>
         )}
         {php?.php && (
-          <p>
-            PHP {php.version ?? '?'} at <code>{php.php}</code>
+          <p data-testid="adminer-php">
+            PHP {php.version ?? '?'}, {php.source === 'bundled' ? "Benchtop's own" : php.source === 'BENCHTOP_PHP' ? 'from BENCHTOP_PHP' : "this computer's"}, at <code>{php.php}</code>
           </p>
         )}
         <div class="button-row">
@@ -179,6 +180,7 @@ function AdminerTool() {
             })}
           </tbody>
         </table>
+        {loaded.has('sqlsrv') && <p class="tool-note">SQL Server also needs Microsoft's ODBC Driver for SQL Server (17 or 18) installed on this computer.</p>}
         <p class="tool-note">Plugins included: {PLUGINS.join('; ')}.</p>
       </Section>
     </div>

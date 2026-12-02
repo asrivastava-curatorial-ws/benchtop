@@ -410,6 +410,8 @@ impl Drop for Adminer {
 pub struct PhpInfo {
     /// The PHP program found, if any.
     pub php: Option<String>,
+    /// Where that PHP comes from: "bundled", "system" or "BENCHTOP_PHP".
+    pub source: Option<String>,
     pub version: Option<String>,
     /// PHP extensions that matter to Adminer's drivers, loaded or not.
     pub extensions: Vec<(String, bool)>,
@@ -425,13 +427,129 @@ pub struct AdminerInfo {
     pub password: String,
 }
 
-/// Where PHP is: BENCHTOP_PHP, PATH, then the usual install places.
-fn find_php() -> Option<PathBuf> {
-    if let Some(path) = std::env::var_os("BENCHTOP_PHP").map(PathBuf::from) {
-        if path.is_file() {
-            return Some(path);
+/// A PHP to run Adminer with, and the arguments that go first.
+struct Php {
+    path: PathBuf,
+    /// "bundled", "system" or "BENCHTOP_PHP".
+    source: &'static str,
+    args: Vec<std::ffi::OsString>,
+}
+
+/// Where Benchtop's own PHP is (built for each platform with the database extensions).
+fn php_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("BENCHTOP_PHP_DIR") {
+        return Some(PathBuf::from(path));
+    }
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(resources) = app.path().resource_dir() {
+        candidates.push(resources.join("php"));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("php"));
         }
     }
+    candidates.into_iter().find(|dir| dir.is_dir())
+}
+
+/// The bundled PHP program: php(.exe), or on macOS the one for this processor.
+fn bundled_php<R: Runtime>(app: &AppHandle<R>) -> Option<Php> {
+    let dir = php_dir(app)?;
+    let names: Vec<String> = if cfg!(windows) {
+        vec!["php.exe".into()]
+    } else {
+        vec!["php".into(), format!("php-{}", std::env::consts::ARCH)]
+    };
+    let path = names
+        .iter()
+        .map(|name| dir.join(name))
+        .find(|p| p.is_file())?;
+    let path = runnable(app, path)?;
+    // Its own settings only: a php.ini on this computer may load extensions built for another PHP.
+    let mut args: Vec<std::ffi::OsString> = vec!["-n".into()];
+    if cfg!(windows) {
+        args.push("-d".into());
+        args.push(format!("extension_dir={}", dir.join("ext").display()).into());
+        let list = std::fs::read_to_string(dir.join("extensions.txt")).unwrap_or_default();
+        for name in list.split_whitespace() {
+            args.push("-d".into());
+            args.push(format!("extension={name}").into());
+        }
+    }
+    Some(Php {
+        path,
+        source: "bundled",
+        args,
+    })
+}
+
+/// A program that may run: on Linux and macOS a packaged file can lose its executable bit, so
+/// a copy with one is kept in Benchtop's data folder.
+#[cfg(unix)]
+fn runnable<R: Runtime>(app: &AppHandle<R>, path: PathBuf) -> Option<PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+    let meta = std::fs::metadata(&path).ok()?;
+    if meta.permissions().mode() & 0o111 != 0 {
+        return Some(path);
+    }
+    let dir = app.path().app_data_dir().ok()?.join("php");
+    std::fs::create_dir_all(&dir).ok()?;
+    let copy = dir.join(path.file_name()?);
+    let current = std::fs::metadata(&copy).is_ok_and(|m| {
+        m.len() == meta.len()
+            && m.modified()
+                .ok()
+                .zip(meta.modified().ok())
+                .is_some_and(|(c, s)| c >= s)
+    });
+    if !current {
+        std::fs::copy(&path, &copy).ok()?;
+    }
+    std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o755)).ok()?;
+    Some(copy)
+}
+
+#[cfg(not(unix))]
+fn runnable<R: Runtime>(_app: &AppHandle<R>, path: PathBuf) -> Option<PathBuf> {
+    Some(path)
+}
+
+/// Which PHP runs Adminer: BENCHTOP_PHP, Benchtop's own, then this computer's (PATH, then the
+/// usual install places).
+fn find_php<R: Runtime>(app: &AppHandle<R>) -> Option<Php> {
+    if let Some(path) = std::env::var_os("BENCHTOP_PHP").map(PathBuf::from) {
+        if path.is_file() {
+            return Some(Php {
+                path,
+                source: "BENCHTOP_PHP",
+                args: Vec::new(),
+            });
+        }
+    }
+    // Benchtop's own, if it starts here (the system can stop an unsigned program, for one).
+    if let Some(php) = bundled_php(app).filter(starts) {
+        return Some(php);
+    }
+    system_php().map(|path| Php {
+        path,
+        source: "system",
+        args: Vec::new(),
+    })
+}
+
+/// Whether a PHP runs a line of code.
+fn starts(php: &Php) -> bool {
+    command(&php.path)
+        .args(&php.args)
+        .args(["-r", "echo 1;"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
+}
+
+fn system_php() -> Option<PathBuf> {
     if let Ok(path) = which::which("php") {
         return Some(path);
     }
@@ -489,15 +607,17 @@ const EXTENSIONS: &[&str] = &[
     "bz2",
 ];
 
-fn php_details(php: &Path) -> (Option<String>, Vec<(String, bool)>) {
-    let version = command(php)
+fn php_details(php: &Php) -> (Option<String>, Vec<(String, bool)>) {
+    let version = command(&php.path)
+        .args(&php.args)
         .args(["-r", "echo PHP_VERSION;"])
         .stdin(Stdio::null())
         .output()
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
-    let modules = command(php)
+    let modules = command(&php.path)
+        .args(&php.args)
         .arg("-m")
         .stdin(Stdio::null())
         .output()
@@ -514,8 +634,8 @@ fn php_details(php: &Path) -> (Option<String>, Vec<(String, bool)>) {
 
 #[tauri::command]
 pub fn adminer_check(app: AppHandle, state: State<'_, AdminerState>) -> PhpInfo {
-    let php = find_php();
-    let (version, extensions) = php.as_deref().map(php_details).unwrap_or_default();
+    let php = find_php(&app);
+    let (version, extensions) = php.as_ref().map(php_details).unwrap_or_default();
     let running = state.0.lock().ok().and_then(|guard| {
         guard.as_ref().map(|a| AdminerInfo {
             url: format!("http://127.0.0.1:{}/", a.port),
@@ -523,7 +643,8 @@ pub fn adminer_check(app: AppHandle, state: State<'_, AdminerState>) -> PhpInfo 
         })
     });
     PhpInfo {
-        php: php.map(|p| p.display().to_string()),
+        source: php.as_ref().map(|p| p.source.to_string()),
+        php: php.map(|p| p.path.display().to_string()),
         version,
         extensions,
         bundled: root(&app).is_some_and(|r| r.join("adminer").join("adminer.php").is_file()),
@@ -550,7 +671,7 @@ fn random_password() -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Starts Adminer with this computer's PHP on 127.0.0.1 (or returns the running one).
+/// Starts Adminer with Benchtop's PHP (or this computer's) on 127.0.0.1 (or returns the running one).
 #[tauri::command]
 pub fn adminer_start(
     app: AppHandle,
@@ -566,8 +687,8 @@ pub fn adminer_start(
         }
         *guard = None;
     }
-    let php = find_php().ok_or(
-        "PHP is not installed. On Ubuntu or Kubuntu: sudo apt install php-cli php-mysql php-pgsql php-sqlite3 php-mongodb (then press Start again).",
+    let php = find_php(&app).ok_or(
+        "PHP was not found: this build of Benchtop has no PHP of its own. On Ubuntu or Kubuntu: sudo apt install php-cli php-mysql php-pgsql php-sqlite3 php-mongodb (then press Start again).",
     )?;
     let adminer = root(&app)
         .map(|r| r.join("adminer"))
@@ -583,7 +704,8 @@ pub fn adminer_start(
     let log = std::fs::File::create(data.join("server.log")).map_err(|error| error.to_string())?;
     let port = free_port()?;
     let password = random_password();
-    let child = command(&php)
+    let child = command(&php.path)
+        .args(&php.args)
         .arg("-d")
         .arg(format!("session.save_path={}", sessions.display()))
         .args([
@@ -608,7 +730,7 @@ pub fn adminer_start(
         .stdout(Stdio::null())
         .stderr(Stdio::from(log))
         .spawn()
-        .map_err(|error| format!("Could not start PHP ({}): {error}", php.display()))?;
+        .map_err(|error| format!("Could not start PHP ({}): {error}", php.path.display()))?;
     let mut running = Adminer {
         child,
         port,

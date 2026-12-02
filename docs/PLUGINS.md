@@ -1,6 +1,6 @@
 # Plugins
 
-A plugin is one JavaScript file that adds a text tool to Benchtop. Add it in **Reference and extras → Plugins** (write it under Code, or choose **Add from file…**). Once added, it can also be a step in the **File Pipeline**.
+A plugin is one JavaScript file that adds a text tool to Benchtop. Add it in **Reference and extras → Plugins** (write it under Code, or choose **Add from file…**). Once added, it is one of **Your tools**: it has a place of its own in the sidebar, in search and in the command palette, and opens like any built-in text tool (Open, Paste, Sample, Copy, Save, Send to, and its options remembered). **Edit code** at the top of the tool brings you back to it in Plugins. It can also be a step in the **File Pipeline**.
 
 ```js
 benchtop.register({
@@ -34,12 +34,31 @@ benchtop.register({
 | `sample`              | Example input for the Sample button.                                                                                                                |
 | `language`            | Highlighting for the output: `text`, `json`, `javascript`, `typescript`, `jsx`, `html`, `css`, `xml`, `markdown`, `yaml`, `sql`, `cpp` or `python`. |
 | `options`             | Controls shown above the input; their values arrive in `options`.                                                                                   |
+| `live`                | `false` runs the tool only when its button is pressed (for slow work); otherwise it runs as you type.                                               |
+| `input`               | `false` makes a generator with no input pane, run by its button.                                                                                    |
+| `action`              | The button's label, such as `Generate`.                                                                                                             |
 
 Each option has a `key`, a `label` and a `type`, with a `default`:
 
 - `toggle` (true or false), `number` and `range` (with `min`, `max`, `step`), `text` (with `multiline` and `mono`), `color` (`#rrggbb`)
 - `select` and `segmented`, with `choices`: strings, or `{ value, label }` objects
 - `heading`, a label that groups the controls after it
+
+## Tool packs
+
+**Save all as a pack** in Plugins writes every plugin into one JSON file, to keep or to give to someone else; **Add from file…** takes packs as well as `.js` files, several at once:
+
+```json
+{
+  "app": "benchtop",
+  "type": "benchtop-tools",
+  "version": 1,
+  "name": "Museum tools",
+  "tools": [{ "name": "Accession numbers", "description": "Pad accession numbers.", "source": "benchtop.register({ … })" }]
+}
+```
+
+Each tool in a pack is checked (it must register a tool) before it is kept. A tool whose code is already installed is left alone; one with the name of an installed tool replaces it, keeping its place in Your tools, its favourite and its saved options; the rest are added. A report under the buttons says what happened to each.
 
 ## WebAssembly
 

@@ -18,6 +18,24 @@ const needsDesktop: Check = async (_page, tool) => {
   await expect(tool).toContainText('desktop app');
 };
 
+/** The three.js editor starts: its whole module graph loads, offline, with menus and a viewport. */
+const threejsEditor: Check = async (page) => {
+  const editor = page.frameLocator('[data-testid=bundled-frame]');
+  await expect(editor.locator('#menubar')).toBeVisible({ timeout: 30_000 });
+  await expect(editor.locator('#viewport canvas')).toBeVisible();
+};
+
+/** The office editor starts, makes a document, and saves it as a PDF through Benchtop. */
+const officeEditor: Check = async (page) => {
+  await expect(page.getByTestId('office-status')).toContainText('Start a document', { timeout: 90_000 });
+  await page.getByTestId('office-new-word').click();
+  await expect(page.getByTestId('office-status')).toContainText('Untitled.docx', { timeout: 90_000 });
+  await expect(page.getByTestId('office-empty')).toHaveCount(0);
+  const download = page.waitForEvent('download', { timeout: 90_000 });
+  await page.getByTestId('office-save-as').selectOption('PDF');
+  expect((await download).suggestedFilename()).toBe('Untitled.pdf');
+};
+
 export const CHECKS_54: Record<string, Check> = {
   ...Object.fromEntries(
     [
@@ -25,7 +43,6 @@ export const CHECKS_54: Record<string, Check> = {
       'motionity',
       'svg-edit',
       'grapesjs',
-      'threejs-editor',
       'sculptgl',
       'tsl-node-editor',
       'graphite',
@@ -41,6 +58,8 @@ export const CHECKS_54: Record<string, Check> = {
       'blockly-playground',
     ].map((id) => [id, bundled]),
   ),
+  'threejs-editor': threejsEditor,
+  'office-editor': officeEditor,
   adminer: needsDesktop,
   'vi-lab': async (page) => {
     await expect(page.getByTestId('vi-panel')).toBeVisible();

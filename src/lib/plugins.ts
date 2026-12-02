@@ -28,6 +28,12 @@ export interface PluginInfo {
   readonly options: OptionDef[];
   readonly sample: string;
   readonly language: Lang;
+  /** Run while typing (the default), or only when the button is pressed. */
+  readonly live: boolean;
+  /** Takes input text (the default); `false` makes a generator with no input pane. */
+  readonly input: boolean;
+  /** The label of the run button, such as "Generate". */
+  readonly action: string;
 }
 
 export interface PluginResult {
@@ -74,7 +80,7 @@ self.onmessage = async (event) => {
     if (!spec || typeof spec.run !== 'function') throw new Error('The plugin registers no tool: call benchtop.register({ name, run }) or export default { name, run }.');
     if (message.kind === 'describe') {
       const options = JSON.parse(JSON.stringify(Array.isArray(spec.options) ? spec.options : []));
-      __post({ ok: true, info: { name: String(spec.name || 'Plugin'), description: String(spec.description || ''), options, sample: typeof spec.sample === 'string' ? spec.sample : '', language: String(spec.language || 'text') } });
+      __post({ ok: true, info: { name: String(spec.name || 'Plugin'), description: String(spec.description || ''), options, sample: typeof spec.sample === 'string' ? spec.sample : '', language: String(spec.language || 'text'), live: spec.live !== false, input: spec.input !== false, action: typeof spec.action === 'string' ? spec.action : '' } });
       return;
     }
     const result = await spec.run(String(message.input ?? ''), message.values || {});
@@ -191,6 +197,9 @@ export async function describePlugin(source: string): Promise<PluginInfo> {
     options: cleanOptions(info.options),
     sample: typeof info.sample === 'string' ? info.sample : '',
     language,
+    live: info.live !== false,
+    input: info.input !== false,
+    action: typeof info.action === 'string' ? info.action.slice(0, 40) : '',
   };
 }
 
@@ -203,7 +212,10 @@ export async function runPlugin(source: string, input: string, values: Record<st
 
 /* ---------------------------------------------------------------- store -- */
 
-export function loadPlugins(): PluginRecord[] {
+let cache: PluginRecord[] | null = null;
+const listeners = new Set<() => void>();
+
+function read(): PluginRecord[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as unknown;
     if (!Array.isArray(raw)) return [];
@@ -215,12 +227,108 @@ export function loadPlugins(): PluginRecord[] {
   }
 }
 
+/** The installed plugins (the same array until they change). */
+export function loadPlugins(): PluginRecord[] {
+  cache ??= read();
+  return cache;
+}
+
 export function savePlugins(plugins: readonly PluginRecord[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plugins));
   } catch {
     throw new Error('The plugins could not be saved: browser storage is full or turned off.');
   }
+  cache = [...plugins];
+  for (const listener of listeners) listener();
+}
+
+/** Calls `listener` whenever plugins are added, changed or removed (in this window or another). */
+export function onPluginsChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+if (typeof addEventListener === 'function') {
+  addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== null && event.key !== STORAGE_KEY) return;
+    cache = null;
+    for (const listener of listeners) listener();
+  });
+}
+
+export const newPluginId = (): string => `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+
+/* ----------------------------------------------------------------- packs -- */
+
+/** A pack: several plugins in one JSON file, to share or to keep. */
+export interface PluginPack {
+  readonly name: string;
+  readonly tools: readonly { readonly name: string; readonly description: string; readonly source: string }[];
+}
+
+const PACK_TYPE = 'benchtop-tools';
+
+export function makePack(name: string, plugins: readonly PluginRecord[]): string {
+  const pack = { app: 'benchtop', type: PACK_TYPE, version: 1, name, tools: plugins.map((p) => ({ name: p.name, description: p.description, source: p.source })) };
+  return `${JSON.stringify(pack, null, 2)}\n`;
+}
+
+/** Reads a pack file, checking its shape (each plugin is checked again when it is described). */
+export function parsePack(text: string): PluginPack {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('This is not a Benchtop tool pack: it is not valid JSON.');
+  }
+  const pack = data as { app?: unknown; type?: unknown; name?: unknown; tools?: unknown } | null;
+  if (!pack || typeof pack !== 'object' || pack.app !== 'benchtop' || pack.type !== PACK_TYPE || !Array.isArray(pack.tools)) {
+    throw new Error('This is not a Benchtop tool pack (it should have "app": "benchtop", "type": "benchtop-tools" and a list of "tools").');
+  }
+  const tools = pack.tools
+    .filter((t): t is { name?: unknown; description?: unknown; source: string } => !!t && typeof t === 'object' && typeof (t as { source?: unknown }).source === 'string')
+    .map((t) => ({ name: String(t.name ?? '').slice(0, 80), description: String(t.description ?? '').slice(0, 400), source: t.source }));
+  if (tools.length === 0) throw new Error('The pack has no tools in it.');
+  const big = tools.find((t) => t.source.length > MAX_PLUGIN_SOURCE);
+  if (big) throw new Error(`“${big.name || 'A tool'}” in the pack is larger than 2 MB.`);
+  return { name: String(pack.name ?? 'Tool pack').slice(0, 80), tools };
+}
+
+export interface MergeResult {
+  readonly plugins: PluginRecord[];
+  readonly added: PluginRecord[];
+  readonly updated: PluginRecord[];
+  readonly unchanged: PluginRecord[];
+}
+
+/**
+ * Adds described plugins to the installed ones: the same code again changes nothing, a plugin with the
+ * name of an installed one replaces it (keeping its place, favourite and saved options), others are added.
+ */
+export function mergePlugins(installed: readonly PluginRecord[], incoming: readonly { name: string; description: string; source: string }[], now = Date.now()): MergeResult {
+  const plugins = [...installed];
+  const added: PluginRecord[] = [];
+  const updated: PluginRecord[] = [];
+  const unchanged: PluginRecord[] = [];
+  for (const item of incoming) {
+    const same = plugins.find((p) => p.source === item.source);
+    if (same) {
+      unchanged.push(same);
+      continue;
+    }
+    const index = plugins.findIndex((p) => p.name.toLowerCase() === item.name.toLowerCase());
+    if (index >= 0) {
+      const record = { ...(plugins[index] as PluginRecord), name: item.name, description: item.description, source: item.source };
+      plugins[index] = record;
+      updated.push(record);
+    } else {
+      const record: PluginRecord = { id: newPluginId(), name: item.name, description: item.description, source: item.source, added: now };
+      plugins.push(record);
+      added.push(record);
+    }
+  }
+  return { plugins, added, updated, unchanged };
 }
 
 export const EXAMPLE_PLUGIN = `// A Benchtop plugin: one JavaScript file that registers a text tool.

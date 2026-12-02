@@ -1,6 +1,6 @@
 [package]
 name = "benchtop"
-version = "5.4.1"
+version = "5.6.0"
 description = "Benchtop: an open-source desktop toolbox of developer and engineering utilities"
 license = "MIT"
 edition = "2021"

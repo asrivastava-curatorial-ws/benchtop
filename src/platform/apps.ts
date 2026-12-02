@@ -74,6 +74,8 @@ export interface AdminerInfo {
 
 export interface PhpInfo {
   readonly php: string | null;
+  /** Where that PHP comes from: "bundled" (Benchtop's own), "system" or "BENCHTOP_PHP". */
+  readonly source: string | null;
   readonly version: string | null;
   readonly extensions: readonly (readonly [string, boolean])[];
   readonly bundled: boolean;
@@ -82,7 +84,7 @@ export interface PhpInfo {
 
 export class NeedsDesktop extends Error {
   constructor() {
-    super('Adminer runs with the PHP installed on this computer, so it needs the Benchtop desktop app.');
+    super('Adminer runs a PHP program on this computer, so it needs the Benchtop desktop app.');
   }
 }
 

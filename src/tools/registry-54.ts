@@ -1078,6 +1078,31 @@ export const TOOLS_54: readonly ToolEntry[] = [
     keywords: ['swf', 'flash', 'swftools', 'swfdump', 'swfextract', 'swfstrings', 'actionscript', 'archive'],
     covers: ['SWFTools'],
   }),
+  other('office', 'custom', () => import('./custom/office-editor'), {
+    id: 'office-editor',
+    name: 'Office Editor',
+    description:
+      'Edit Word documents, Excel spreadsheets and PowerPoint presentations, and annotate PDFs, in the bundled ONLYOFFICE editors (ranuts/document): opens DOCX, DOC, ODT, RTF, TXT, XLSX, XLS, ODS, CSV, PPTX, PPT, ODP and PDF and saves to the same or another format, offline.',
+    keywords: [
+      'word',
+      'excel',
+      'powerpoint',
+      'docx',
+      'xlsx',
+      'pptx',
+      'odt',
+      'ods',
+      'odp',
+      'doc editor',
+      'spreadsheet',
+      'presentation',
+      'slides',
+      'onlyoffice',
+      'office suite',
+      'libreoffice alternative',
+    ],
+    covers: ['Microsoft Office', 'Google Docs, Sheets and Slides', 'ONLYOFFICE Docs'],
+  }),
   other('media', 'custom', () => import('./custom/flash-player'), {
     id: 'flash-player',
     name: 'Flash Player',
@@ -1282,6 +1307,38 @@ export const TOOLS_54: readonly ToolEntry[] = [
     description: 'Decks of cards studied with spaced repetition (SM-2): only what is due comes up, rated Again, Hard, Good or Easy; import and export CSV/TSV for Anki.',
     keywords: ['flashcards', 'spaced repetition', 'anki', 'sm-2', 'memorise', 'revision', 'students'],
     covers: ['Flashcards'],
+  }),
+  other('office', 'custom', () => import('./custom/typing-tutor'), {
+    id: 'typing-tutor',
+    name: 'Touch Typing Tutor',
+    description:
+      'Learn to type without looking: 25 lessons from the home row to numbers and symbols with a keyboard that shows which finger to use, practice that leans on the keys you miss, timed speed tests (on your own text too) and your speed and accuracy over time. QWERTY, Dvorak and Colemak.',
+    keywords: ['typing', 'touch typing', 'typing test', 'typing speed', 'wpm', 'keyboard', 'typing tutor', 'typing master', 'dvorak', 'colemak', 'students'],
+    covers: ['TypingClub', 'Typing.com', 'keybr.com', 'Monkeytype', 'Ratatype'],
+  }),
+  other('office', 'custom', () => import('./custom/money-tracker'), {
+    id: 'money-tracker',
+    name: 'Money Tracker',
+    description:
+      'What comes in and goes out, by category and month: monthly budgets with what is left, a six-month trend, search, and CSV in (bank statements with debit and credit columns too) and out. Rupees with lakh and crore grouping, or any of 16 currencies.',
+    keywords: ['budget', 'expenses', 'expense tracker', 'personal finance', 'spending', 'income', 'money manager', 'household accounts', 'bank statement'],
+    covers: ['Money Manager apps', 'Wallet by BudgetBakers', 'Spendee'],
+  }),
+  other('office', 'custom', () => import('./custom/bill-splitter'), {
+    id: 'bill-splitter',
+    name: 'Bill Splitter',
+    description:
+      'Share costs: groups for a trip or a flat where anyone pays, split equally, by shares, by exact amounts or by percentages, with balances and the fewest payments to settle up; or one bill item by item with tax, service charge and tip. Summaries to paste into a chat.',
+    keywords: ['split bill', 'splitwise', 'shared expenses', 'settle up', 'trip expenses', 'flatmates', 'restaurant bill', 'tip', 'gst', 'who owes whom'],
+    covers: ['Splitwise', 'Tricount', 'Settle Up'],
+  }),
+  other('office', 'custom', () => import('./custom/trip-planner'), {
+    id: 'trip-planner',
+    name: 'Trip Planner',
+    description:
+      'Plan a trip day by day: places on an offline map with the shortest order for each day and travel times between them, bookings with PNRs, a budget with shared expenses, packing and to-do lists; share it as a calendar, GPX, a printable page or a message. Place search and street maps from OpenStreetMap when online checks are on.',
+    keywords: ['travel', 'itinerary', 'trip', 'holiday', 'vacation', 'route planner', 'packing list', 'travel budget', 'wanderlog', 'tripit', 'road trip'],
+    covers: ['Wanderlog', 'TripIt', 'Google Trips'],
   }),
   other('office', 'custom', () => import('./custom/study-planner'), {
     id: 'study-planner',

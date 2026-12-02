@@ -11,6 +11,7 @@ import { CALC_CATEGORIES } from '../../src/calc/types';
 import { readTiff } from '../../src/lib/tiff';
 import { TOOLS } from '../../src/tools/registry';
 import { CHECKS_54 } from './checks-54';
+import { CHECKS_56 } from './checks-56';
 
 const SAMPLE_PNG = readFileSync(new URL('./fixtures/sample.png', import.meta.url));
 /** A 64 x 48 JPEG with camera details, GPS coordinates, XMP and a comment (made with Pillow). */
@@ -3863,6 +3864,27 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
     await page.getByTestId('sci-angle').click();
     await page.getByTestId('sci-input').fill('cos(pi)');
     await expect(page.getByTestId('sci-result')).toHaveText('= -1');
+    // Gradians, the hyperbolic keys, bitwise words in other bases, and Boolean logic.
+    await page.getByTestId('sci-angle').click();
+    await page.getByTestId('sci-input').fill('asin(1) + sec(0)');
+    await expect(page.getByTestId('sci-result')).toHaveText('= 101');
+    await page.getByTestId('sci-panel-hyp').click();
+    await page.getByTestId('sci-input').fill('');
+    await page.getByRole('button', { name: /^cosh: / }).click();
+    await page.getByTestId('sci-input').pressSequentially('0)');
+    await expect(page.getByTestId('sci-input')).toHaveValue('cosh(0)');
+    await expect(page.getByTestId('sci-result')).toHaveText('= 1');
+    await page.getByTestId('sci-panel-bits').click();
+    await page.getByTestId('sci-input').fill('0xF0 & 0x3C');
+    await expect(page.getByTestId('sci-result')).toHaveText('= 48');
+    await expect(page.getByTestId('sci-bases')).toContainText('HEX30');
+    await page.getByTestId('sci-bits').click();
+    await expect(page.getByTestId('sci-bits')).toHaveText('64-BIT');
+    await page.getByTestId('sci-input').fill('~0');
+    await expect(page.getByTestId('sci-bases')).toContainText('FFFF FFFF FFFF FFFF');
+    await page.getByTestId('sci-panel-logic').click();
+    await page.getByTestId('sci-input').fill('nand(1, 1) or 2 > 1');
+    await expect(page.getByTestId('sci-result')).toHaveText('= true');
   },
   'graphing-calculator': async (page) => {
     await page.getByTestId('gr-fn-0').fill('x^2 - 4');
@@ -3909,6 +3931,7 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
     ]),
   ),
   ...CHECKS_54,
+  ...CHECKS_56,
 };
 
 for (const entry of TOOLS) {
@@ -4541,6 +4564,50 @@ test('plugins run sealed off from the network and storage, and work as pipeline 
   await chooseFiles(page, page.getByTestId('fp-drop'), [{ name: 'note.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }]);
   await page.getByTestId('fp-run').click();
   await expect.poll(() => editorText(page.getByTestId('fp-preview'))).toBe('HELLO SEALED');
+  expect(problems).toEqual([]);
+});
+
+const PACK = JSON.stringify({
+  app: 'benchtop',
+  type: 'benchtop-tools',
+  version: 1,
+  name: 'Test pack',
+  tools: [
+    {
+      name: 'Shout',
+      description: 'Capitals with a bang.',
+      source: "benchtop.register({ name: 'Shout', description: 'Capitals with a bang.', sample: 'hello museum', run(input) { return input.toUpperCase() + '!'; } });",
+    },
+    {
+      name: 'Count words',
+      description: 'How many words.',
+      source: "benchtop.register({ name: 'Count words', description: 'How many words.', run(input) { return String(input.split(/\\s+/).filter(Boolean).length); } });",
+    },
+  ],
+});
+
+test('plugins appear under Your tools, open as tools of their own and travel as packs', async ({ page }) => {
+  const problems = watch(page);
+  await openTool(page, 'plugins');
+  await chooseFiles(page, page.getByRole('button', { name: 'Add from file…' }), [{ name: 'tools.json', mimeType: 'application/json', buffer: Buffer.from(PACK) }]);
+  await expect(page.getByTestId('plugin-report')).toContainText('Added Shout, Count words.');
+  await expect(page.getByTestId('sidebar-yours')).toContainText('Count words');
+  await page.getByTestId('sidebar-yours').getByRole('link', { name: 'Shout' }).click();
+  const tool = page.getByTestId('tool');
+  await tool.getByRole('button', { name: 'Sample', exact: true }).click();
+  await expect(tool).toHaveAttribute('data-state', 'done', { timeout: 30_000 });
+  await expect.poll(() => editorText(page.getByTestId('output-editor'))).toBe('HELLO MUSEUM!');
+  await page.getByTestId('sidebar-search').fill('count words');
+  await expect(page.locator('.sidebar .tool-list').first()).toContainText('Count words');
+  await page.getByTestId('sidebar-search').fill('');
+  await page.getByTestId('edit-plugin').click();
+  await expect(page.getByTestId('plugin-code')).toBeVisible();
+  await expect(page.getByTestId('plugin-code')).toContainText('Capitals with a bang');
+  const bytes = await download(page, () => page.getByTestId('plugin-pack').click());
+  expect((JSON.parse(bytes.toString()) as { tools: unknown[] }).tools).toHaveLength(2);
+  // The same pack again changes nothing.
+  await chooseFiles(page, page.getByRole('button', { name: 'Add from file…' }), [{ name: 'tools.json', mimeType: 'application/json', buffer: Buffer.from(PACK) }]);
+  await expect(page.getByTestId('plugin-report')).toContainText('Already installed: Shout, Count words.');
   expect(problems).toEqual([]);
 });
 

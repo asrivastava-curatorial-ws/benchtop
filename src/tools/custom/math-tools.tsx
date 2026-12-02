@@ -1,8 +1,11 @@
 /**
- * Scientific Calculator (keypad, degrees or radians, memory, history) and
+ * Scientific Calculator (keypad, every trigonometric, hyperbolic, bitwise and Boolean function,
+ * degrees, radians or gradians, memory, history) and
  * Graphing Calculator (plot several functions, pan, zoom, trace, roots).
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { type Answer, calculate, formatNumber, loadEngines, normaliseExpression } from '../../lib/calc/engine';
+import { ANGLE_UNITS, type AngleUnit, inBase, WORD_SIZES, type WordSize } from '../../lib/calc/functions';
 import { saveFile } from '../../platform';
 import { context2d } from '../../ui/canvas';
 import { Icon } from '../../ui/icons';
@@ -10,48 +13,16 @@ import { attempt, notify } from '../../ui/toast';
 import { defineCustomTool, type Values } from '../types';
 import { usePersistentState } from './_shared';
 
-type MathJs = import('mathjs').MathJsInstance;
-let engines: Promise<{ rad: MathJs; deg: MathJs }> | null = null;
-
-/** Two math.js instances: one with trigonometry in radians, one in degrees. */
-function loadEngines() {
-  engines ??= import('mathjs').then(({ all, create }) => {
-    const rad = create(all, { number: 'number' });
-    const deg = create(all, { number: 'number' });
-    const k = Math.PI / 180;
-    deg.import(
-      {
-        sin: (x: number) => Math.sin(x * k),
-        cos: (x: number) => Math.cos(x * k),
-        tan: (x: number) => Math.tan(x * k),
-        asin: (x: number) => Math.asin(x) / k,
-        acos: (x: number) => Math.acos(x) / k,
-        atan: (x: number) => Math.atan(x) / k,
-      },
-      { override: true },
-    );
-    return { rad, deg };
-  });
-  return engines;
-}
-
-/** Writes the calculator's symbols as math.js understands them. */
-export function normaliseExpression(text: string): string {
-  return text
-    .replace(/×/g, '*')
-    .replace(/÷/g, '/')
-    .replace(/−/g, '-')
-    .replace(/π/g, 'pi')
-    .replace(/√\(/g, 'sqrt(')
-    .replace(/∛\(/g, 'cbrt(')
-    .replace(/(\d)\s*E\s*([+-]?\d)/g, '$1e$2')
-    .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
-}
+export { normaliseExpression } from '../../lib/calc/engine';
 
 /* ------------------------------------------------------------ scientific -- */
 
+type PanelId = 'trig' | 'hyp' | 'bits' | 'logic' | 'more';
+
 interface CalcPrefs {
-  readonly angle: 'deg' | 'rad';
+  readonly angle: AngleUnit;
+  readonly bits: WordSize;
+  readonly panel: PanelId;
   readonly memory: number;
   readonly history: readonly { readonly expr: string; readonly result: string }[];
 }
@@ -106,41 +77,210 @@ const KEYS: readonly (readonly [label: string, insert: string, kind?: 'fn' | 'op
   ['=', '=', 'eq'],
 ];
 
+/** The function keys beyond the keypad, by group: label, what it types, and what it does. */
+const PANELS: readonly { readonly id: PanelId; readonly label: string; readonly keys: readonly (readonly [string, string, string])[] }[] = [
+  {
+    id: 'trig',
+    label: 'Trigonometry',
+    keys: [
+      ['sin', 'sin(', 'Sine'],
+      ['cos', 'cos(', 'Cosine'],
+      ['tan', 'tan(', 'Tangent'],
+      ['cot', 'cot(', 'Cotangent: cos / sin'],
+      ['sec', 'sec(', 'Secant: 1 / cos'],
+      ['csc', 'csc(', 'Cosecant: 1 / sin'],
+      ['sin⁻¹', 'asin(', 'Inverse sine (arcsine)'],
+      ['cos⁻¹', 'acos(', 'Inverse cosine (arccosine)'],
+      ['tan⁻¹', 'atan(', 'Inverse tangent (arctangent)'],
+      ['cot⁻¹', 'acot(', 'Inverse cotangent'],
+      ['sec⁻¹', 'asec(', 'Inverse secant'],
+      ['csc⁻¹', 'acsc(', 'Inverse cosecant'],
+      ['atan2', 'atan2(', 'atan2(y, x): the angle of the point (x, y), in the right quadrant'],
+      ['versin', 'versin(', 'Versine: 1 − cos'],
+      ['vercos', 'vercos(', 'Vercosine: 1 + cos'],
+      ['coversin', 'coversin(', 'Coversine: 1 − sin'],
+      ['covercos', 'covercos(', 'Covercosine: 1 + sin'],
+      ['crd', 'crd(', 'Chord: 2 sin(θ / 2)'],
+      ['haversin', 'haversin(', 'Haversine: (1 − cos) / 2'],
+      ['havercos', 'havercos(', 'Havercosine: (1 + cos) / 2'],
+      ['hacoversin', 'hacoversin(', 'Hacoversine: (1 − sin) / 2'],
+      ['hacovercos', 'hacovercos(', 'Hacovercosine: (1 + sin) / 2'],
+      ['exsec', 'exsec(', 'Exsecant: sec − 1'],
+      ['excsc', 'excsc(', 'Excosecant: csc − 1'],
+      ['aversin', 'aversin(', 'Inverse versine'],
+      ['avercos', 'avercos(', 'Inverse vercosine'],
+      ['acoversin', 'acoversin(', 'Inverse coversine'],
+      ['acovercos', 'acovercos(', 'Inverse covercosine'],
+      ['acrd', 'acrd(', 'Inverse chord'],
+      ['ahaversin', 'ahaversin(', 'Inverse haversine'],
+      ['ahavercos', 'ahavercos(', 'Inverse havercosine'],
+      ['ahacoversin', 'ahacoversin(', 'Inverse hacoversine'],
+      ['ahacovercos', 'ahacovercos(', 'Inverse hacovercosine'],
+      ['aexsec', 'aexsec(', 'Inverse exsecant'],
+      ['aexcsc', 'aexcsc(', 'Inverse excosecant'],
+      ['sinc', 'sinc(', 'sinc(x) = sin(x) / x, with x in radians'],
+      ['deg→rad', 'deg2rad(', 'Degrees to radians'],
+      ['rad→deg', 'rad2deg(', 'Radians to degrees'],
+      ['deg→grad', 'deg2grad(', 'Degrees to gradians'],
+      ['grad→deg', 'grad2deg(', 'Gradians to degrees'],
+      ['DMS', 'dms(', 'dms(d, m, s): degrees, minutes and seconds as decimal degrees'],
+    ],
+  },
+  {
+    id: 'hyp',
+    label: 'Hyperbolic',
+    keys: [
+      ['sinh', 'sinh(', 'Hyperbolic sine'],
+      ['cosh', 'cosh(', 'Hyperbolic cosine'],
+      ['tanh', 'tanh(', 'Hyperbolic tangent'],
+      ['coth', 'coth(', 'Hyperbolic cotangent'],
+      ['sech', 'sech(', 'Hyperbolic secant'],
+      ['csch', 'csch(', 'Hyperbolic cosecant'],
+      ['sinh⁻¹', 'asinh(', 'Inverse hyperbolic sine'],
+      ['cosh⁻¹', 'acosh(', 'Inverse hyperbolic cosine'],
+      ['tanh⁻¹', 'atanh(', 'Inverse hyperbolic tangent'],
+      ['coth⁻¹', 'acoth(', 'Inverse hyperbolic cotangent'],
+      ['sech⁻¹', 'asech(', 'Inverse hyperbolic secant'],
+      ['csch⁻¹', 'acsch(', 'Inverse hyperbolic cosecant'],
+      ['gd', 'gd(', 'Gudermannian: the circular angle of a hyperbolic one'],
+      ['gd⁻¹', 'agd(', 'Inverse Gudermannian (lambertian)'],
+    ],
+  },
+  {
+    id: 'bits',
+    label: 'Bitwise',
+    keys: [
+      ['AND', ' & ', 'Bitwise AND (also bitAnd(a, b, …))'],
+      ['OR', ' | ', 'Bitwise OR (also bitOr(a, b, …))'],
+      ['XOR', ' ^| ', 'Bitwise XOR (also bitXor(a, b, …))'],
+      ['NOT', '~', 'Bitwise NOT (also bitNot(a))'],
+      ['NAND', 'bitNand(', 'Bitwise NAND'],
+      ['NOR', 'bitNor(', 'Bitwise NOR'],
+      ['XNOR', 'bitXnor(', 'Bitwise XNOR'],
+      ['<<', ' << ', 'Shift left'],
+      ['>>', ' >> ', 'Shift right, keeping the sign (arithmetic)'],
+      ['>>>', ' >>> ', 'Shift right, filling with zeros (logical)'],
+      ['ROL', 'rol(', 'rol(a, n): rotate left by n bits'],
+      ['ROR', 'ror(', 'ror(a, n): rotate right by n bits'],
+      ['popcount', 'popcount(', 'How many bits are 1'],
+      ['parity', 'parity(', '1 when an odd number of bits are 1'],
+      ['clz', 'clz(', 'Leading zero bits'],
+      ['ctz', 'ctz(', 'Trailing zero bits'],
+      ['bit', 'getbit(', 'getbit(a, n): bit n (0 is the lowest)'],
+      ['set', 'setbit(', 'setbit(a, n): bit n made 1'],
+      ['clear', 'clearbit(', 'clearbit(a, n): bit n made 0'],
+      ['flip', 'flipbit(', 'flipbit(a, n): bit n turned over'],
+      ['bitrev', 'bitrev(', 'The bits in reverse order'],
+      ['bswap', 'bswap(', 'The bytes in reverse order'],
+      ['0x', '0x', 'A hexadecimal number follows'],
+      ['0b', '0b', 'A binary number follows'],
+      ['0o', '0o', 'An octal number follows'],
+      ['A', 'A', 'Hex digit A (10)'],
+      ['B', 'B', 'Hex digit B (11)'],
+      ['C', 'C', 'Hex digit C (12)'],
+      ['D', 'D', 'Hex digit D (13)'],
+      ['E', 'E', 'Hex digit E (14)'],
+      ['F', 'F', 'Hex digit F (15)'],
+    ],
+  },
+  {
+    id: 'logic',
+    label: 'Logic',
+    keys: [
+      ['and', ' and ', 'True when both are true'],
+      ['or', ' or ', 'True when either is true'],
+      ['not', 'not ', 'The opposite'],
+      ['xor', ' xor ', 'True when exactly one is true'],
+      ['nand', 'nand(', 'nand(a, b): not (a and b)'],
+      ['nor', 'nor(', 'nor(a, b): not (a or b)'],
+      ['xnor', 'xnor(', 'xnor(a, b): true when both are the same'],
+      ['→', 'implies(', 'implies(a, b): if a then b'],
+      ['↔', 'iff(', 'iff(a, b): a if and only if b'],
+      ['=', ' == ', 'Equal'],
+      ['≠', ' != ', 'Not equal'],
+      ['<', ' < ', 'Less than'],
+      ['>', ' > ', 'Greater than'],
+      ['≤', ' <= ', 'Less than or equal'],
+      ['≥', ' >= ', 'Greater than or equal'],
+      ['true', 'true', 'True (1)'],
+      ['false', 'false', 'False (0)'],
+      ['? :', ' ? ', 'a ? b : c: b when a is true, c otherwise'],
+      [':', ' : ', 'The other choice of ? :'],
+    ],
+  },
+  {
+    id: 'more',
+    label: 'More',
+    keys: [
+      ['x³', '^3', 'Cube'],
+      ['ʸ√x', 'nthRoot(', 'nthRoot(x, n): the nth root'],
+      ['2ˣ', '2^', 'Two to the power'],
+      ['log₂', 'log2(', 'Logarithm to base 2'],
+      ['logₙ', 'log(', 'log(x, base): logarithm to any base'],
+      ['Γ', 'gamma(', 'Gamma function'],
+      ['n!!', 'dfact(', 'Double factorial: n · (n − 2) · …'],
+      ['nPr', 'permutations(', 'permutations(n, r)'],
+      ['nCr', 'combinations(', 'combinations(n, r)'],
+      ['mod', ' mod ', 'Remainder after division'],
+      ['gcd', 'gcd(', 'Greatest common divisor'],
+      ['lcm', 'lcm(', 'Least common multiple'],
+      ['floor', 'floor(', 'Round down'],
+      ['ceil', 'ceil(', 'Round up'],
+      ['round', 'round(', 'round(x) or round(x, decimals)'],
+      ['trunc', 'trunc(', 'The whole-number part'],
+      ['frac', 'frac(', 'The fractional part'],
+      ['sign', 'sign(', '−1, 0 or 1'],
+      ['min', 'min(', 'The smallest of the values'],
+      ['max', 'max(', 'The largest of the values'],
+      ['hypot', 'hypot(', 'hypot(a, b, …): the square root of the sum of squares'],
+      ['Σ', 'sum(', 'sum(a, b, …)'],
+      ['mean', 'mean(', 'mean(a, b, …)'],
+      ['median', 'median(', 'median(a, b, …)'],
+      ['σ', 'std(', 'std(a, b, …): sample standard deviation'],
+      ['erf', 'erf(', 'Error function'],
+      ['rand', 'random()', 'A random number from 0 to 1'],
+      ['randInt', 'randomInt(', 'randomInt(a, b): a whole number from a up to b, not including b'],
+      ['φ', 'phi', 'Golden ratio'],
+      ['τ', 'tau', 'Tau: 2π'],
+      ['i', 'i', 'The imaginary unit'],
+    ],
+  },
+];
+
+const ANGLE_NAMES: Readonly<Record<AngleUnit, string>> = { deg: 'degrees', rad: 'radians', grad: 'gradians' };
+const next = <T,>(list: readonly T[], value: T): T => list[(list.indexOf(value) + 1) % list.length] as T;
+/** Whether the number bases are worth showing: a bitwise or number-base expression, or the Bitwise keys out. */
+const BITWISE = /0[xbo]|[&|~]|<<|>>|\bbit|\b(rol|ror|popcount|parity|clz|ctz|getbit|setbit|clearbit|flipbit|bswap)\(/i;
+
 function Scientific({ toolId }: { toolId: string }) {
   const [prefs, setPrefs] = usePersistentState(
     toolId,
     (s: Values | undefined): CalcPrefs => ({
-      angle: s?.angle === 'rad' ? 'rad' : 'deg',
+      angle: ANGLE_UNITS.includes(s?.angle as AngleUnit) ? (s?.angle as AngleUnit) : 'deg',
+      bits: WORD_SIZES.includes(s?.bits as WordSize) ? (s?.bits as WordSize) : 32,
+      panel: PANELS.some((p) => p.id === s?.panel) ? (s?.panel as PanelId) : 'trig',
       memory: typeof s?.memory === 'number' ? s.memory : 0,
       history: Array.isArray(s?.history) ? (s.history as CalcPrefs['history']).slice(0, 30) : [],
     }),
     (p: CalcPrefs): Values => ({ ...p }),
   );
   const [expr, setExpr] = useState('');
-  const [result, setResult] = useState('0');
+  const [answer, setAnswer] = useState<Answer>({ text: '0', number: 0 });
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const ans = prefs.history[0]?.result ?? '0';
 
-  const compute = async (text: string): Promise<number> => {
-    const { rad, deg } = await loadEngines();
-    const engine = prefs.angle === 'deg' ? deg : rad;
-    const value = engine.evaluate(normaliseExpression(text).replace(/\bAns\b/g, `(${ans})`));
-    if (typeof value !== 'number') throw new Error('The answer is not a single number.');
-    return value;
-  };
-  const show = (v: number) => (Number.isFinite(v) ? String(Number(v.toPrecision(14))) : String(v));
+  const compute = (text: string): Promise<Answer> => calculate(text.replace(/\bAns\b/g, `(${ans})`), prefs.angle, prefs.bits);
 
   const equals = () =>
     void (async () => {
       if (!expr.trim()) return;
       try {
-        const v = await compute(expr);
-        const text = show(v);
-        setResult(text);
+        const a = await compute(expr);
+        setAnswer(a);
         setError('');
-        setPrefs((p) => ({ ...p, history: [{ expr, result: text }, ...p.history].slice(0, 30) }));
-        setExpr(text);
+        setPrefs((p) => ({ ...p, history: [{ expr, result: a.text }, ...p.history].slice(0, 30) }));
+        setExpr(a.text);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
@@ -154,9 +294,9 @@ function Scientific({ toolId }: { toolId: string }) {
       return;
     }
     void compute(expr).then(
-      (v) => {
+      (a) => {
         if (!live) return;
-        setResult(show(v));
+        setAnswer(a);
         setError('');
       },
       () => undefined,
@@ -164,7 +304,7 @@ function Scientific({ toolId }: { toolId: string }) {
     return () => {
       live = false;
     };
-  }, [expr, prefs.angle]);
+  }, [expr, prefs.angle, prefs.bits]);
 
   const press = (insert: string) => {
     const el = input.current;
@@ -180,7 +320,7 @@ function Scientific({ toolId }: { toolId: string }) {
     switch (insert) {
       case 'clear':
         setExpr('');
-        setResult('0');
+        setAnswer({ text: '0', number: 0 });
         setError('');
         return;
       case 'back':
@@ -200,10 +340,16 @@ function Scientific({ toolId }: { toolId: string }) {
         return;
       case 'm+':
       case 'm-':
-        void compute(expr || result).then(
-          (v) => setPrefs((p) => ({ ...p, memory: p.memory + (insert === 'm+' ? v : -v) })),
-          (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
-        );
+        void compute(expr || answer.text)
+          .then(
+            (a) => {
+              if (a.number === undefined) throw new Error('Only a real number can go into memory.');
+              const v = a.number;
+              setPrefs((p) => ({ ...p, memory: p.memory + (insert === 'm+' ? v : -v) }));
+            },
+            (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
+          )
+          .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
         return;
       case '=':
         equals();
@@ -213,6 +359,10 @@ function Scientific({ toolId }: { toolId: string }) {
     }
   };
 
+  const panel = PANELS.find((p) => p.id === prefs.panel) ?? (PANELS[0] as (typeof PANELS)[number]);
+  const whole = !error && answer.number !== undefined && Number.isInteger(answer.number) && Math.abs(answer.number) < 2 ** 64;
+  const showBases = whole && (prefs.panel === 'bits' || BITWISE.test(expr));
+
   return (
     <section class="tool sci-tool" data-testid="tool" data-state="done">
       <div class="sci-body">
@@ -221,14 +371,25 @@ function Scientific({ toolId }: { toolId: string }) {
             <div class="sci-flags">
               <button
                 type="button"
-                class={`sci-flag${prefs.angle === 'deg' ? ' is-on' : ''}`}
-                onClick={() => setPrefs((p) => ({ ...p, angle: p.angle === 'deg' ? 'rad' : 'deg' }))}
-                aria-label={`${prefs.angle === 'deg' ? 'DEG' : 'RAD'}: angles in ${prefs.angle === 'deg' ? 'degrees' : 'radians'}, press for ${prefs.angle === 'deg' ? 'radians' : 'degrees'}`}
+                class="sci-flag is-on"
+                onClick={() => setPrefs((p) => ({ ...p, angle: next(ANGLE_UNITS, p.angle) }))}
+                aria-label={`${prefs.angle.toUpperCase()}: angles in ${ANGLE_NAMES[prefs.angle]}, press for ${ANGLE_NAMES[next(ANGLE_UNITS, prefs.angle)]}`}
+                title="Angle unit: degrees, radians or gradians"
                 data-testid="sci-angle"
               >
-                {prefs.angle === 'deg' ? 'DEG' : 'RAD'}
+                {prefs.angle.toUpperCase()}
               </button>
-              {prefs.memory !== 0 && <span class="sci-flag is-on">M = {show(prefs.memory)}</span>}
+              <button
+                type="button"
+                class={`sci-flag${prefs.panel === 'bits' ? ' is-on' : ''}`}
+                onClick={() => setPrefs((p) => ({ ...p, bits: next(WORD_SIZES, p.bits) }))}
+                aria-label={`${prefs.bits}-bit: bitwise operations on ${prefs.bits}-bit whole numbers, press for ${next(WORD_SIZES, prefs.bits)}-bit`}
+                title="Word size for bitwise operations (two's complement)"
+                data-testid="sci-bits"
+              >
+                {prefs.bits}-BIT
+              </button>
+              {prefs.memory !== 0 && <span class="sci-flag is-on">M = {formatNumber(prefs.memory)}</span>}
             </div>
             <input
               ref={input}
@@ -248,8 +409,62 @@ function Scientific({ toolId }: { toolId: string }) {
               data-testid="sci-input"
             />
             <output class={`sci-result${error ? ' is-error' : ''}`} data-testid="sci-result" aria-live="polite">
-              {error || `= ${result}`}
+              {error || `= ${answer.text}`}
             </output>
+            {showBases && answer.number !== undefined && (
+              <dl class="sci-bases" data-testid="sci-bases" aria-label={`In other bases, as ${prefs.bits}-bit words`}>
+                {(
+                  [
+                    ['HEX', 16],
+                    ['OCT', 8],
+                    ['BIN', 2],
+                  ] as const
+                ).map(([name, base]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{inBase(answer.number as number, base, prefs.bits)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+          <div class="sci-more">
+            <div class="tabs sci-tabs" role="tablist" aria-label="More functions">
+              {PANELS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={prefs.panel === p.id}
+                  class={prefs.panel === p.id ? 'is-active' : ''}
+                  onClick={() => setPrefs((s) => ({ ...s, panel: p.id }))}
+                  data-testid={`sci-panel-${p.id}`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div class="sci-fnkeys" role="tabpanel" aria-label={panel.label}>
+              {panel.keys.map(([label, insert, title]) => (
+                <button key={`${panel.id}-${label}`} type="button" class="sci-key is-fn" onClick={() => press(insert)} title={title} aria-label={`${label}: ${title}`}>
+                  {label}
+                </button>
+              ))}
+              <button type="button" class="sci-key is-op" onClick={() => press(', ')} title="Between a function's values, as in atan2(y, x)" aria-label="Comma">
+                ,
+              </button>
+            </div>
+            <p class="control-help sci-note">
+              {prefs.panel === 'bits'
+                ? `Bitwise keys work on whole numbers as ${prefs.bits}-bit words in two's complement (press ${prefs.bits}-BIT to change), exact up to 2⁵³.`
+                : prefs.panel === 'logic'
+                  ? 'Any number but 0 counts as true; answers show as true or false.'
+                  : prefs.panel === 'trig'
+                    ? `Angles are in ${ANGLE_NAMES[prefs.angle]}; press ${prefs.angle.toUpperCase()} to change. Inverse functions answer in the same unit.`
+                    : prefs.panel === 'hyp'
+                      ? 'Hyperbolic functions take plain numbers, whatever the angle unit; gd answers in the angle unit.'
+                      : 'Functions with several values take them separated by commas.'}
+            </p>
           </div>
           <div class="sci-keys">
             {KEYS.map(([label, insert, kind]) => (
@@ -338,11 +553,16 @@ function Graphing({ toolId }: { toolId: string }) {
           if (!fn.expr.trim()) return null;
           try {
             const code = engine.compile(normaliseExpression(fn.expr.replace(/^\s*y\s*=\s*/, '')));
+            // A point with no real value is a gap in the curve, not an error.
             const f = (x: number) => {
-              const v = code.evaluate({ x });
-              return typeof v === 'number' ? v : Number.NaN;
+              try {
+                const v = code.evaluate({ x });
+                return typeof v === 'number' ? v : Number.NaN;
+              } catch {
+                return Number.NaN;
+              }
             };
-            f(0.5);
+            code.evaluate({ x: 0.5 });
             return { f };
           } catch (e) {
             return { error: e instanceof Error ? e.message : String(e) };

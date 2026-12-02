@@ -19,6 +19,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brotliDecompressSync } from 'node:zlib';
 import { crateNotices, writeFontCatalog, writeIconStandIns } from '../vendor/graphite/build.mjs';
 import { iconSubset, prepareHost, relativeAssets } from '../vendor/pascal-editor/build.mjs';
 
@@ -357,9 +358,21 @@ const APPS = [
         [/if \( 'serviceWorker' in navigator \)[\s\S]*?\n\t\t\t}\n/, ''],
         // The Draco encoder for "Export DRC" is loaded from a CDN; without it that export is left out.
         ['\t\t<script src="https://cdn.jsdelivr.net/gh/google/draco@1.5.7/javascript/draco_encoder.js"></script>\n', ''],
+        // The path tracer (Realistic render mode) is imported at start-up from a CDN, so without these
+        // the editor does not start at all: the same versions from npm, beside the editor.
+        ['"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"', '"./lib/three-gpu-pathtracer.module.js"'],
+        ['"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.4/build/index.module.js"', '"./lib/three-mesh-bvh.module.js"'],
       );
+      const tracer = await npm('three-gpu-pathtracer', '0.0.23');
+      const bvh = await npm('three-mesh-bvh', '0.7.4');
+      mkdirSync(join(out, 'editor', 'lib'), { recursive: true });
+      cpSync(join(tracer, 'build', 'index.module.js'), join(out, 'editor', 'lib', 'three-gpu-pathtracer.module.js'));
+      cpSync(join(bvh, 'build', 'index.module.js'), join(out, 'editor', 'lib', 'three-mesh-bvh.module.js'));
       edit(join(out, 'editor', 'js', 'Menubar.File.js'), [/\t\/\/ Export DRC\n[\s\S]*?fileExportSubmenu\.add\( option \);\n\n/, '']);
-      writeFileSync(join(out, 'LICENSE.txt'), licenceFrom(src));
+      writeFileSync(
+        join(out, 'LICENSE.txt'),
+        `${licenceFrom(src)}\n\nthree-gpu-pathtracer 0.0.23 (editor/lib)\n\n${licenceFrom(tracer)}\n\nthree-mesh-bvh 0.7.4 (editor/lib)\n\n${licenceFrom(bvh)}\n`,
+      );
       return { commit, version: 'r187' };
     },
   },
@@ -844,6 +857,124 @@ const APPS = [
         ].join(rule),
       );
       return { commit, version: commit.slice(0, 7) };
+    },
+  },
+  {
+    id: 'office-editor',
+    name: 'ranuts/document (ONLYOFFICE)',
+    licence: 'AGPL-3.0',
+    homepage: 'https://github.com/ranuts/document',
+    entry: 'editor.html',
+    async make(out) {
+      // ranuts/document: the ONLYOFFICE word, spreadsheet and presentation editors running
+      // entirely in the page, with the x2t converter in WebAssembly. Built here from its
+      // source with Benchtop's own Vite (its build script also makes a web site, a service
+      // worker and analytics, none of which belong here); the editors themselves come as the
+      // compiled ONLYOFFICE 9.3 build the project ships under public/.
+      const commit = 'cf4e9a7f10fd8581740f453c33c01900e94dbfdf'; // tag v0.0.9
+      const src = git('ranuts/document', commit, [
+        '/public/',
+        '/lib/',
+        '/packages/',
+        '/styles/',
+        '/types/',
+        '/patches/',
+        '/index.ts',
+        '/editor.html',
+        '/package.json',
+        '/pnpm-lock.yaml',
+        '/pnpm-workspace.yaml',
+        '/tsconfig.json',
+        '/vite-env.d.ts',
+        '/LICENSE',
+        '/NOTICE',
+      ]);
+      run('git', ['-C', src, 'checkout', '-q', '--', '.']);
+      run('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts', '--reporter=append-only'], { cwd: src, env: { ...process.env, NODE_ENV: 'development' } });
+      edit(
+        join(src, 'index.ts'),
+        // No service worker: Benchtop serves the files itself, offline.
+        ["if ('serviceWorker' in navigator) {", 'if (false) {'],
+        // No AI assistant: it needs model downloads or web services, which the page may not reach.
+        ["import { createAgentEntry } from './lib/agent-entry';", 'const createAgentEntry = () => ({ toggle: () => {} });'],
+        // No "install this web app" prompt (it also asks for a manifest that is not there).
+        ["import('@khmyznikov/pwa-install').then(initPwaInstall, () => {});", 'void initPwaInstall;'],
+      );
+      edit(
+        join(src, 'lib', 'embed-api.ts'),
+        // Benchtop's toolbar asks for blank documents too, not only files to open.
+        [
+          "      case 'document:set-readonly':",
+          "      case 'document:new':\n        await window.onCreateNew(String(payload.ext || '.docx'));\n        postToParent('document:opened', { readonly: getReadonlyMode() }, message.id);\n        break;\n\n      case 'document:set-readonly':",
+        ],
+        // And the open document's name, to offer the formats it can be saved in.
+        ["postToParent('document:opened', { readonly: getReadonlyMode() }", "postToParent('document:opened', { readonly: getReadonlyMode(), fileName: getDocmentObj()?.fileName }"],
+        [
+          '{ readonly: getReadonlyMode(), hasDocument: Boolean(window.editor), dirty: hasUnsavedChanges() }',
+          '{ readonly: getReadonlyMode(), hasDocument: Boolean(window.editor), dirty: hasUnsavedChanges(), fileName: getDocmentObj()?.fileName }',
+        ],
+      );
+      // The editors' own frames start the converter's worker, so its address is made absolute
+      // from this page's (the site serves it from its root; Benchtop from a folder).
+      // The editors' own Save and "Download as" hand the file to Benchtop, which asks where to put it.
+      edit(join(src, 'lib', 'onlyoffice', 'save-stream.ts'), [
+        "    console.warn('Local save is disabled in iframe embed mode. Use document:save from the parent page.');\n    return;",
+        "    window.parent.postMessage({ type: 'document:export', payload: { file, fileName: file.name, mimeType: file.type, size: file.size } }, '*');\n    return;",
+      ]);
+      edit(join(src, 'lib', 'onlyoffice', 'guards', 'x2t-worker.ts'), ["'/sdkjs/common/wasm/x2t/x2t.worker.js'", "new URL('./sdkjs/common/wasm/x2t/x2t.worker.js', document.baseURI).href"]);
+      // The converter as plain WebAssembly: a page served by Benchtop gets no brotli decoding.
+      const x2t = join(src, 'public', 'sdkjs', 'common', 'wasm', 'x2t');
+      edit(join(x2t, 'x2t_helper.js'), ["x2t/x2t.wasm.br'", "x2t/x2t.wasm'"]);
+      edit(join(x2t, 'x2t.worker.js'), ["new URL('x2t.wasm.br', self.location.href)", "new URL('x2t.wasm', self.location.href)"]);
+      edit(join(src, 'editor.html'), ['    <link rel="manifest" href="manifest.json" />\n', ''], [/ (href|src)="\/(?!\/)/g, ' $1="./']);
+      const packages = new Set();
+      const aliases = [];
+      for (const name of readdirSync(join(src, 'packages'))) {
+        const manifest = JSON.parse(readFileSync(join(src, 'packages', name, 'package.json'), 'utf8'));
+        for (const [subpath, entry] of Object.entries(manifest.exports ?? {})) {
+          const specifier = manifest.name + (subpath === '.' ? '' : subpath.slice(1));
+          const source = join(src, 'packages', name, entry.import.replace('./dist/', './src/').replace(/\.js$/, '.ts'));
+          const pattern = specifier
+            .split('*')
+            .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .join('(.+)');
+          aliases.push({ find: new RegExp(`^${pattern}$`), replacement: source.replace('*', '$1') });
+        }
+      }
+      await vite({
+        root: src,
+        base: './',
+        publicDir: join(src, 'public'),
+        resolve: { alias: aliases },
+        plugins: [bundledPackages(packages)],
+        build: {
+          outDir: out,
+          emptyOutDir: true,
+          chunkSizeWarningLimit: 50000,
+          target: 'es2022',
+          reportCompressedSize: false,
+          rollupOptions: { input: join(src, 'editor.html') },
+        },
+      });
+      // What only the web site uses: its pages, service workers, install manifest and crawler files.
+      for (const name of readdirSync(join(src, 'public'))) {
+        const keep = ['app-tokens.css', 'fonts', 'icons', 'libs', 'plugins.json', 'ran-fonts', 'ran-tokens.css', 'ranui-iife', 'sdkjs', 'theme-presentation.js', 'themes.json', 'web-apps'];
+        if (!keep.includes(name)) rmSync(join(out, name), { recursive: true, force: true });
+      }
+      const wasm = join(out, 'sdkjs', 'common', 'wasm', 'x2t');
+      writeFileSync(join(wasm, 'x2t.wasm'), brotliDecompressSync(readFileSync(join(wasm, 'x2t.wasm.br'))));
+      rmSync(join(wasm, 'x2t.wasm.br'));
+      const rule = '\n\n----------------------------------------------------------------\n\n';
+      writeFileSync(
+        join(out, 'LICENSE.txt'),
+        [
+          `ranuts/document ${commit.slice(0, 7)} (v0.0.9), https://github.com/ranuts/document, with the ONLYOFFICE editors (sdkjs, web-apps) 9.3 it ships.\nBenchtop builds it from that source with these changes: no service worker, no AI assistant, a "document:new" message for blank documents, and the x2t WebAssembly stored uncompressed.`,
+          readFileSync(join(src, 'NOTICE'), 'utf8'),
+          readFileSync(join(src, 'LICENSE'), 'utf8'),
+          packageNotices(packages),
+        ].join(rule),
+      );
+      return { commit, version: '0.0.9' };
     },
   },
 ];

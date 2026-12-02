@@ -2,7 +2,7 @@
 
 <!-- Generated from src/tools/registry.ts by tests/unit/docs.test.ts. Do not edit by hand. -->
 
-Benchtop has 614 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
+Benchtop has 619 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner works offline; its place search and street maps ask OpenStreetMap only when you use them. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
 
 ## Format and minify
 
@@ -462,8 +462,13 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Notebooks | KJots-style notebooks: books inside books, Markdown pages, search across every page, and import or export KJots .book files, Markdown and HTML. Kept on this computer. | KJots-style notes |
 | Kanban Board | Columns of cards with priorities, due dates, tags and work-in-progress limits; drag or use the arrow keys to move cards, and run a 25-minute focus timer that logs time on a card. | Kanban / Pomodoro |
 | Thinking Tools | All 25 untools.co frameworks as worksheets: Eisenhower and impact–effort matrices, decision matrix, issue trees, Ishikawa fishbones, Minto pyramid, abstraction laddering, connection circles with loop detection, concept maps, Zwicky box, Cynefin, OODA, six hats, SBI and more — with drawings and Markdown. | untools thinking tools |
+| Office Editor | Edit Word documents, Excel spreadsheets and PowerPoint presentations, and annotate PDFs, in the bundled ONLYOFFICE editors (ranuts/document): opens DOCX, DOC, ODT, RTF, TXT, XLSX, XLS, ODS, CSV, PPTX, PPT, ODP and PDF and saves to the same or another format, offline. | Microsoft Office, Google Docs, Sheets and Slides, ONLYOFFICE Docs |
 | Citation Maker | Format articles, books and web pages in APA 7, MLA 9, Chicago, Harvard, IEEE or Vancouver, or export BibTeX and RIS for Zotero, Mendeley and EndNote. | Citation generator |
 | Flashcards | Decks of cards studied with spaced repetition (SM-2): only what is due comes up, rated Again, Hard, Good or Easy; import and export CSV/TSV for Anki. | Flashcards |
+| Touch Typing Tutor | Learn to type without looking: 25 lessons from the home row to numbers and symbols with a keyboard that shows which finger to use, practice that leans on the keys you miss, timed speed tests (on your own text too) and your speed and accuracy over time. QWERTY, Dvorak and Colemak. | TypingClub, Typing.com, keybr.com, Monkeytype, Ratatype |
+| Money Tracker | What comes in and goes out, by category and month: monthly budgets with what is left, a six-month trend, search, and CSV in (bank statements with debit and credit columns too) and out. Rupees with lakh and crore grouping, or any of 16 currencies. | Money Manager apps, Wallet by BudgetBakers, Spendee |
+| Bill Splitter | Share costs: groups for a trip or a flat where anyone pays, split equally, by shares, by exact amounts or by percentages, with balances and the fewest payments to settle up; or one bill item by item with tax, service charge and tip. Summaries to paste into a chat. | Splitwise, Tricount, Settle Up |
+| Trip Planner | Plan a trip day by day: places on an offline map with the shortest order for each day and travel times between them, bookings with PNRs, a budget with shared expenses, packing and to-do lists; share it as a calendar, GPX, a printable page or a message. Place search and street maps from OpenStreetMap when online checks are on. | Wanderlog, TripIt, Google Trips |
 | Exam & Study Planner | Enter exams with dates, difficulty and hours needed; get a day-by-day revision plan, warnings when time runs short, a weekly timetable and a calendar file. | Timetable / exam planner |
 | Time Tracker | Start and stop timers per project and task, with weekly totals by project and day and CSV export. | Time tracker |
 | GST Invoice | Make tax invoices with Indian GST: HSN/SAC codes, CGST + SGST or IGST worked out from the states, GSTIN check digits, amount in words, and a printable page. | Invoice with GST |
@@ -550,7 +555,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Math Evaluator | Calculate with variables, units, matrices and functions, line by line (math.js). | Math evaluator |
 | Calcpad Worksheet | Write engineering calculations as plain text and read them as a typeset report: every formula with its values put in and its result, with units, input boxes, conditions, loops, solvers, plots and maps. Save the report as HTML or PDF. | Calcpad, Mathcad worksheets (basic), SMath Studio (basic) |
 | Calculus Solver | Derivatives, integrals (indefinite, definite and improper), limits, Taylor series, extrema, tangent lines, differential equations and Riemann sums, each with worked steps, a graph and a check of the answer. | Symbolab calculus, Wolfram Alpha calculus (basic), Derivative calculator, Integral calculator, Limit calculator |
-| Scientific Calculator | A full scientific keypad with degrees or radians, memory, powers, roots, logarithms, factorials and a history you can reuse; type or click. | Calculator apps, Online scientific calculators |
+| Scientific Calculator | A full scientific keypad: every trigonometric function and its inverse (versine, haversine, exsecant and the rest too) in degrees, radians or gradians, all twelve hyperbolic functions, bitwise operations on 8- to 64-bit words shown in hex, octal and binary, Boolean logic, memory, powers, roots, logarithms, factorials, combinatorics and a history you can reuse; type or click. | Calculator apps, Online scientific calculators |
 | Graphing Calculator | Plot up to six functions of x, pan and zoom, trace values under the pointer and see where each crosses zero; save the graph as PNG. | Desmos (basic plotting), GeoGebra graphing (basic) |
 | Matrix Calculator | Define matrices and evaluate expressions: inverse, determinant, products, solving Ax = b, eigenvalues, reduced row echelon form, rank, null space and singular values. | Matrix calculators |
 | Statistics | Descriptive statistics, correlation, linear regression, t-tests and one-way ANOVA on CSV columns, with p-values and charts. | Statistics calculators |
@@ -825,7 +830,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 
 ## Coverage of the original web tools
 
-946 web tools map onto Benchtop tools:
+963 web tools map onto Benchtop tools:
 
 | Web tool | Benchtop tool |
 | --- | --- |
@@ -1149,12 +1154,14 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | GitLab CI Pipeline Generator | Config File Generator |
 | Glassmorphism Generator | Glassmorphism |
 | glogg / klogg | Log Viewer |
+| Google Docs, Sheets and Slides | Office Editor |
 | Google Fonts downloads | Asset Finder |
 | Google HAR Analyzer | HAR Viewer |
 | Google Input Tools | Text Translator |
 | Google Keep | Notes |
 | Google Slides (simple decks) | Slide Deck (reveal.js) |
 | Google Translate | Text Translator |
+| Google Trips | Trip Planner |
 | GPX viewers | Map Viewer (GeoJSON, KML, GPX) |
 | Gradient Generator | Gradient Generator |
 | Gradient Image | Gradient Generator |
@@ -1270,6 +1277,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | KDiff3 | Git Workbench |
 | Keccak-256 | Hash and HMAC |
 | Keyboard test | Keyboard Tester |
+| keybr.com | Touch Typing Tutor |
 | Keycode info | Keycode Info |
 | Keyshape | Animation Studio (Theatre.js) |
 | Kinematic chain designer | Kinematic Chain (DH) Designer |
@@ -1347,6 +1355,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Method Draw | Vector Editor |
 | Microphone array simulator | Microphone Array Simulator |
 | Microphone test | Webcam & Microphone Tester |
+| Microsoft Office | Office Editor |
 | Microsoft Paint | Paint |
 | Military time converter | Dates & Times |
 | Minify JS | JavaScript Minifier |
@@ -1354,8 +1363,10 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Mock data generator | Mock Data Generator |
 | Mockoon | Mock API Server and Webhook Catcher |
 | MolView | Molecule Viewer |
+| Money Manager apps | Money Tracker |
 | MongoDB ObjectId generator | UUID and ID Generator |
 | Monitor test | Monitor Tester |
+| Monkeytype | Touch Typing Tutor |
 | Monte Carlo simulation | Monte Carlo Simulation |
 | Morse Code Translator | Morse Code |
 | Motioning / Motionity | Motionity Motion Graphics |
@@ -1427,6 +1438,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | online text-to-speech sites | Text to Speech |
 | online video translators | Video Dubbing |
 | online Web Serial terminals | Serial Monitor |
+| ONLYOFFICE Docs | Office Editor |
 | Open Asset Finder | Asset Finder |
 | Open graph meta generator | Meta Tag Generator |
 | Open port checker | Port Checker |
@@ -1511,6 +1523,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Random number generator | Random Generator |
 | Random port generator | Random Generator |
 | Random Word Generator | Random Words |
+| Ratatype | Touch Typing Tutor |
 | ray.so | Code Screenshot |
 | RDAP lookup | Domain WHOIS and Expiry |
 | React Flow | Digital Twin Dashboard |
@@ -1561,6 +1574,7 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Service Worker Generator | Config File Generator |
 | Servo choreography editor | Servo Choreography |
 | Session save and restore | Projects |
+| Settle Up | Bill Splitter |
 | SHA-1 Hash Generator | Hash and HMAC |
 | SHA-384 Hash Generator | Hash and HMAC |
 | SHA-512 Hash Generator | Hash and HMAC |
@@ -1620,8 +1634,10 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Speaker test | Speaker Tester |
 | Spectral colour analyser | Spectral Colour Analyser |
 | Spell checker | Spell Checker |
+| Spendee | Money Tracker |
 | SPF checker | Email DNS Check |
 | Spirax Sarco steam tables | Steam Tables |
+| Splitwise | Bill Splitter |
 | Spotlight | Offline Search |
 | Spreadsheets of picture credits | Asset Credits |
 | Spring visual designer | Spring Designer |
@@ -1703,10 +1719,14 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Transformer Calculator | Transformer Size |
 | Transformer Size Calculator | Transformer Size |
 | Transition | Transition |
+| Tricount | Bill Splitter |
+| TripIt | Trip Planner |
 | Truss and frame analyser | Truss and Frame Analyser |
 | TSL Node Editor | TSL Node Editor |
 | TXT lookup | DNS Lookup |
 | typescale.com | Type Scale |
+| Typing.com | Touch Typing Tutor |
+| TypingClub | Touch Typing Tutor |
 | Typora | Markdown Editor |
 | ULID generator | UUID and ID Generator |
 | Unicode text styles | Fancy Text Styles |
@@ -1734,6 +1754,8 @@ Benchtop has 614 tools. All of them work without a network connection except the
 | Wakamai Fondue | Font File Explorer |
 | WakeOnLAN apps | Wake-on-LAN |
 | wakeonlan command | Wake-on-LAN |
+| Wallet by BudgetBakers | Money Tracker |
+| Wanderlog | Trip Planner |
 | Wave Generator | Wave Generator |
 | web2pdfconvert | Web Page to PDF |
 | WebAssembly inspector | WebAssembly Inspector |

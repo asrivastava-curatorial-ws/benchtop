@@ -8,6 +8,7 @@ import { Icon } from '../ui/icons';
 import { useActiveProject } from './projects';
 import { navigate, type Route, toolHref } from './router';
 import { type ThemeChoice, toggleCollapsed, updateSettings, useSettings } from './store';
+import { useUserTools } from './user-tools';
 
 const THEMES: { value: ThemeChoice; label: string; icon: 'monitor' | 'sun' | 'moon' }[] = [
   { value: 'system', label: 'Match the system', icon: 'monitor' },
@@ -29,7 +30,8 @@ export function Sidebar({ route, onOpenPalette }: { route: Route; onOpenPalette:
   const settings = useSettings();
   const [query, setQuery] = useState('');
   const activeId = route.page === 'tool' ? route.id : '';
-  const results = useMemo(() => (query.trim() === '' ? null : searchTools(query)), [query]);
+  const yours = useUserTools();
+  const results = useMemo(() => (query.trim() === '' ? null : searchTools(query)), [query, yours]);
   const operations = useMemo(() => (query.trim() === '' ? [] : searchOperations(query, 6)), [query]);
   const calculators = useMemo(() => (query.trim() === '' ? [] : searchCalculators(query, 6)), [query]);
   const favorites = settings.favorites.map(findTool).filter((tool): tool is ToolEntry => tool !== undefined);
@@ -168,6 +170,26 @@ export function Sidebar({ route, onOpenPalette }: { route: Route; onOpenPalette:
                     <ToolLink key={tool.id} tool={tool} active={tool.id === activeId} />
                   ))}
                 </ul>
+              </section>
+            )}
+            {yours.length > 0 && (
+              <section data-testid="sidebar-yours">
+                <h2 class="sidebar-heading">
+                  <button type="button" aria-expanded={!settings.collapsed.includes('yours')} onClick={() => toggleCollapsed('yours')}>
+                    <span class={`twist${settings.collapsed.includes('yours') ? '' : ' is-open'}`}>
+                      <Icon name="chevron" size={12} />
+                    </span>
+                    <span>Your tools</span>
+                    <span class="count">{yours.length}</span>
+                  </button>
+                </h2>
+                {!settings.collapsed.includes('yours') && (
+                  <ul class="tool-list">
+                    {yours.map((tool) => (
+                      <ToolLink key={tool.id} tool={tool} active={tool.id === activeId} />
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
             {CATEGORIES.map((category) => {

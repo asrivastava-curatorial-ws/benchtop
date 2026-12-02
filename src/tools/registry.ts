@@ -8,6 +8,7 @@
 import { TOOLS_54 } from './registry-54';
 import { type TextToolId, textToolLoaders } from './text';
 import type { AnyToolSpec, CategoryId, ToolEntry } from './types';
+import { findUserTool, userTools } from './user-tools';
 
 export interface Category {
   readonly id: CategoryId;
@@ -1122,8 +1123,31 @@ const BASE_TOOLS: readonly ToolEntry[] = [
   other('math', 'custom', () => import('./custom/math-tools'), {
     id: 'scientific-calculator',
     name: 'Scientific Calculator',
-    description: 'A full scientific keypad with degrees or radians, memory, powers, roots, logarithms, factorials and a history you can reuse; type or click.',
-    keywords: ['calculator', 'scientific', 'trigonometry', 'sin', 'log', 'factorial', 'casio', 'memory', 'degrees'],
+    description:
+      'A full scientific keypad: every trigonometric function and its inverse (versine, haversine, exsecant and the rest too) in degrees, radians or gradians, all twelve hyperbolic functions, bitwise operations on 8- to 64-bit words shown in hex, octal and binary, Boolean logic, memory, powers, roots, logarithms, factorials, combinatorics and a history you can reuse; type or click.',
+    keywords: [
+      'calculator',
+      'scientific',
+      'trigonometry',
+      'sin',
+      'sec',
+      'haversine',
+      'hyperbolic',
+      'sinh',
+      'gradians',
+      'log',
+      'factorial',
+      'bitwise',
+      'xor',
+      'hex',
+      'binary',
+      'programmer',
+      'boolean',
+      'logic',
+      'casio',
+      'memory',
+      'degrees',
+    ],
     covers: ['Calculator apps', 'Online scientific calculators'],
   }),
   other('math', 'custom', () => import('./custom/math-tools'), {
@@ -4191,7 +4215,8 @@ export const TOOLS: readonly ToolEntry[] = [...BASE_TOOLS, ...TOOLS_54];
 
 const BY_ID = new Map(TOOLS.map((tool) => [tool.id, tool]));
 
-export const findTool = (id: string): ToolEntry | undefined => BY_ID.get(id);
+/** A tool by id: one of Benchtop's own, or one of your plugins ("plugin-…"). */
+export const findTool = (id: string): ToolEntry | undefined => BY_ID.get(id) ?? findUserTool(id);
 
 export const toolsIn = (category: CategoryId): ToolEntry[] => TOOLS.filter((tool) => tool.category === category);
 
@@ -4263,10 +4288,13 @@ function score(tool: ToolEntry, query: string): number {
   return index === query.length && query.length >= 3 ? 10 : 0;
 }
 
+/** Benchtop's tools and your own, best match first. */
 export function searchTools(query: string): ToolEntry[] {
   const needle = query.trim().toLowerCase();
-  if (needle === '') return [...TOOLS];
-  return TOOLS.map((tool) => ({ tool, rank: score(tool, needle) }))
+  const all = [...TOOLS, ...userTools()];
+  if (needle === '') return all;
+  return all
+    .map((tool) => ({ tool, rank: score(tool, needle) }))
     .filter((item) => item.rank > 0)
     .sort((a, b) => b.rank - a.rank || a.tool.name.localeCompare(b.tool.name))
     .map((item) => item.tool);

@@ -13,5 +13,7 @@
   "npm:lottie-web@5.9.6": "sha512-JFs7KsHwflugH5qIXBpB4905yC1Sub2MZWtl/elvO/QC6qj1ApqbUZJyjzJseJUtVpgiDaXQLjBlIJGS7UUUXA==",
   "npm:svgedit@7.4.2": "sha512-/Y0lxyfeFpA3cVU54Nj1GNEDGc6c52ztMuorgsNYLxXOVzWCGbNJweOvOrMoMnHvx9zfSd97O+OKe62/rI6GnQ==",
   "npm:swagger-editor-dist@4.14.8": "sha512-yGNkov8/4er1D2ScMSpTAF4TgQuF0lclg5ZoxKQKAJXfY37Qg2pKEiTUXWmfmgFqZhsHW8zeNpemisTpFv/2SQ==",
+  "npm:three-gpu-pathtracer@0.0.23": "sha512-CjMX5YU3ajDklOv3hW1EQ4CCkPLiLR+jB31w6G5WLf6Nasemib62tmCj45vBK5ItKAD0aHG1NWc479gXzk6fOQ==",
+  "npm:three-mesh-bvh@0.7.4": "sha512-flxe0A4uflTPR6elgq/Y8VrLoljDNS899i422SxQcU3EtMj6o8z4kZRyqZqGWzR0qMf1InTZzY1/0xZl/rnvVw==",
   "url:https://github.com/vrana/adminer/releases/download/v5.5.1/adminer-5.5.1.php": "sha512-nXtTIsIpHb9L30E89KyNdHJ0OQnbcq6KI/bPobDsUr+okcD+JiI03aWUql+D/+h75MNTUl3vG+ZFgAYJgaVOtA=="
 }

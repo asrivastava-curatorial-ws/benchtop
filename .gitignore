@@ -24,3 +24,5 @@ __pycache__/
 .vendor-cache/
 vendor-dist/apps/*
 !vendor-dist/apps/README.md
+vendor-dist/php/*
+!vendor-dist/php/README.md

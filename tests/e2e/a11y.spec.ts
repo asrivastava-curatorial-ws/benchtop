@@ -46,6 +46,7 @@ const PAGES = [
   '/#/tool/translator',
   '/#/tool/api-client',
   '/#/tool/vi-lab',
+  '/#/tool/scientific-calculator',
 ];
 
 async function check(page: Page, theme: 'light' | 'dark', path: string) {
