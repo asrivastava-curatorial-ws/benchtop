@@ -80,6 +80,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          package-manager-cache: false
       # A PHP built by this same script is reused rather than built again (about half an hour).
       - uses: actions/cache@v5
         with:
