@@ -171,3 +171,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: gh release upload "$TAG" benchtop-esp32-source.tar.xz --clobber
+      # The OpenWeb Directory starter collection, a separate download (it is not built into the app):
+      # the collection as it stands in its repository, checked to be one, and gzipped as well.
+      - name: OpenWeb Directory starter collection
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          curl -sSfL --retry 3 -o openweb-directory-starter.json https://raw.githubusercontent.com/asrivastava-curatorial-ws/openweb-directory/main/data/openweb-directory.json
+          jq -e '.format == "openweb-directory" and (.categories | length) > 0' openweb-directory-starter.json > /dev/null
+          gzip -9 -k openweb-directory-starter.json
+          sha256sum openweb-directory-starter.json openweb-directory-starter.json.gz > openweb-directory-starter.sha256
+          gh release upload "$TAG" openweb-directory-starter.json openweb-directory-starter.json.gz openweb-directory-starter.sha256 --clobber

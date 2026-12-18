@@ -72,6 +72,11 @@ export const HOSTED: Readonly<Record<string, Hosted>> = {
   },
   'svg-edit': { app: 'svg-edit', title: 'SVG-Edit', hint: 'Open an SVG from the main menu; Save or Export writes the drawing to your Downloads folder.' },
   grapesjs: { app: 'grapesjs', title: 'GrapesJS', hint: 'Drag blocks onto the page and style them. The page is kept between visits; the export button gives you the HTML and CSS as a ZIP.' },
+  'treegen-studio': {
+    app: 'treegen',
+    title: 'TreeGen Studio',
+    hint: 'Pick a plant from the library, shape it, paint it and build scenes; Export saves GLB, FBX, OBJ, USDZ and more to your Downloads folder. Its library is also in the Tree Generator tool.',
+  },
   'threejs-editor': {
     app: 'threejs-editor',
     entry: 'editor/index.html',

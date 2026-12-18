@@ -1,4 +1,9 @@
 {
+  "npm:@comfyorg/fbx-exporter-three@1.0.2": "sha512-s2XOKXGB1IzNtyLbz7Ved5P8DKqAHUC97mQXCrf+08AKF+9ADCdcErFwZpjdMX+LLXu5lm51MbUCpMizFCJXCQ==",
+  "npm:@fontsource-variable/inter@5.3.1": "sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==",
+  "npm:@fontsource-variable/noto-sans-bengali@5.3.1": "sha512-FuG9twjYlDO7PGkWYx72FgDUmDx1O7BnUdejlBxWFi3vEJYs/nkm8zFWnKRedhZZEcZQFeLsst7yRS7mxJ0QqA==",
+  "npm:@fontsource-variable/noto-sans-devanagari@5.3.2": "sha512-ofAB91kO8Nxt/FbV7GPXBN/KLSC9Gi49/b13jbLMmhYeSxxK+LyAVfiYigFtm0WE0VwAuAv5UMYK5dYxvhjWCQ==",
+  "npm:@fontsource/ibm-plex-mono@5.3.2": "sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==",
   "npm:@iconify-json/mdi@1.2.3": "sha512-O3cLwbDOK7NNDf2ihaQOH5F9JglnulNDFV7WprU2dSoZu3h3cWH//h74uQAB87brHmvFVxIOkuBX2sZSzYhScg==",
   "npm:@ruffle-rs/ruffle@0.8.0": "sha512-zN3i1HFjSrH0VhdUlz0c5Fd2aVqYz4pgQ4UlmmeJ/GdCcIdgIl4uWOdPwG+LoU/4JuuNAnPecjtoLbgiSTRCCw==",
   "npm:@simonwep/pickr@1.10.3": "sha512-/vDqVAPU2mOOc5MXqia5MH+pwyfmSUyBKxSaj+YTZB78RmGfOtRXwD54fFmyHeUJ3Y4YWVGLJCy4zjxgDfylRA==",
@@ -11,6 +16,7 @@
   "npm:grapesjs@0.23.9": "sha512-YUJEETGQDSsz8pSyJCj68EPgYKThDZNoNA9+Lu10/XP/7no86gmKdS+F6kEyL49Yf8H1+KARIvH4K+1acXto3Q==",
   "npm:jquery@3.5.1": "sha512-XwIBPqcMn57FxfT+Go5pzySnm4KWkT1Tv7gjrpT1srtf8Weynl6R273VJ5GjkRb51IzMp5nbaPjJXMWeju2MKg==",
   "npm:lottie-web@5.9.6": "sha512-JFs7KsHwflugH5qIXBpB4905yC1Sub2MZWtl/elvO/QC6qj1ApqbUZJyjzJseJUtVpgiDaXQLjBlIJGS7UUUXA==",
+  "npm:lucide@1.90.0": "sha512-AsGUFiLmVPA635TI1gzqFw7f7hJOzluHG0y+mQndU5uDgMf7LDbCHoJUGdHGau+yM/F1VutuNg6PXywwMRsVXg==",
   "npm:svgedit@7.4.2": "sha512-/Y0lxyfeFpA3cVU54Nj1GNEDGc6c52ztMuorgsNYLxXOVzWCGbNJweOvOrMoMnHvx9zfSd97O+OKe62/rI6GnQ==",
   "npm:swagger-editor-dist@4.14.8": "sha512-yGNkov8/4er1D2ScMSpTAF4TgQuF0lclg5ZoxKQKAJXfY37Qg2pKEiTUXWmfmgFqZhsHW8zeNpemisTpFv/2SQ==",
   "npm:three-gpu-pathtracer@0.0.23": "sha512-CjMX5YU3ajDklOv3hW1EQ4CCkPLiLR+jB31w6G5WLf6Nasemib62tmCj45vBK5ItKAD0aHG1NWc479gXzk6fOQ==",

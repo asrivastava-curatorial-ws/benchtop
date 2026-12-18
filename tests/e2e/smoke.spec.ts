@@ -12,6 +12,7 @@ import { readTiff } from '../../src/lib/tiff';
 import { TOOLS } from '../../src/tools/registry';
 import { CHECKS_54 } from './checks-54';
 import { CHECKS_56 } from './checks-56';
+import { CHECKS_57 } from './checks-57';
 
 const SAMPLE_PNG = readFileSync(new URL('./fixtures/sample.png', import.meta.url));
 /** A 64 x 48 JPEG with camera details, GPS coordinates, XMP and a comment (made with Pillow). */
@@ -3932,6 +3933,7 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
   ),
   ...CHECKS_54,
   ...CHECKS_56,
+  ...CHECKS_57,
 };
 
 for (const entry of TOOLS) {

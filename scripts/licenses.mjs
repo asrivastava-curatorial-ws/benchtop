@@ -23,6 +23,24 @@ const EMBEDDED = {
     { name: 'jq (compiled into jq-wasm)', version: '1.8.2', license: 'MIT, with ICU (decNumber) and other notices', repository: 'https://github.com/jqlang/jq', file: 'jq-COPYING.txt' },
     { name: 'Oniguruma (compiled into jq-wasm)', version: 'as bundled with jq 1.8.2', license: 'BSD-2-Clause', repository: 'https://github.com/kkos/oniguruma', file: 'oniguruma-COPYING.txt' },
   ],
+  rhino3dm: [
+    {
+      name: 'rhino3dm and the openNURBS it is built from (the licence the rhino3dm package names but does not include)',
+      version: '9.2.0',
+      license: 'MIT',
+      repository: 'https://github.com/mcneel/rhino3dm',
+      file: 'rhino3dm-LICENSE.txt',
+    },
+  ],
+  'replicad-opencascadejs': [
+    {
+      name: 'Open CASCADE Technology (compiled into replicad-opencascadejs): the exception to its LGPL 2.1, which the package does not include',
+      version: 'as built by replicad-opencascadejs 1.2.1',
+      license: 'LGPL-2.1-only WITH OCCT-exception-1.0',
+      repository: 'https://github.com/Open-Cascade-SAS/OCCT',
+      file: 'occt-LGPL_EXCEPTION.txt',
+    },
+  ],
   pyodide: [
     {
       name: 'CPython and its standard library (compiled into Pyodide, used by the Code Runner)',
@@ -46,6 +64,13 @@ const EMBEDDED = {
 
 /** Bundled components that do not come from npm; texts live in licenses/. */
 const BUNDLED = [
+  {
+    name: 'Natural Earth Admin 0 Countries, 1:10m (India point-of-view and default editions), simplified, in Map Maker, True size and Globe & 360 Studio',
+    version: '5.2.0-pre (master, December 2026)',
+    license: 'Public domain',
+    repository: 'https://www.naturalearthdata.com',
+    file: 'natural-earth-NOTICE.txt',
+  },
   {
     name: 'Benchtop Coated FOGRA39L press profile (made from the FOGRA39L characterization data, as published in colord)',
     version: 'FOGRA39L, December 2006',

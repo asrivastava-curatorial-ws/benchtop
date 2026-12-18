@@ -28,7 +28,8 @@
       "!src/recipe/vendor",
       "!third_party",
       "!tests/e2e/fixtures/cyberchef-port-cases.json",
-      "!tests/unit/fixtures/cyberchef-extra-cases.json"
+      "!tests/unit/fixtures/cyberchef-extra-cases.json",
+      "!src/data/ne-countries*.json"
     ]
   },
   "formatter": {

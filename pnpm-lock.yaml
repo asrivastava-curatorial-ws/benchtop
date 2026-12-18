@@ -242,6 +242,9 @@ importers:
       d3:
         specifier: 7.9.2
         version: 7.9.2
+      d3-contour:
+        specifier: 4.0.2
+        version: 4.0.2
       d3-geo:
         specifier: 3.1.2
         version: 3.1.2
@@ -440,9 +443,18 @@ importers:
       regenerator-runtime:
         specifier: ^0.14.1
         version: 0.14.1
+      replicad:
+        specifier: 1.2.2
+        version: 1.2.2
+      replicad-opencascadejs:
+        specifier: 1.2.1
+        version: 1.2.1
       reveal.js:
         specifier: 6.0.2
         version: 6.0.2
+      rhino3dm:
+        specifier: 9.2.0
+        version: 9.2.0
       roughjs:
         specifier: 4.6.6
         version: 4.6.6
@@ -488,6 +500,9 @@ importers:
       three:
         specifier: ^0.187.0
         version: 0.187.0
+      threejs-tree-gen:
+        specifier: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.19.0/threejs-tree-gen-2.19.0.tgz
+        version: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.19.0/threejs-tree-gen-2.19.0.tgz(three@0.187.0)
       topojson-client:
         specifier: 3.1.0
         version: 3.1.0
@@ -567,6 +582,9 @@ importers:
       '@types/culori':
         specifier: ^4.0.1
         version: 4.0.1
+      '@types/d3-contour':
+        specifier: 3.0.6
+        version: 3.0.6
       '@types/d3-geo':
         specifier: ^3.1.1
         version: 3.1.1
@@ -2044,6 +2062,9 @@ packages:
   '@types/opentype.js@0.7.2':
     resolution: {integrity: sha512-Riz6WyBUBEFs7YqSsJya3SbDHJZ6BmMkY7bzNoue6rtwj+RNilLc+mgOX/eJ0Y0asq16FSU6DatBeOg8ZMy2UQ==}
 
+  '@types/opentype.js@1.3.10':
+    resolution: {integrity: sha512-F67EFyk6j02okHz5JCgata3ZRAcZi9GLnzmkHw/rzJq3OCc8/ZVdoKrxMTYjcQP6IYHGBz2cav1cpzkOkPiPCQ==}
+
   '@types/papaparse@5.5.2':
     resolution: {integrity: sha512-gFnFp/JMzLHCwRf7tQHrNnfhN4eYBVYYI897CGX4MY1tzY9l2aLkVyx2IlKZ/SAqDbB3I1AOZW5gTMGGsqWliA==}
 
@@ -2673,6 +2694,10 @@ packages:
     resolution: {integrity: sha512-lfab8x0Bj0UO7SNsY8dZSbNIA6ipbkE3X0NG9nqjCu6CfCHZseuDnOSJY7hidKrjpP++i1M2qT+FlAdPKYRilA==}
     engines: {node: '>=12'}
 
+  d3-contour@4.0.2:
+    resolution: {integrity: sha512-4EzFTRIikzs47RGmdxbeUvLWtGedDUNkTcmzoeyg4sP/dvCexO47AaQL7VKy/gul85TOxw+IBgA8US2xwbToNA==}
+    engines: {node: '>=12'}
+
   d3-contour@4.0.3:
     resolution: {integrity: sha512-5DYURc8KwXPOhSUBblU0P9rVcArsSPxPOxsfO0Eud0s28oU0sB2e80aRHRL9AZW3usT8ikFKyIHpHHLNWLdRVA==}
     engines: {node: '>=12'}
@@ -3015,6 +3040,9 @@ packages:
 
   flatbuffers@24.12.23:
     resolution: {integrity: sha512-dLVCAISd5mhls514keQzmEG6QHmUUsNuWsb4tFafIUwvvgDjXhtfAYSKOzt5SWOy+qByV5pbsDZ+Vb7HUOBEdA==}
+
+  flatbush@4.10.0:
+    resolution: {integrity: sha512-YO9i4RB4mkB+zVtuywtfFtfN192bgllytr0ioHk0b9CrFvBzCF8lA6+VeqtSHnNwNRqq+7Fzi4sCheLVHKeMsQ==}
 
   fraction.js@5.3.4:
     resolution: {integrity: sha512-1X1NTtiJphryn/uLQz3whtY6jK3fTqoE3ohKs0tT+Ujr1W59oopxmoEh7Lu5p6vBaPbgoM0bzveAW4Qi5RyWDQ==}
@@ -3693,6 +3721,10 @@ packages:
       '@openpgp/web-stream-tools':
         optional: true
 
+  opentype.js@2.0.0:
+    resolution: {integrity: sha512-kCyjv6xdDY1W/jLWZ/L3QhhTlKUqDZMQ5+Jdlw12b3dXkKNpYBqqlMMj0YDQPShWFTMwgZI1hG14kN3XUDSg/A==}
+    hasBin: true
+
   oui-data@2.1.60:
     resolution: {integrity: sha512-/BTeW8+uqMYrdvG1sxbmxRX5DW2L6VRulFO66YYecjPam1FCJc8bOm/fA+sS0VxWLZJQkaABaGhp+PxBmt9rpg==}
 
@@ -3930,12 +3962,22 @@ packages:
   regenerator-runtime@0.14.1:
     resolution: {integrity: sha512-dYnhHh0nJoMfnkZs6GmmhFknAGRrLznOu5nc9ML+EJxGvrx6H7teuevqVqCuPcPK//3eDrrjQhehXVx9cnkGdw==}
 
+  replicad-opencascadejs@1.2.1:
+    resolution: {integrity: sha512-nFWkL5+24JiN1sv5fLGhdQr3FKCOLR3PIBkeZJcLm37p4eraEtD7Jueo8dP2BoqClJwb9hTSkf2QMli3GVqhpg==}
+
+  replicad@1.2.2:
+    resolution: {integrity: sha512-M/sPKWuwTw/hItR9A17vMrivgB0BfS0IqnFmlZoTw0bfBCtpLM3V7jBo0UhEFI6Ox1qic/7zym5B93vJn5G7qw==}
+
   ret@0.1.15:
     resolution: {integrity: sha512-TTlYpa+OL+vMMNG24xSlQGEJ3B/RzEfUlLct7b5G/ytav+wPrplCpVMFuwzXbkecJrb6IYo1iFb0S9v37754mg==}
     engines: {node: '>=0.12'}
 
   reveal.js@6.0.2:
     resolution: {integrity: sha512-JYIg5D9aoxoaLeb84O+OvAwsKWdIavVgEDScxtYEXFCT6t6TQrhNtSgogcjdCpdLsWglhJn3zyE3fUOwiH5KEg==}
+
+  rhino3dm@9.2.0:
+    resolution: {integrity: sha512-lriXsmFYnfYFKb5cTZVKCfW2S9xCKO5IFHTDrkuh0xP15eDB5Vz3Y6IEr+n3FrJfZQBar/VhiPz72w1qnLQ03A==}
+    engines: {node: '>=22'}
 
   robust-predicates@3.0.3:
     resolution: {integrity: sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA==}
@@ -4146,6 +4188,12 @@ packages:
 
   three@0.187.0:
     resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
+
+  threejs-tree-gen@https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.19.0/threejs-tree-gen-2.19.0.tgz:
+    resolution: {integrity: sha512-ce7Nq/oAMvI3uoRcoxUICer66dX52rsf+UIw0udZMT7PsGDRu009t8b5q9dbMToVxykT4y/YCDAmp5zSOZdw8Q==, tarball: https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.19.0/threejs-tree-gen-2.19.0.tgz}
+    version: 2.19.0
+    peerDependencies:
+      three: ^0.187.0
 
   tiny-emitter@2.1.0:
     resolution: {integrity: sha512-NB6Dk1A9xgQPMoGqC5CVXn123gWyte215ONT5Pp5a0yt4nlEoO1ZWeCwpncaekPHXO60i47ihFnZPiRPjRMq4Q==}
@@ -5961,6 +6009,8 @@ snapshots:
 
   '@types/opentype.js@0.7.2': {}
 
+  '@types/opentype.js@1.3.10': {}
+
   '@types/papaparse@5.5.2':
     dependencies:
       '@types/node': 26.6.6
@@ -6516,6 +6566,10 @@ snapshots:
 
   d3-color@3.1.1: {}
 
+  d3-contour@4.0.2:
+    dependencies:
+      d3-array: 3.2.5
+
   d3-contour@4.0.3:
     dependencies:
       d3-array: 3.2.5
@@ -6864,6 +6918,8 @@ snapshots:
       array-back: 3.1.0
 
   flatbuffers@24.12.23: {}
+
+  flatbush@4.10.0: {}
 
   fraction.js@5.3.4: {}
 
@@ -7467,6 +7523,8 @@ snapshots:
 
   openpgp@6.3.2: {}
 
+  opentype.js@2.0.0: {}
+
   oui-data@2.1.60: {}
 
   p5@2.4.0:
@@ -7685,9 +7743,19 @@ snapshots:
 
   regenerator-runtime@0.14.1: {}
 
+  replicad-opencascadejs@1.2.1: {}
+
+  replicad@1.2.2:
+    dependencies:
+      '@types/opentype.js': 1.3.10
+      flatbush: 4.10.0
+      opentype.js: 2.0.0
+
   ret@0.1.15: {}
 
   reveal.js@6.0.2: {}
+
+  rhino3dm@9.2.0: {}
 
   robust-predicates@3.0.3: {}
 
@@ -7933,6 +8001,10 @@ snapshots:
       any-promise: 1.3.0
 
   three@0.187.0: {}
+
+  threejs-tree-gen@https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.19.0/threejs-tree-gen-2.19.0.tgz(three@0.187.0):
+    dependencies:
+      three: 0.187.0
 
   tiny-emitter@2.1.0: {}
 

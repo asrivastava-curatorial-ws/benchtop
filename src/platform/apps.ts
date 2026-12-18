@@ -49,10 +49,10 @@ export function bundledApps(): Promise<readonly BundledApp[]> {
   return index;
 }
 
-/** Opens a tool in a window of its own (desktop), or in a new browser tab. */
-export async function openToolWindow(toolId: string, title: string): Promise<void> {
+/** Opens a tool in a window of its own (desktop, maximised if asked), or in a new browser tab. */
+export async function openToolWindow(toolId: string, title: string, options: { readonly maximized?: boolean } = {}): Promise<void> {
   if (isDesktop) {
-    await invoke('tool_window', { tool: toolId, title });
+    await invoke('tool_window', { tool: toolId, title, maximized: options.maximized ?? false });
     return;
   }
   window.open(`${location.pathname}${location.search}#/window/${toolId}`, '_blank', 'noopener');

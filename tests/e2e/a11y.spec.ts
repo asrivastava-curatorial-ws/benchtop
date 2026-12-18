@@ -47,6 +47,10 @@ const PAGES = [
   '/#/tool/api-client',
   '/#/tool/vi-lab',
   '/#/tool/scientific-calculator',
+  '/#/tool/bb-router',
+  '/#/tool/map-maker',
+  '/#/tool/globe-studio',
+  '/#/window/nurbs-studio',
 ];
 
 async function check(page: Page, theme: 'light' | 'dark', path: string) {

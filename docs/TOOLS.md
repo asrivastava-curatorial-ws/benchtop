@@ -2,7 +2,7 @@
 
 <!-- Generated from src/tools/registry.ts by tests/unit/docs.test.ts. Do not edit by hand. -->
 
-Benchtop has 619 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner works offline; its place search and street maps ask OpenStreetMap only when you use them. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
+Benchtop has 626 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner and Map Maker work offline; their place search and street maps ask OpenStreetMap only when you use them, and OpenWeb Directory downloads its starter collection from GitHub only when you ask. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
 
 ## Format and minify
 
@@ -472,6 +472,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Exam & Study Planner | Enter exams with dates, difficulty and hours needed; get a day-by-day revision plan, warnings when time runs short, a weekly timetable and a calendar file. | Timetable / exam planner |
 | Time Tracker | Start and stop timers per project and task, with weekly totals by project and day and CSV export. | Time tracker |
 | GST Invoice | Make tax invoices with Indian GST: HSN/SAC codes, CGST + SGST or IGST worked out from the states, GSTIN check digits, amount in words, and a printable page. | Invoice with GST |
+| OpenWeb Directory | A web directory of your own: import bookmarks and link collections from any browser, bookmark manager or feed reader, browse them by category and section, search, tidy and prune them, and export them for browsers, Fraidycat, feed readers, spreadsheets or Markdown. Its starter collection of about 79,500 links is a separate download. | OpenWeb Directory |
 
 ## Files and folders
 
@@ -524,6 +525,9 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | p5.js Playground | Creative coding with p5.js: write setup() and draw(), run it beside the code, and save the canvas as PNG. Bundled, offline. | p5.js playground |
 | Paper.js Playground | Vector graphics scripting with Paper.js paths, shapes and animation; save SVG or PNG. Bundled, offline. | Paper.js |
 | Blockly Playground | Programming with blocks: loops, logic, maths, text, lists, variables and functions, run straight away — for students and first-time programmers. Bundled, offline. | Blockly |
+| Map Maker | Maps of real places (markers, routes and areas, saved as GeoJSON, KML, GPX, SVG or PNG); True size, where countries dragged across the map keep their real size; and fantasy and history worlds with realms, rivers, roads and labels in an old-map style. | uMap, Google My Maps, Inkarnate, Azgaar Fantasy Map Generator, The True Size Of (thetruesize.com) |
+| TreeGen Studio | Procedural trees, shrubs, flowers, crops, ferns, fungi and rocks — 1,800-odd models — to shape, grow, paint and light, with scenes, forests and exports to GLB, FBX, OBJ, USDZ, engine plugins and LOD bundles. ProcThreeTree, bundled. | ProcThreeTree (TreeGen Studio), SpeedTree-style tree generators |
+| Tree Generator | Grow any of 1,800-odd plants from a seed with the ThreeJSTreeGen library — at the height you want, in the wind, alone or as a grove — and save GLB or OBJ models, a picture or the recipe. The library itself is offered for your own three.js projects. | ThreeJSTreeGen |
 
 ## Files, video and audio
 
@@ -541,6 +545,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Subtitle Studio | Fix and convert subtitles: SRT, WebVTT, SBV and ASS; shift or re-time for another frame rate, wrap lines, end overlaps, and flag subtitles too fast to read. | Subtitle Edit (basic fixes), Online subtitle converters |
 | SWF Inspector | Look inside Flash SWF files like SWFTools: header, stage, frames and every tag (swfdump), embedded pictures, sounds and data as a ZIP (swfextract), and the readable text (swfstrings). | SWFTools |
 | Flash Player | Play old Flash SWF games, animations and e-learning with the bundled Ruffle emulator — offline, with networking switched off. | Ruffle Flash player |
+| Globe & 360 Studio | Make pictures and videos into 360° frames for spherical displays, globes and 360° players: panels placed and repeated round the globe, world maps, fisheye lenses and cubemaps, previewed on a 3D globe or from inside. Stitch dual-fisheye 360° camera footage, and make 3D from two cameras: side by side, top and bottom, anaglyph, 3D 360° and VR180. | Science On a Sphere content preparation, 360° stitching apps, Stereo 3D video makers |
 
 ## Recipe (CyberChef)
 
@@ -650,6 +655,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Breadboard Designer | Place resistors, LEDs, capacitors, transistors, pots, buttons and DIP chips on a full-size breadboard, wire them up, and see the nets — with checks for shorted rails, shorted parts, reversed parts and LEDs without a resistor. | Breadboard wiring designer |
 | Datasheet Library | Keep component datasheets on this computer with part numbers, makers, categories and tags, search the text of every page, and read them here. | Datasheet library |
 | Virtual Instrument Lab | Build instruments the way LabVIEW does: a front panel of knobs, sliders, switches, gauges, LEDs and charts, and a block diagram of nodes wired by data flow that runs as a timed loop. Signal generators, FFT spectrum, statistics, filters, PID, simulated tanks and rooms, serial ports (Arduino, ESP32), the microphone as a sound-card oscilloscope, CSV logging and alarms. Diagrams save as files. | LabVIEW-style virtual instruments |
+| Breadboard Router | Lay out circuits on a breadboard, from above or in 3D, and watch them run: 74HC, 74LS and 4000 logic, 555s, LEDs, displays, switches and Arduino boards running real firmware. Wiring checks, jumpers cut to length and a printable build sheet. | BBRouter |
 
 ## Robotics and control
 
@@ -798,6 +804,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | STL Slicer | Slice an STL into layers with perimeters and line infill and write G-code for an FDM printer, with a layer preview, filament use and print time. | Kiri:Moto |
 | Maker.js Playground | Script 2D drawings for laser cutters, CNC routers and plotters with Maker.js models, and save SVG or DXF in millimetres. Bundled, offline. | Maker.js |
 | JSCAD Playground | Script-based parametric CAD with JSCAD: primitives, booleans, extrusions and transforms in JavaScript, a 3D preview, and STL export. Bundled, offline. | JSCAD, CascadeStudio |
+| NURBS Studio | A 3D modeller in the manner of Rhino and Grasshopper: type or pick commands (Line, Curve, Loft, Sweep, Box, Trim, Split, Join, Cap, BooleanUnion, FilletEdge, SubDBox…) in four viewports with object snaps, layers and rendered display, or build the model from a graph of components with sliders and data trees, then bake it. Opens in a window of its own. Opens and saves Rhino .3dm, STEP and IGES; exports OBJ, STL, DXF and a Make2D drawing. | Rhinoceros 3D (core modelling), Grasshopper (visual programming), Plasticity and Shapr3D (basic solids) |
 
 ## HVAC and building
 
@@ -830,13 +837,14 @@ Benchtop has 619 tools. All of them work without a network connection except the
 
 ## Coverage of the original web tools
 
-963 web tools map onto Benchtop tools:
+979 web tools map onto Benchtop tools:
 
 | Web tool | Benchtop tool |
 | --- | --- |
 | .htaccess Generator | Config File Generator |
 | 2D finite element analyser | 2D Plate Stress (FEA) |
 | 3-Phase Power Calculator | Power Converter (kW, kVA, Amps, hp) |
+| 360° stitching apps | Globe & 360 Studio |
 | abcjs editor | Sheet Music Writer |
 | Abstract syntax tree explorer | AST Explorer |
 | Acoustic treatment calculator | Acoustic Treatment |
@@ -887,6 +895,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | AVIF Converter | Image Converter |
 | Avro viewers | Parquet and Avro Viewer |
 | AWS IAM Policy Generator | Config File Generator |
+| Azgaar Fantasy Map Generator | Map Maker |
 | Azure Bicep Generator | Config File Generator |
 | Azure Pipeline Generator | Config File Generator |
 | Babel Config Generator | Config File Generator |
@@ -905,6 +914,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Batch file processing | Workflow Builder |
 | Battery pack designer | Battery Pack Designer |
 | BBCode to HTML | BBCode ↔ HTML |
+| BBRouter | Breadboard Router |
 | Bcrypt | Password Hashing |
 | Bearing selection assistant | Bearing Selection |
 | Benchmark builder | Benchmark Statistics |
@@ -1159,6 +1169,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Google HAR Analyzer | HAR Viewer |
 | Google Input Tools | Text Translator |
 | Google Keep | Notes |
+| Google My Maps | Map Maker |
 | Google Slides (simple decks) | Slide Deck (reveal.js) |
 | Google Translate | Text Translator |
 | Google Trips | Trip Planner |
@@ -1169,6 +1180,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | GrapesJS | GrapesJS Page Builder |
 | Graphite editor | Graphite Vector and Raster Editor |
 | GraphvizOnline | Graphviz (DOT) Viewer |
+| Grasshopper (visual programming) | NURBS Studio |
 | Gravit Designer-style editor | SVG-Edit Vector Editor |
 | Grid layout Generator | Grid |
 | grpcurl | gRPC Client |
@@ -1219,6 +1231,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Image processing pipeline | Image Processing Pipeline |
 | Image Resize | Image Resize |
 | Image Rotate | Image Rotate |
+| Inkarnate | Map Maker |
 | Inkscape (basics) | Vector Editor |
 | Insomnia | API Client |
 | Instagram grid makers | Image Splitter |
@@ -1447,6 +1460,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | OpenPlan3D | Floor Planner |
 | OpenSpeedTest | LAN Speed Test |
 | Openverse | Asset Finder |
+| OpenWeb Directory | OpenWeb Directory |
 | Optical bench designer | Lens Assembly Designer |
 | Optical Character Recognition | Text Recognition (OCR) |
 | Optics bench simulators | Optics Bench |
@@ -1489,6 +1503,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | piesocket tester | WebSocket and SSE Client |
 | Pine Tools image splitter | Image Splitter |
 | Piper | Text to Speech |
+| Plasticity and Shapr3D (basic solids) | NURBS Studio |
 | PLC simulators (basic ladder logic) | PLC Ladder Logic Simulator |
 | PLX-DAQ | Data Logger |
 | PNG Color Replacer | Colour Replacer |
@@ -1504,6 +1519,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Previewed | Store Graphics Maker |
 | Print Friendly & PDF | Web Page to PDF |
 | Processing sketches for sensor read-outs | Instrument Panel |
+| ProcThreeTree (TreeGen Studio) | TreeGen Studio |
 | Programiz online compilers | Code Runner |
 | Project folders | Projects |
 | ProjectorCentral projection calculator | Projector Calculator |
@@ -1543,6 +1559,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | reveal-md | Slide Deck (reveal.js) |
 | reveal.js | Slide Deck (reveal.js) |
 | Reverse DNS | DNS Lookup |
+| Rhinoceros 3D (core modelling) | NURBS Studio |
 | Rive (simple scenes) | Animation Studio (Theatre.js) |
 | Robot trajectory planner | Robot Trajectory Planner |
 | robots.txt Generator | robots.txt Generator |
@@ -1558,6 +1575,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Saturated steam table | Steam Tables |
 | SBOM generator and viewer | SBOM Generator |
 | Schema.org Generator | Config File Generator |
+| Science On a Sphere content preparation | Globe & 360 Studio |
 | scipy.signal.butter | Filter Designer |
 | Screen resolution | Monitor Tester |
 | Screen size calculators | Screen Size and Density |
@@ -1633,6 +1651,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Speaker crossover designer | Speaker Crossover Designer |
 | Speaker test | Speaker Tester |
 | Spectral colour analyser | Spectral Colour Analyser |
+| SpeedTree-style tree generators | TreeGen Studio |
 | Spell checker | Spell Checker |
 | Spendee | Money Tracker |
 | SPF checker | Email DNS Check |
@@ -1652,6 +1671,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Statistics calculators | Statistics |
 | Stellarium (basic sky view) | Star Chart |
 | Stepper motion profile generator | Stepper Motion Profile |
+| Stereo 3D video makers | Globe & 360 Studio |
 | Stirling PDF (bookmarks, attachments, overlay, colours, blank pages, sanitise, flatten, unlock forms, repair, get info, show JavaScript, extract images, single large page, page size, auto rotate, auto rename, split scanned photos, stamps, form fields, accessibility, timestamp) | PDF Toolbox |
 | Stirling PDF (repair, remove images, greyscale) | PDF Passwords and Compression |
 | Stirling PDF compare | PDF Compare |
@@ -1696,10 +1716,12 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | Text Shadow | Text Shadow |
 | Text to NATO alphabet | NATO Phonetic Alphabet |
 | tfsec | Kubernetes, Compose, Terraform and Dockerfile Checker |
+| The True Size Of (thetruesize.com) | Map Maker |
 | Theatre.js Studio | Animation Studio (Theatre.js) |
 | Thermodynamic cycle simulators | Engine and Power Cycles |
 | Thread and fastener designer | Thread Profile Designer |
 | Three.js Editor | three.js Editor |
+| ThreeJSTreeGen | Tree Generator |
 | TI Filter Design Tool | Filter Designer |
 | Time ago calculator | Dates & Times |
 | Time sheet calculator | Time Sheet Calculator |
@@ -1729,6 +1751,7 @@ Benchtop has 619 tools. All of them work without a network connection except the
 | TypingClub | Touch Typing Tutor |
 | Typora | Markdown Editor |
 | ULID generator | UUID and ID Generator |
+| uMap | Map Maker |
 | Unicode text styles | Fancy Text Styles |
 | unicode-table.com | Glyph Browser |
 | Unit converter | Unit Converter |

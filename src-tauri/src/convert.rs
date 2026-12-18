@@ -5,6 +5,7 @@
 //! every option is checked and converted before it reaches a command line.  No
 //! shell is involved, and input files are only ever named by picked-file tokens.
 
+use crate::sphere;
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -401,6 +402,30 @@ fn atempo(mut factor: f64) -> String {
     }
     parts.push(format!("atempo={factor:.4}"));
     parts.join(",")
+}
+
+/// The two lenses of a 360° camera, from a job's options (sphere.rs).
+fn lenses(o: &Value) -> sphere::Lenses {
+    sphere::Lenses {
+        fov: number(o, "lensFov", 195.0, 180.0, 240.0),
+        blend: number(o, "blend", 10.0, 0.0, 60.0),
+        swap: flag(o, "swap"),
+        back: (
+            number(o, "backYaw", 0.0, -20.0, 20.0),
+            number(o, "backPitch", 0.0, -20.0, 20.0),
+            number(o, "backRoll", 0.0, -20.0, 20.0),
+        ),
+    }
+}
+
+fn sphere_codec(o: &Value) -> Vec<OsString> {
+    sphere::codec(
+        choice(o, "codec", &["h264", "h265"]),
+        number(o, "crf", 20.0, 10.0, 40.0),
+    )
+    .into_iter()
+    .map(OsString::from)
+    .collect()
 }
 
 fn ffmpeg_base(inputs: &[PathBuf]) -> Result<(PathBuf, Vec<OsString>), String> {
@@ -1100,6 +1125,136 @@ pub(crate) fn plan(recipe: &str, inputs: &[PathBuf], o: &Value) -> Result<Plan, 
                 cwd: None,
                 scratch: None,
             })
+        }
+        /* ------------------------------------------- globe and 360 (sphere.rs) -- */
+        "sphere-equirect" => {
+            let p = info();
+            let kind = sphere::Kind::parse(choice(
+                o,
+                "kind",
+                &[
+                    "flat", "curved", "equirect", "fisheye", "dfisheye", "c3x2", "c6x1", "eac",
+                ],
+            ));
+            let two_files = kind == sphere::Kind::DualFisheye && flag(o, "twoFiles");
+            if two_files && inputs.len() < 2 {
+                return Err("Choose the back lens's video too.".into());
+            }
+            let background =
+                if !two_files && choice(o, "background", &["colour", "picture"]) == "picture" {
+                    if inputs.len() < 2 {
+                        return Err("Choose the background picture too.".into());
+                    }
+                    sphere::Background::Picture(1)
+                } else {
+                    sphere::Background::Colour(colour(o, "colour", "#000000"))
+                };
+            let job = sphere::Equirect {
+                kind,
+                width: number(o, "width", 4096.0, 256.0, 8192.0) as u32,
+                hfov: number(o, "hfov", 90.0, 1.0, 360.0),
+                vfov: number(o, "vfov", 60.0, 1.0, 180.0),
+                yaw: number(o, "yaw", 0.0, -360.0, 360.0),
+                pitch: number(o, "pitch", 0.0, -90.0, 90.0),
+                roll: number(o, "roll", 0.0, -360.0, 360.0),
+                repeat: number(o, "repeat", 1.0, 1.0, 8.0) as u32,
+                lenses: lenses(o),
+                two_files,
+                background,
+                fps: frame_rate(first).unwrap_or_else(|| "30".into()),
+            };
+            let mut args = os(&[
+                "-filter_complex",
+                &sphere::equirect_graph(&job),
+                "-map",
+                "[out]",
+                "-map",
+                "0:a?",
+            ]);
+            args.extend(sphere_codec(o));
+            args.extend(audio_codec("mp4", 192));
+            args.extend(os(&["-movflags", "+faststart"]));
+            ffmpeg(args, "mp4", "_360", p.duration)
+        }
+        "stereo-pair" | "stereo-360" => {
+            if inputs.len() < 2 {
+                return Err("Choose the left eye's video and then the right eye's.".into());
+            }
+            let left = info();
+            let right = probe(&inputs[1]);
+            // Seconds the right camera started after the left: skip that much of the left.
+            let offset = number(o, "offset", 0.0, -600.0, 600.0);
+            let (left_start, right_start) = if offset >= 0.0 {
+                (offset, 0.0)
+            } else {
+                (0.0, -offset)
+            };
+            let fps = frame_rate(first).unwrap_or_else(|| "30".into());
+            let (mut graph, suffix) = if recipe == "stereo-pair" {
+                let layout = sphere::Layout::parse(choice(
+                    o,
+                    "layout",
+                    &["sbs", "sbs-half", "tb", "tb-half", "anaglyph"],
+                ));
+                let job = sphere::Stereo {
+                    layout,
+                    left_start,
+                    right_start,
+                    dx: number(o, "dx", 0.0, -2000.0, 2000.0).round() as i32,
+                    dy: number(o, "dy", 0.0, -2000.0, 2000.0).round() as i32,
+                    swap: flag(o, "swap"),
+                    width: left.width.unwrap_or(1920) as u32,
+                    height: left.height.unwrap_or(1080) as u32,
+                    fps,
+                };
+                (sphere::stereo_graph(&job), layout.suffix())
+            } else {
+                let job = sphere::Stereo360 {
+                    source: sphere::Source360::parse(choice(
+                        o,
+                        "source",
+                        &["equirect", "dfisheye", "vr180"],
+                    )),
+                    lenses: lenses(o),
+                    width: number(o, "width", 4096.0, 256.0, 8192.0) as u32,
+                    right: (
+                        number(o, "rightYaw", 0.0, -30.0, 30.0),
+                        number(o, "rightPitch", 0.0, -30.0, 30.0),
+                        number(o, "rightRoll", 0.0, -30.0, 30.0),
+                    ),
+                    top_bottom: choice(o, "layout", &["tb", "sbs"]) == "tb",
+                    left_start,
+                    right_start,
+                    fps,
+                };
+                (sphere::stereo360_graph(&job), job.suffix())
+            };
+            let audio = match choice(o, "sound", &["left", "right", "none"]) {
+                "left" if left.audio => Some((0, left_start)),
+                "right" if right.audio => Some((1, right_start)),
+                _ => None,
+            };
+            if let Some((input, skip)) = audio {
+                graph.push(';');
+                graph.push_str(&sphere::stereo_audio(input, skip));
+            }
+            let mut args = os(&["-filter_complex", &graph, "-map", "[out]"]);
+            if audio.is_some() {
+                args.extend(os(&["-map", "[aout]"]));
+                args.extend(audio_codec("mp4", 192));
+            }
+            args.extend(sphere_codec(o));
+            args.extend(os(&["-movflags", "+faststart"]));
+            let duration = match (left.duration, right.duration) {
+                (Some(a), Some(b)) => Some((a - left_start).min(b - right_start).max(0.0)),
+                (a, _) => a,
+            };
+            // The film ends with the shorter eye; the sound (from one eye) stops there too.
+            match duration {
+                Some(d) if d > 0.0 => args.extend(os(&["-t", &format!("{d:.3}")])),
+                _ => args.extend(os(&["-shortest"])),
+            }
+            ffmpeg(args, "mp4", suffix, duration)
         }
         "video-dub" => {
             // inputs: the video, the voice-over (WAV), and optionally subtitles (SRT).
@@ -2534,6 +2689,38 @@ mod tests {
             produced
         };
         let length = |path: &Path| probe(path).duration.unwrap_or_default();
+
+        // Globe & 360 Studio (sphere.rs): panels on the globe, stereo 3D and stereo 360°.
+        let globe = check(
+            "sphere-equirect",
+            vec![video.clone()],
+            json!({"kind": "flat", "width": 512, "hfov": 90, "vfov": 60, "repeat": 2, "colour": "#203040"}),
+            "mp4",
+        );
+        assert_eq!(
+            (probe(&globe).width, probe(&globe).height),
+            (Some(512), Some(256))
+        );
+        assert!((length(&globe) - 2.0).abs() < 0.3, "{}", length(&globe));
+        let pair = check(
+            "stereo-pair",
+            vec![video.clone(), video.clone()],
+            json!({"layout": "sbs", "offset": 0.5, "dx": 4, "sound": "right"}),
+            "mp4",
+        );
+        assert_eq!(probe(&pair).width, Some(640));
+        assert!(probe(&pair).audio);
+        assert!((length(&pair) - 1.5).abs() < 0.3, "{}", length(&pair));
+        let both = check(
+            "stereo-360",
+            vec![globe.clone(), globe.clone()],
+            json!({"source": "equirect", "width": 512, "layout": "tb", "rightYaw": 2}),
+            "mp4",
+        );
+        assert_eq!(
+            (probe(&both).width, probe(&both).height),
+            (Some(512), Some(512))
+        );
 
         // Dubbing: a new soundtrack, the original kept as a second track, and subtitles.
         let srt = dir.join("lines.srt");

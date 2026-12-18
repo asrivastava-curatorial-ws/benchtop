@@ -33,6 +33,7 @@ mod quiz;
 mod search;
 mod serial;
 mod serve;
+mod sphere;
 mod webpdf;
 mod wsclient;
 

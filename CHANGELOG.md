@@ -1,5 +1,28 @@
 # Changelog
 
+## 5.7.0 (2026-12-18)
+
+A 3D modeller in the manner of Rhino and Grasshopper, a breadboard planner whose circuits run, maps with True size, 360° and stereo 3D video, a plant generator and a web directory of your own: 626 tools.
+
+- **NURBS Studio (new):** a 3D modeller in the manner of Rhino, with a graph in the manner of Grasshopper. It opens in a window of its own (a tab in the browser), so the viewports have the whole screen.
+  - Rhino's way of working: 86 commands, typed or clicked by Rhino's names (Line, Curve, Loft, Sweep2, Box, Trim, Join, FilletEdge…), points typed as x,y,z, @dx,dy or @r<angle, four viewports with object snaps, Ortho and grid snap, layers, Wireframe, Shaded, Rendered, Ghosted and X-Ray display, a gumball, window and crossing selection, and undo.
+  - Curves (lines, polylines, control-point and interpolated curves, circles, arcs, rectangles, polygons, helixes; Offset, Rebuild, Fillet between curves), surfaces (Loft, Revolve, ExtrudeCrv, Sweep1, Sweep2, EdgeSrf, SrfPt, PlanarSrf), solids through OpenCascade (boxes, spheres, cylinders, cones, tori, booleans, FilletEdge and ChamferEdge on edges you click, Shell), SubD boxes and planes, transforms, arrays and measurements.
+  - Trimming: Trim and Split with curves (cutting as seen in the view), surfaces or polysurfaces; BooleanSplit; Join (curves end to end exactly, surfaces into polysurfaces that become solids when closed); Explode, ExtractSrf, Cap, Intersect, Project, DupEdge and DupBorder.
+  - The graph: 106 components (numbers, lists and data trees, vectors and planes, curves, surfaces, solids with Brep | Brep, Split Brep and Cap Holes, transforms), sliders, panels, toggles, an expression component, and a JavaScript component that runs in a worker with no network. Results preview in the viewport; Bake puts them in the model.
+  - Files: its own .nurbs.json; Rhino .3dm in and out (curves, surfaces, meshes, points, layers and names); STEP in and out; IGES in and out; OBJ, STL and DXF; a Make2D top view as SVG with hidden lines dashed; renderings as PNG.
+  - Not Rhino: about 86 commands against Rhino's thousand-odd. No construction planes, dimensions, blocks, History, Zebra analysis or raytracing. Polysurfaces read from .3dm files arrive as separate, untrimmed faces, and IGES is read without trims. Grasshopper .gh files cannot be opened.
+- **Breadboard Router (new):** circuits laid out on a breadboard, from above or in 3D, in the manner of BBRouter, and run as you build them: 74HC, 74HCT, 74LS and 4000-series logic, 555s, LEDs, displays, switches, a clock, and an Arduino Nano or Uno running real firmware (avr8js). Wiring checks, jumpers cut to length and a printable build sheet; a full-window workspace with a parts bin, zoom and pan.
+- **Map Maker (new):** maps of real places with markers, routes and areas on Natural Earth borders (India's view, or as held on the ground), saved as GeoJSON, KML, GPX, SVG or PNG; fantasy and history worlds with realms, rivers, roads and labels in an old-map style.
+  - **True size**, in the manner of thetruesize.com: countries dragged across a Mercator map keep their real size, with their area against a country you choose, equal-area circles, and outlines of your own from GeoJSON.
+- **Globe & 360 Studio (new):** pictures and videos made into 360° frames for spherical displays, globes and 360° players: panels placed and repeated round the globe, world maps, fisheye lenses and cubemaps (including EAC), previewed on a 3D globe or from inside.
+  - Dual-fisheye 360° camera footage stitched into one frame.
+  - 3D from two cameras: side by side, top and bottom, anaglyph, stereo 360° and VR180.
+  - Videos are made by FFmpeg in the desktop app; the browser records only preview-size video, and Mercator maps are for pictures only.
+- **Tree Generator (new):** any of 1,800-odd plants grown from a seed by the ThreeJSTreeGen library, at the height you want, in the wind, alone or as a grove, saved as GLB or OBJ, a picture or the recipe; the library itself is offered for your own three.js projects. **TreeGen Studio**, the library's full editor (ProcThreeTree), is bundled.
+- **OpenWeb Directory (new):** a web directory of your own, from the OpenWeb Directory project: bookmarks and link collections imported from any browser, bookmark manager or feed reader, browsed by category and section, searched, tidied and pruned, and exported for browsers, Fraidycat, feed readers, spreadsheets or Markdown. Its starter collection of about 79,500 links is a separate download (in the desktop app, from the OpenWeb Directory repository).
+- **Tool windows:** a tool in a window of its own no longer repeats its title and description, and a window can open maximised (NURBS Studio's does).
+- **Fixes:** the Breadboard simulation starts from nought when you open another layout.
+
 ## 5.6.0 (2026-12-02)
 
 Four everyday tools, a Touch Typing Tutor, a Money Tracker, a Bill Splitter and a Trip Planner, and plugins that become tools of your own: 619 tools.

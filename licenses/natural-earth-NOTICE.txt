@@ -1,0 +1,10 @@
+Natural Earth: Admin 0 Countries, 1:10m (the India point-of-view edition and the default edition)
+
+Made with Natural Earth. Free vector and raster map data at naturalearthdata.com.
+
+Natural Earth data is in the public domain: "All versions of Natural Earth raster + vector map
+data found on this website are in the public domain. You may use the maps in any manner,
+including modifying the content and design, electronic dissemination, and offset printing."
+
+Benchtop simplifies the outlines and stores them as TopoJSON (scripts/natural-earth-countries.mjs).
+The India point-of-view edition is Natural Earth's; it is not an official Survey of India boundary.

@@ -860,6 +860,65 @@ const APPS = [
     },
   },
   {
+    id: 'treegen',
+    name: 'TreeGen Studio (ProcThreeTree)',
+    licence: 'MIT (code), Apache-2.0 (its English tree model), CC BY 4.0 (its field reference data)',
+    homepage: 'https://github.com/SamG-Coder/ProcThreeTree',
+    entry: 'index.html',
+    async make(out) {
+      // TreeGen Studio and its ThreeJSTreeGen library, built from the source with Benchtop's own Vite
+      // (three.js and fflate are Benchtop's; the editor's other packages come from npm, pinned in the lock).
+      const commit = '8623be33d626b3e7d13900bdd4e1e981b9b01407'; // tag v2.19.0
+      const src = git('SamG-Coder/ProcThreeTree', commit, ['/editor/', '/src/', '/docs/phenology/', '/LICENSE', '/README.md', '/package.json']);
+      const packages = {
+        lucide: await npm('lucide', '1.90.0'),
+        '@comfyorg/fbx-exporter-three': await npm('@comfyorg/fbx-exporter-three', '1.0.2'),
+        '@fontsource-variable/inter': await npm('@fontsource-variable/inter', '5.3.1'),
+        '@fontsource-variable/noto-sans-bengali': await npm('@fontsource-variable/noto-sans-bengali', '5.3.1'),
+        '@fontsource-variable/noto-sans-devanagari': await npm('@fontsource-variable/noto-sans-devanagari', '5.3.2'),
+        '@fontsource/ibm-plex-mono': await npm('@fontsource/ibm-plex-mono', '5.3.2'),
+      };
+      const entryOf = (folder) => {
+        const meta = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
+        const dot = meta.exports?.['.'];
+        const entry = (typeof dot === 'string' ? dot : (dot?.import?.default ?? dot?.import ?? dot?.default)) ?? meta.module ?? meta.main ?? 'index.js';
+        return join(folder, typeof entry === 'string' ? entry : 'index.js');
+      };
+      const alias = Object.entries(packages).flatMap(([name, folder]) => {
+        const quoted = name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+        return [
+          { find: new RegExp(`^${quoted}$`), replacement: entryOf(folder) },
+          { find: new RegExp(`^${quoted}/`), replacement: `${folder}/` },
+        ];
+      });
+      const { version } = JSON.parse(readFileSync(join(src, 'package.json'), 'utf8'));
+      await vite({
+        root: join(src, 'editor'),
+        base: './',
+        resolve: { alias },
+        plugins: [{ name: 'treegen-version', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('TREEGEN_VERSION_TOKEN', version) } }],
+        build: { outDir: out, emptyOutDir: true, assetsInlineLimit: 100000, chunkSizeWarningLimit: 60000, reportCompressedSize: false },
+      });
+      const rule = '\n\n----------------------------------------------------------------\n\n';
+      const three = join(ROOT, 'node_modules', 'three');
+      const fflate = join(ROOT, 'node_modules', 'fflate');
+      writeFileSync(
+        join(out, 'LICENSE.txt'),
+        [
+          `TreeGen Studio and ThreeJSTreeGen ${version} (${commit.slice(0, 7)}), https://github.com/SamG-Coder/ProcThreeTree, built by Benchtop from that source.`,
+          licenceFrom(src),
+          readFileSync(join(src, 'editor', 'tree-prompt', 'NOTICE.md'), 'utf8'),
+          readFileSync(join(src, 'editor', 'tree-prompt', 'LICENSE-2.0.txt'), 'utf8'),
+          readFileSync(join(src, 'src', 'studies', 'NOTICE.md'), 'utf8'),
+          packageNotices([...Object.values(packages), three, fflate]),
+        ]
+          .flat()
+          .join(rule),
+      );
+      return { commit, version };
+    },
+  },
+  {
     id: 'office-editor',
     name: 'ranuts/document (ONLYOFFICE)',
     licence: 'AGPL-3.0',

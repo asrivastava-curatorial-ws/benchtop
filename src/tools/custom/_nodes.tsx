@@ -49,7 +49,8 @@ interface Props<D> {
   readonly onSelect: (id: string) => void;
   /** The node body: settings, previews or status. */
   readonly body?: (node: GNode<D>) => ComponentChildren;
-  readonly height?: number;
+  /** In pixels, or 'fill' to take the height the page's layout gives it. */
+  readonly height?: number | 'fill';
   /** Any port may join any other (topology diagrams) instead of outputs to inputs. */
   readonly undirected?: boolean;
   /** Whether an input may take several connections. */
@@ -159,7 +160,7 @@ export function NodeEditor<D>({ doc, kinds, onChange, selected, onSelect, body, 
     <div
       ref={surface}
       class="ne-surface"
-      style={{ height: `${height}px` }}
+      style={height === 'fill' ? undefined : { height: `${height}px` }}
       onPointerDown={pan}
       onWheel={zoom}
       tabIndex={-1}

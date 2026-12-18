@@ -350,7 +350,12 @@ fn enable_webkit_features(settings: &webkit2gtk::Settings, wanted: &[&str]) {
 /// bundled app in a frame of another origin: a bundled app is never the top page of a
 /// window, so it never sees the bridge to the Rust side.
 #[tauri::command]
-pub fn tool_window(app: AppHandle, tool: String, title: String) -> Result<(), String> {
+pub fn tool_window(
+    app: AppHandle,
+    tool: String,
+    title: String,
+    maximized: Option<bool>,
+) -> Result<(), String> {
     if tool.is_empty()
         || tool.len() > 80
         || !tool.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
@@ -372,6 +377,8 @@ pub fn tool_window(app: AppHandle, tool: String, title: String) -> Result<(), St
         .title(format!("{title} \u{2014} Benchtop"))
         .inner_size(1280.0, 820.0)
         .min_inner_size(640.0, 420.0)
+        // Workspaces such as NURBS Studio ask for the whole screen.
+        .maximized(maximized.unwrap_or(false))
         .build()
         .map_err(|error| format!("Could not open the window: {error}"))?;
     enable_media(&window);
