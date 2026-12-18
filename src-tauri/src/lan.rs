@@ -688,10 +688,11 @@ mod tests {
             .await;
             assert_eq!(open, Probe::Open);
             drop(listener);
+            // Windows answers a closed port only after retrying the connection for about two seconds.
             let (closed, _) = probe(
                 IpAddr::V4(Ipv4Addr::LOCALHOST),
                 port,
-                Duration::from_millis(500),
+                Duration::from_millis(if cfg!(windows) { 5_000 } else { 500 }),
             )
             .await;
             assert_eq!(closed, Probe::Refused);

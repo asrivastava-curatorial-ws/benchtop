@@ -912,7 +912,8 @@ mod tests {
             "Ada\n1 2 3\n",
             10_000,
         ) {
-            assert_eq!(r.stdout, "Hello Ada\n6\n");
+            // Windows programs end lines with CR LF.
+            assert_eq!(r.stdout.replace("\r\n", "\n"), "Hello Ada\n6\n");
             assert_eq!(r.exit_code, Some(0));
         }
     }
@@ -947,7 +948,7 @@ mod tests {
     fn compiles_and_runs_c_and_reports_errors() {
         if let Some(r) = go("c", "#include <stdio.h>\nint main(void){int a,b;scanf(\"%d %d\",&a,&b);printf(\"%d\\n\",a*b);return 3;}", "6 7", 10_000) {
             assert!(r.compiled, "{}", r.compile_output);
-            assert_eq!(r.stdout, "42\n");
+            assert_eq!(r.stdout.replace("\r\n", "\n"), "42\n");
             assert_eq!(r.exit_code, Some(3));
         }
         if let Some(r) = go("c", "int main(void){ return x; }", "", 10_000) {
@@ -989,7 +990,12 @@ mod tests {
             let (input, expected) = io.split_once('\n').unwrap();
             if let Some(r) = go(language, source, &format!("{input}\n"), 60_000) {
                 assert!(r.compiled, "{language}: {}", r.compile_output);
-                assert_eq!(r.stdout, *expected, "{language}: {}", r.stderr);
+                assert_eq!(
+                    r.stdout.replace("\r\n", "\n"),
+                    *expected,
+                    "{language}: {}",
+                    r.stderr
+                );
             }
         }
     }
