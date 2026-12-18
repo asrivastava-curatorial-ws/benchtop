@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag such as v1.0.0 to build installers for every platform and attach
-# them to a draft GitHub release.
+# them to a draft, then publish after verifying the complete installer set.
 on:
   push:
     tags: ["v*"]
@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       # Graphite, one of the bundled editors, is Rust built for WebAssembly (the same Rust as CI).
       - uses: dtolnay/rust-toolchain@master
         with:
@@ -60,7 +62,7 @@ jobs:
         env:
           ONLY: ${{ inputs.platform || 'all' }}
         run: |
-          all='[{"key":"linux","name":"Linux x64","os":"ubuntu-22.04","args":"","php":"php-linux-x86_64"},{"key":"windows","name":"Windows x64","os":"windows-latest","args":"","php":"php-windows-x64"},{"key":"macos","name":"macOS (Apple silicon and Intel)","os":"macos-latest","args":"--target universal-apple-darwin","php":"php-macos-*"}]'
+          all='[{"key":"linux","name":"Linux x64","os":"ubuntu-22.04","args":"--bundles deb,rpm,appimage","php":"php-linux-x86_64"},{"key":"windows","name":"Windows x64","os":"windows-latest","args":"--bundles nsis,msi","php":"php-windows-x64"},{"key":"macos","name":"macOS (Apple silicon and Intel)","os":"macos-latest","args":"--target universal-apple-darwin --bundles app,dmg","php":"php-macos-*"}]'
           php='[{"key":"linux","target":"linux-x86_64","os":"ubuntu-22.04"},{"key":"windows","target":"windows-x64","os":"windows-latest"},{"key":"macos","target":"macos-aarch64","os":"macos-latest"},{"key":"macos","target":"macos-x86_64","os":"macos-15-intel"}]'
           echo "matrix=$(jq -c --arg only "$ONLY" '{include: [.[] | select($only == "all" or .key == $only)]}' <<< "$all")" >> "$GITHUB_OUTPUT"
           echo "php=$(jq -c --arg only "$ONLY" '{include: [.[] | select($only == "all" or .key == $only)]}' <<< "$php")" >> "$GITHUB_OUTPUT"
@@ -77,6 +79,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -104,11 +108,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       - name: Linux packages
         if: runner.os == 'Linux'
         run: >-
           sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
-          ninja-build python3-venv libglib2.0-dev libgcrypt20-dev libfdt-dev libslirp-dev
+          rpm patchelf file ninja-build python3-venv libglib2.0-dev libgcrypt20-dev libfdt-dev libslirp-dev
       # The ESP32 emulator for the Circuit Simulator (a separate GPL program; see esp32-helper/README.md).
       - uses: actions/cache@v5
         if: runner.os == 'Linux'
@@ -184,3 +190,37 @@ jobs:
           gzip -9 -k openweb-directory-starter.json
           sha256sum openweb-directory-starter.json openweb-directory-starter.json.gz > openweb-directory-starter.sha256
           gh release upload "$TAG" openweb-directory-starter.json openweb-directory-starter.json.gz openweb-directory-starter.sha256 --clobber
+
+  publish:
+    name: Verify installers and publish
+    needs: build
+    if: github.event_name == 'push' || inputs.platform == 'all'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+      - name: Verify installers, attach source ZIP and publish draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          metadata="$(gh release view "$TAG" --json assets,isDraft)"
+          for extension in deb rpm AppImage exe msi dmg; do
+            jq -e --arg suffix ".$extension" 'any(.assets[]; (.state | ascii_downcase) == "uploaded" and .size > 0 and (.name | endswith($suffix)))' <<< "$metadata" >/dev/null || {
+              echo "::error::Missing installer ending in .$extension"
+              exit 1
+            }
+          done
+          source_zip="benchtop-${TAG#v}-source.zip"
+          git archive --format=zip --prefix="benchtop-${TAG#v}/" --output="$source_zip" HEAD
+          unzip -tq "$source_zip"
+          if jq -e '.isDraft' <<< "$metadata" >/dev/null; then
+            gh release upload "$TAG" "$source_zip" --clobber
+            gh release edit "$TAG" --draft=false
+          elif ! jq -e --arg name "$source_zip" 'any(.assets[]; .name == $name and .size > 0)' <<< "$metadata" >/dev/null; then
+            gh release upload "$TAG" "$source_zip"
+          fi
+          gh release view "$TAG" --json url --jq .url
