@@ -5,6 +5,7 @@
  * except the time-server question, which the person starts.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { findCamera, openCamera } from '../../lib/camera';
 import { isDesktop, saveFile } from '../../platform';
 import { type DiskResult, diskSpeed, type NtpResult, pickTestFolder, timeServer } from '../../platform/devices';
 import { defineWorkspaceTool } from '../types';
@@ -408,12 +409,30 @@ function CameraTest() {
     setError('');
     try {
       for (const t of stream?.getTracks() ?? []) t.stop();
-      const s = await navigator.mediaDevices.getUserMedia({ video: camera ? { deviceId: { exact: camera }, width: { ideal: 1920 } } : { width: { ideal: 1920 } }, audio: true });
+      const media = navigator.mediaDevices;
+      const label = devices.find((d) => d.deviceId === camera)?.label;
+      // The camera and the microphone are opened apart, so a missing microphone still leaves the picture.
+      const cam = await openCamera(media, { id: camera, label }, { width: { ideal: 1920 } });
+      const mic = await media.getUserMedia({ audio: true }).catch((e: unknown) => {
+        setError(`Microphone: ${e instanceof Error ? e.message || e.name : String(e)}`);
+        return null;
+      });
+      const s = new MediaStream([...cam.stream.getTracks(), ...(mic?.getTracks() ?? [])]);
       setStream(s);
       if (video.current) video.current.srcObject = s;
-      setDevices(await navigator.mediaDevices.enumerateDevices());
+      const list = await media.enumerateDevices();
+      setDevices(list);
+      const now = camera
+        ? findCamera(
+            list.filter((d) => d.kind === 'videoinput'),
+            { id: cam.id, label: cam.label },
+          )
+        : undefined;
+      if (now && now.deviceId !== camera) setCamera(now.deviceId);
       const settings = s.getVideoTracks()[0]?.getSettings();
-      setInfo(settings ? `${settings.width} × ${settings.height} at ${Math.round(settings.frameRate ?? 0)} fps · ${s.getVideoTracks()[0]?.label}` : 'No camera picture.');
+      const note = cam.same ? '' : ` (asked for ${label ?? 'another camera'})`;
+      setInfo(settings ? `${settings.width} × ${settings.height} at ${Math.round(settings.frameRate ?? 0)} fps · ${s.getVideoTracks()[0]?.label}${note}` : 'No camera picture.');
+      if (!mic) return;
       const ac = new AudioContext();
       const analyser = ac.createAnalyser();
       ac.createMediaStreamSource(s).connect(analyser);
@@ -428,7 +447,7 @@ function CameraTest() {
       };
       tick();
     } catch (e) {
-      setError(e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+      setError(e instanceof Error ? (e.name && e.name !== 'Error' ? `${e.name}: ${e.message}` : e.message) : String(e));
     }
   };
   const snapshot = () => {

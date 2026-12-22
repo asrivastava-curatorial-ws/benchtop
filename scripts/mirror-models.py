@@ -42,7 +42,7 @@ def catalogue():
     for match in re.finditer(r'file:\s*"([^"]+)",(.*?)sha256:\s*"([0-9a-f]{64})",\s*size:\s*([\d_]+)', text, re.S):
         name, urls, sha, size = match.group(1), match.group(2), match.group(3), int(match.group(4).replace("_", ""))
         candidates = [a + b for a, b in re.findall(r'concat!\(\s*"([^"]+)",\s*"([^"]+)"\s*\)', urls)]
-        candidates += re.findall(r'(?<!concat!\()\s"(https://[^"]+)"', urls)
+        candidates += re.findall(r'(?<!concat!)[\s(]"(https://[^"]+)"', urls)
         publisher = next((u for u in candidates if not u.startswith(MIRROR)), None)
         found[name] = (name, publisher, sha, size)
     return list(found.values())
