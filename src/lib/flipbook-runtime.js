@@ -1,7 +1,8 @@
 /**
- * The flipbook reader: pages that turn like paper (StPageFlip, MIT licence)
- * with contents, page pictures, search, zoom, hotspots (links, pages, video,
- * sound and notes), a page-turn sound and a kiosk mode.
+ * The flipbook reader: pages that turn like paper or stiff boards (StPageFlip,
+ * MIT licence), or slide, fade, turn like a cube or zoom (the book's choice or
+ * each page's), with contents, page pictures, search, zoom, hotspots (links,
+ * pages, video, sound and notes), a page-turn sound and a kiosk mode.
  *
  * Plain JavaScript without imports: Benchtop runs it, and exported flipbooks
  * carry a copy, so they work offline from a single HTML file.  Types are in
@@ -17,6 +18,8 @@ const STYLE = `
 .fbk [hidden] { display: none !important; }
 .fbk-stage { position: relative; flex: 1; min-height: 0; padding: 18px 18px 10px; background-position: center; background-size: cover; }
 .fbk-holder { position: relative; width: 100%; height: 100%; }
+.fbk-holder.is-turning { overflow: hidden; }
+.fbk-ghost { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .fbk-book { width: 100%; height: 100%; }
 .fbk-page { overflow: hidden; background: #ffffff; }
 .fbk-page img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
@@ -71,6 +74,38 @@ const STYLE = `
 .fbk-zoom-pages img, .fbk-zoom-pages .fbk-blank { display: block; background: #ffffff; }
 .fbk-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
+
+export const TURN_EFFECTS = ['curl', 'hard', 'slide', 'fade', 'cube', 'zoom', 'none'];
+
+/** The effect of the turn that brings page `r` (reading order, from 0) into view, going forward (and takes it away going back). */
+export function pageTurn(pages, settings, r) {
+  const own = pages[r]?.turn;
+  if (TURN_EFFECTS.includes(own)) return own;
+  return TURN_EFFECTS.includes(settings?.turn) ? settings.turn : 'curl';
+}
+
+/**
+ * Pages (book order) StPageFlip turns as stiff boards: the covers when they are hard, and both
+ * sides of each leaf whose turn is "hard".  A leaf joins book pages k and k + 1 (only page k
+ * turns when one page shows at a time); its turn brings the later spread, in reading order, into view.
+ */
+export function stiffPages(count, settings, landscape, effectOf) {
+  const stiff = new Set();
+  if (count <= 0) return stiff;
+  if (settings?.hardCovers) {
+    stiff.add(0);
+    stiff.add(count - 1);
+  }
+  const rtl = !!settings?.rtl;
+  const order = (i) => (rtl ? count - 1 - i : i);
+  const step = landscape ? 2 : 1;
+  for (let k = landscape ? (settings?.cover ? 0 : 1) : 0; k + 1 < count; k += step) {
+    if ((rtl ? effectOf(order(k)) : effectOf(k + 1)) !== 'hard') continue;
+    stiff.add(k);
+    if (landscape) stiff.add(k + 1);
+  }
+  return stiff;
+}
 
 /** Which pages (from 0, in book order) are side by side when page `index` is open. */
 export function spreadOf(index, count, cover, landscape) {
@@ -196,6 +231,14 @@ export function mountFlipbook(root, book, deps) {
   /** Reading order and book order are the same, or mirrored in a right-to-left book. */
   const order = (i) => (rtl ? count - 1 - i : i);
   const ratio = book.width > 0 && book.height > 0 ? book.width / book.height : Math.SQRT1_2;
+  const effectOf = (r) => pageTurn(book.pages, settings, r);
+  const effects = book.pages.map((_, r) => effectOf(r));
+  /** StPageFlip draws curls and hard pages; the other effects are done here, over the book. */
+  const native = (effect) => effect === 'curl' || effect === 'hard';
+  const anyHard = effects.includes('hard');
+  const ownTurns = effects.some((e) => !native(e));
+  const animates = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+  const reducedMotion = () => !!root.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   root.textContent = '';
   root.classList.add('fbk');
@@ -238,8 +281,11 @@ export function mountFlipbook(root, book, deps) {
 
   const sound = pageSound();
   let flip = null;
+  let bookNode = null;
   let pageNodes = [];
   let landscape = true;
+  /** One of this reader's own turns is under way. */
+  let turning = false;
   let current = 0;
   let destroyed = false;
   let lastInput = Date.now();
@@ -288,12 +334,12 @@ export function mountFlipbook(root, book, deps) {
     return blank;
   };
 
-  const buildPages = () =>
+  const buildPages = (stiff) =>
     Array.from({ length: count }, (_, b) => {
       const r = order(b);
       const data = book.pages[r];
       const node = make(doc, 'div', 'fbk-page');
-      if (settings.hardCovers && (r === 0 || r === count - 1)) node.dataset.density = 'hard';
+      if (stiff.has(b)) node.dataset.density = 'hard';
       if (data.color) node.style.background = data.color;
       if (data.src || deps.loadPage) node.append(pagePicture(r));
       if (settings.pageNumbers) node.append(Object.assign(make(doc, 'span', 'fbk-page-number'), { textContent: String(r + 1) }));
@@ -344,7 +390,7 @@ export function mountFlipbook(root, book, deps) {
     if (deps.onPage) deps.onPage(first + 1);
   };
 
-  const create = (startReading) => {
+  const create = (startReading, again = false) => {
     if (!count) return;
     if (flip) {
       try {
@@ -354,9 +400,10 @@ export function mountFlipbook(root, book, deps) {
       }
     }
     holder.textContent = '';
-    const bookNode = make(doc, 'div', 'fbk-book');
+    bookNode = make(doc, 'div', 'fbk-book');
     holder.append(bookNode);
-    pageNodes = buildPages();
+    const builtFor = landscape;
+    pageNodes = buildPages(stiffPages(count, settings, builtFor, effectOf));
     for (const node of pageNodes) bookNode.append(node);
     const single = settings.spread === 'single';
     flip = new deps.PageFlip(bookNode, {
@@ -376,7 +423,9 @@ export function mountFlipbook(root, book, deps) {
       flippingTime: Math.max(200, Number(settings.flipTime) || 800),
       mobileScrollSupport: false,
       clickEventForward: true,
-      showPageCorners: true,
+      // With turns of its own, the reader takes clicks and swipes itself (below).
+      useMouseEvents: !ownTurns,
+      showPageCorners: !ownTurns,
       startPage: order(Math.max(0, Math.min(count - 1, startReading))),
     });
     if (single) bookNode.style.minWidth = '0px';
@@ -389,19 +438,127 @@ export function mountFlipbook(root, book, deps) {
     flip.on('changeOrientation', (event) => {
       landscape = event.data === 'landscape';
       showWhere();
+      // Which pages are stiff depends on how many show at once.
+      if (anyHard && landscape !== builtFor) setTimeout(() => !destroyed && create(current), 0);
     });
     flip.loadFromHTML(pageNodes);
     landscape = flip.getOrientation() !== 'portrait';
     current = order(flip.getCurrentPageIndex());
+    if (anyHard && landscape !== builtFor && !again) {
+      create(current, true);
+      return;
+    }
     showWhere();
   };
 
-  const forward = () => flip && (rtl ? flip.flipPrev() : flip.flipNext());
-  const back = () => flip && (rtl ? flip.flipNext() : flip.flipPrev());
+  /** StPageFlip is in the middle of a turn of its own. */
+  const flipping = () => {
+    const state = flip?.getState?.();
+    return state === 'flipping' || state === 'user_fold';
+  };
+
+  /**
+   * A turn StPageFlip does not draw: a still copy of the pages in view goes as the book, now at
+   * `target` (book order), comes.  `later` is true when the turn goes on in reading order.
+   */
+  const ownTurn = (effect, later, target) => {
+    if (effect === 'none' || !animates || reducedMotion() || !bookNode) {
+      flip.turnToPage(target);
+      return;
+    }
+    turning = true;
+    const ghost = bookNode.cloneNode(true);
+    ghost.classList.add('fbk-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    holder.append(ghost);
+    flip.turnToPage(target);
+    // The new pages come in from the right when reading on in a left-to-right book.
+    const side = later !== rtl ? 1 : -1;
+    const width = holder.clientWidth || 600;
+    const half = width / 2;
+    const cube = (deg) => `translateZ(${-half}px) rotateY(${deg}deg) translateZ(${half}px)`;
+    const frames = {
+      slide: [
+        [{ transform: 'translateX(0)' }, { transform: `translateX(${-side * width}px)` }],
+        [{ transform: `translateX(${side * width}px)` }, { transform: 'translateX(0)' }],
+      ],
+      fade: [
+        [{ opacity: 1 }, { opacity: 0 }],
+        [{ opacity: 0 }, { opacity: 1 }],
+      ],
+      zoom: [
+        [
+          { transform: 'scale(1)', opacity: 1 },
+          { transform: `scale(${later ? 1.25 : 0.8})`, opacity: 0 },
+        ],
+        [
+          { transform: `scale(${later ? 0.8 : 1.25})`, opacity: 0 },
+          { transform: 'scale(1)', opacity: 1 },
+        ],
+      ],
+      cube: [
+        [{ transform: cube(0) }, { transform: cube(-90 * side) }],
+        [{ transform: cube(90 * side) }, { transform: cube(0) }],
+      ],
+    }[effect];
+    holder.classList.add('is-turning');
+    if (effect === 'cube') {
+      holder.style.perspective = `${Math.round(width * 2)}px`;
+      ghost.style.backfaceVisibility = 'hidden';
+      bookNode.style.backfaceVisibility = 'hidden';
+    }
+    const timing = { duration: Math.max(200, Number(settings.flipTime) || 800), easing: 'ease-in-out', fill: 'both' };
+    const leaving = ghost.animate(frames[0], timing);
+    const coming = bookNode.animate(frames[1], timing);
+    const node = bookNode;
+    const done = () => {
+      ghost.remove();
+      coming.cancel();
+      holder.classList.remove('is-turning');
+      holder.style.perspective = '';
+      node.style.backfaceVisibility = '';
+      turning = false;
+    };
+    Promise.all([leaving.finished, coming.finished]).then(done, done);
+  };
+
+  /** Pages in view, as the first and last in reading order. */
+  const ends = () => {
+    const pages = visible();
+    return { first: pages[0] || 0, last: pages[pages.length - 1] || 0 };
+  };
+  const forward = () => {
+    if (!flip || turning) return;
+    const { last } = ends();
+    if (last >= count - 1) return;
+    const effect = effectOf(last + 1);
+    if (native(effect)) rtl ? flip.flipPrev() : flip.flipNext();
+    else if (!flipping()) ownTurn(effect, true, order(last + 1));
+  };
+  const back = () => {
+    if (!flip || turning) return;
+    const { first } = ends();
+    if (first <= 0) return;
+    const effect = effectOf(first);
+    if (native(effect)) rtl ? flip.flipNext() : flip.flipPrev();
+    else if (!flipping()) ownTurn(effect, false, order(first - 1));
+  };
   /** Opens page `r` (reading order, from 0). */
   const goTo = (r) => {
-    if (!flip) return;
-    const target = order(Math.max(0, Math.min(count - 1, r)));
+    if (!flip || turning) return;
+    const reading = Math.max(0, Math.min(count - 1, r));
+    const target = order(reading);
+    const { first, last } = ends();
+    if (reading >= first && reading <= last) return;
+    const later = reading > last;
+    // The turn takes the effect of the spread that comes (going on) or goes (going back).
+    const arriving = Math.min(...spreadOf(target, count, cover, landscape).map(order));
+    const effect = effectOf(later ? arriving : first);
+    if (!native(effect)) {
+      if (!flipping()) ownTurn(effect, later, target);
+      return;
+    }
     if (Math.abs(target - flip.getCurrentPageIndex()) <= 2) flip.flip(target);
     else flip.turnToPage(target);
     current = order(target);
@@ -410,6 +567,30 @@ export function mountFlipbook(root, book, deps) {
   };
   const left = () => (rtl ? forward() : back());
   const right = () => (rtl ? back() : forward());
+
+  // With turns of its own, a click on either half of the book turns that way, and so does a swipe.
+  let press = null;
+  const onPress = (event) => {
+    if (!ownTurns || (event.pointerType === 'mouse' && event.button !== 0) || event.target?.closest?.('.fbk-hot')) return;
+    press = { x: event.clientX, y: event.clientY, id: event.pointerId };
+  };
+  const onRelease = (event) => {
+    if (!press || event.pointerId !== press.id) return;
+    const dx = event.clientX - press.x;
+    const dy = event.clientY - press.y;
+    press = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? right : left)();
+    else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      const box = holder.getBoundingClientRect();
+      (event.clientX < box.left + box.width / 2 ? left : right)();
+    }
+  };
+  if (ownTurns) holder.style.touchAction = 'pan-y';
+  holder.addEventListener('pointerdown', onPress);
+  holder.addEventListener('pointerup', onRelease);
+  holder.addEventListener('pointercancel', () => {
+    press = null;
+  });
 
   // ------------------------------------------------------------ the side panel
 

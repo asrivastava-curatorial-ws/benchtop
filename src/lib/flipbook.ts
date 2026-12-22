@@ -5,7 +5,7 @@
  * works offline, with the reader (flipbook-runtime.js) and StPageFlip inside.
  */
 import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
-import type { FlipAction, FlipBookData } from './flipbook-runtime';
+import type { FlipAction, FlipBookData, TurnEffect } from './flipbook-runtime';
 
 export interface Asset {
   readonly name: string;
@@ -35,6 +35,8 @@ export interface BookPage {
   /** Words on the page, for search (from a PDF's text). */
   readonly text: string;
   readonly hotspots: readonly Hotspot[];
+  /** How the turn to this page goes; the book's setting when absent. */
+  readonly turn?: TurnEffect;
 }
 
 export interface BookSettings {
@@ -49,8 +51,22 @@ export interface BookSettings {
   readonly autoFlip: number;
   readonly idleReset: number;
   readonly flipTime: number;
+  /** How pages turn, unless a page has its own. */
+  readonly turn: TurnEffect;
   readonly pageNumbers: boolean;
 }
+
+/** Page-turn effects, in the order the editor offers them. */
+export const TURNS: readonly (readonly [TurnEffect, string])[] = [
+  ['curl', 'Paper curl'],
+  ['hard', 'Hard page'],
+  ['slide', 'Slide'],
+  ['fade', 'Fade'],
+  ['cube', 'Cube'],
+  ['zoom', 'Zoom'],
+  ['none', 'None (at once)'],
+];
+const isTurn = (v: unknown): v is TurnEffect => TURNS.some(([t]) => t === v);
 
 export interface ContentsEntry {
   readonly title: string;
@@ -79,6 +95,7 @@ export const DEFAULT_SETTINGS: BookSettings = {
   autoFlip: 0,
   idleReset: 0,
   flipTime: 800,
+  turn: 'curl',
   pageNumbers: false,
 };
 
@@ -154,6 +171,7 @@ export function normaliseBook(raw: unknown, assets: Readonly<Record<string, Asse
       color: colour(page.color, '#ffffff'),
       text: text(page.text, LIMITS.text),
       hotspots,
+      ...(isTurn(page.turn) ? { turn: page.turn } : {}),
     };
   });
   const contents = (Array.isArray(v.contents) ? v.contents.slice(0, LIMITS.contents) : []).flatMap((c): ContentsEntry[] => {
@@ -179,6 +197,7 @@ export function normaliseBook(raw: unknown, assets: Readonly<Record<string, Asse
       autoFlip: Math.round(number(s.autoFlip, 0, 0, 3600)),
       idleReset: Math.round(number(s.idleReset, 0, 0, 86400)),
       flipTime: Math.round(number(s.flipTime, 800, 200, 3000)),
+      turn: isTurn(s.turn) ? s.turn : 'curl',
       pageNumbers: s.pageNumbers === true,
     },
     assets,
@@ -258,7 +277,13 @@ export function runtimeData(book: Book, url: (id: string) => string): FlipBookDa
     title: book.title,
     width: book.width,
     height: book.height,
-    pages: book.pages.map((page) => ({ src: page.image && book.assets[page.image] ? url(page.image) : null, text: page.text, color: page.color, hotspots: page.hotspots })),
+    pages: book.pages.map((page) => ({
+      src: page.image && book.assets[page.image] ? url(page.image) : null,
+      text: page.text,
+      color: page.color,
+      hotspots: page.hotspots,
+      ...(page.turn ? { turn: page.turn } : {}),
+    })),
     contents: book.contents,
     settings: { ...book.settings, backgroundImage: book.settings.backgroundImage && book.assets[book.settings.backgroundImage] ? url(book.settings.backgroundImage) : null },
     media,

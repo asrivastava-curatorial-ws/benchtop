@@ -19,6 +19,8 @@
       "!docs/TOOLS.md",
       "!public/tesseract",
       "!public/coderun",
+      "!public/pose",
+      "!public/opencv",
       "!public/d3",
       "!public/anime",
       "!public/openchemlib",

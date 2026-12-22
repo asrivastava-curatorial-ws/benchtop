@@ -13,6 +13,7 @@ mod apps;
 mod arduino;
 mod assets;
 mod bench;
+mod briefcase;
 mod bulk;
 mod cli;
 mod coderun;
@@ -249,6 +250,7 @@ pub fn run_with(route: Option<String>) {
             files::pick_paths,
             files::stage_file,
             ai::ai_status,
+            ai::ai_model_file,
             ai::ai_install,
             ai::ai_cancel_install,
             ai::ai_remove,
@@ -278,6 +280,15 @@ pub fn run_with(route: Option<String>) {
             webpdf::url_to_pdf,
             mirror::mirror_run,
             mirror::mirror_cancel,
+            briefcase::briefcase_load,
+            briefcase::briefcase_save,
+            briefcase::briefcase_add,
+            briefcase::briefcase_grant,
+            briefcase::briefcase_scan,
+            briefcase::briefcase_hash,
+            briefcase::briefcase_apply,
+            briefcase::briefcase_reveal,
+            briefcase::briefcase_host,
             bulk::bulk_list,
             bulk::bulk_rename,
             bulk::bulk_duplicates,

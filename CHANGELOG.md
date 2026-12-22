@@ -1,5 +1,38 @@
 # Changelog
 
+## 5.8.0 (2026-12-22)
+
+Databases, spreadsheets, slides and recordings inside notes, dashboards in the manner of Power BI, Office Binder files, an archive studio, motion capture from webcams, an e-mail file studio, a briefcase, and page turns of every kind in flipbooks: 631 tools.
+
+- **Notes: databases, spreadsheets, slides and audio.** Four new kinds of block in a note:
+  - Database: columns of text, numbers, choices, tags, dates, ticks, links, e-mail addresses and phone numbers, in table, board, gallery and calendar views, with sorting, filters, column totals, and CSV in and out.
+  - Spreadsheet: formulas with the functions of Formula.js, references that move when a formula is copied, rows and columns inserted or deleted, number formats including rupees, and XLSX and CSV out.
+  - Slides: six layouts and five themes, presented full screen with speaker notes, and saved as PowerPoint or PDF.
+  - Audio: a recording with marks added as it plays or records, a waveform, and transcription in Transcribe.
+  - A note with these blocks is saved as version 2 of the .bnote format (see docs/NOTE-FORMAT.md); Benchtop 5.7 and earlier ask to be updated to open it. Other notes stay version 1.
+- **Data Dashboards (new):** reports in the manner of Power BI, with DuckDB on this computer: CSV, Excel, JSON, Parquet, Arrow and SQLite files (or a folder of them), shaped with SQL views, on pages of cards, column, bar, line, area, pie, scatter and heat-map charts, histograms, tables, pivot matrices, maps (countries or points), slicers and text. Visuals are built from fields (with SQL formulas for measures such as revenue per visitor) or from SQL; clicking a bar, slice, row or point filters the rest of the page.
+  - Saves dashboards with their data (.bdash), opens and writes DuckLocal's .dash files, and saves a page as a web page or PDF and a visual's numbers as CSV.
+  - DuckDB's extensions are never downloaded, so a .bdash keeps its data as CSV, and Parquet files are read by Benchtop itself.
+- **Binder (new):** documents, spreadsheets, presentations, PDFs, pictures and notes kept together as the sections of one binder, as Microsoft Office Binder did: add, reorder, rename, hide, duplicate and replace sections, edit Office sections in the bundled Office Editor, start new ones, print the whole binder as one PDF with page numbers running through, or unbind it.
+  - Opens and saves Office Binder files (.obd, .obt) and Benchtop binders (.bbinder). The Binder format was worked out from ten sample files; it has not been tried in Microsoft Binder itself. An .obd holds only Office 97–2003 sections, so binders with other sections are saved as .bbinder.
+- **Archive Studio (was ZIP and Archives):** archives changed in place, as PDF Studio changes PDFs: add, rename, move (by dragging), replace and delete files and folders, edit text files, open archives inside archives and put them back, test, extract, and undo.
+  - Opens ZIP and 7z with or without passwords (also 7z archives whose names are encrypted), RAR, TAR and its .gz, .bz2, .xz, .zst, .lzma and .lz4 forms, single files compressed those ways, ISO, CAB, cpio and .deb.
+  - Saves ZIP (AES-256 or ZipCrypto passwords, comments), 7z (LZMA or stored; AES-256 passwords as 7-Zip makes them, hiding the names too if you like), TAR (plain, gzip, bzip2, xz, Zstandard or LZ4), one file as gzip, Zstandard or LZ4, ISO 9660 disc images with Joliet names, cabinets (MSZIP) and RAR 5.
+  - RAR is saved without compression, as WinRAR's Store does, because RAR's compression is not open; every RAR program opens it. Each kind written was checked with the programs that read it: 7-Zip and py7zr, cabextract, unrar, xorriso and isoinfo, lz4, zstd and libarchive.
+- **Motion Capture (new):** a person's movement in 3D from one to four webcams or videos, without markers or suits, in the manner of FreeMoCap (written anew for Benchtop): record from several webcams at once (each recording carries the same microphone's sound, so Line up by sound can match them exactly) or add videos and line them up by a clap; MediaPipe Pose finds the body in each picture, offline.
+  - MediaPipe's Lite, Full or Heavy model; Heavy, the most accurate, is downloaded once in the desktop app (27.7 MB, checked against its SHA-256), from the tool or Settings → AI models.
+  - One camera: depth from MediaPipe's body model, with the person followed around the room if you like.
+  - Two or more: the cameras are worked out from a ChArUco board, as FreeMoCap does (print the board from the tool, at actual size; OpenCV.js fits each lens, then the cameras are put together and refined, in metres, with a report of how well each camera saw the board and what to check), from the person moving (no board), or read from a FreeMoCap or Anipose calibration (.toml); the body is triangulated, leaving out a camera that disagrees.
+  - The motion is stood on the floor, gaps filled, smoothed (Butterworth, without delay) and given a centre of mass, then shown in 3D with the cameras and over each video; exports BVH (16 joints with the person's own bone lengths), GLB, CSV and NumPy as FreeMoCap writes them, OpenSim TRC, JSON and the calibration as .toml.
+  - Not FreeMoCap: one person at a time, and no Blender add-on. The board calibration was checked with simulated cameras and rendered videos, not yet with a rig of real cameras.
+- **Email Studio (new):** e-mail files opened, read and edited: .eml, Apple Mail .emlx, Outlook .msg, .mbox mailboxes and winmail.dat. The people, subject, date and priority, the text (formatted, HTML or plain), the attachments and every header can be changed; the route a message took and its SPF, DKIM and DMARC results are shown. Saves .eml (also as a draft a mail program opens for editing), .msg, .mbox, HTML, PDF, text and the attachments as a ZIP. Pictures from the internet in a message are not loaded.
+- **Briefcase (new):** copies of files and folders kept in a briefcase folder (on a pen drive or anywhere) and linked to their originals, as Windows Briefcase did. Work on the copies on another computer; back home, Update all copies whichever side changed since the last update across, holds back a file changed on both sides for you to choose (unless both changed the same way), and sends deletions to the trash. Split from original stops keeping a copy in step. Desktop app.
+  - Each computer remembers the originals chosen on it, so a briefcase from somewhere else cannot change anything else; links in the briefcase that lead outside it are refused.
+- **Flipbook Editor and Reader, page turns:** pages curl like paper (as before), turn as stiff boards, slide, fade, turn like the faces of a cube, zoom, or change at once, for the whole book or page by page (a page's turn brings it into view, and takes it away going back). Clicks and swipes on the book turn the pages with the same effect, and exported books keep them.
+- **Linux Package Inspector** reads .deb packages whose contents are compressed with bzip2 or LZMA, as older packages are.
+- **Files dropped on the window** now offer Email Studio for .eml, .emlx, .msg and .mbox, Binder for .obd, .obt and .bbinder, Data Dashboards for .bdash, .dash and CSV, and Motion Capture for its sessions.
+- **Fixes:** an e-mail subject in another script keeps its first encoded word on the Subject line. The release build gives static-php-cli a GitHub token, tries the PHP build up to three times, and builds PHP for Apple silicon on macOS 15.
+
 ## 5.7.0 (2026-12-18)
 
 A 3D modeller in the manner of Rhino and Grasshopper, a breadboard planner whose circuits run, maps with True size, 360° and stereo 3D video, a plant generator and a web directory of your own: 626 tools.

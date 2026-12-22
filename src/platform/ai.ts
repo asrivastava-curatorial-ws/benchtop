@@ -7,7 +7,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { isDesktop } from './index';
 
-export type ModelKind = 'runtime' | 'gpuRuntime' | 'background' | 'upscale' | 'faces' | 'eraser' | 'speech' | 'vad' | 'voice' | 'transliteration';
+export type ModelKind = 'runtime' | 'gpuRuntime' | 'background' | 'upscale' | 'faces' | 'eraser' | 'speech' | 'vad' | 'voice' | 'transliteration' | 'pose';
 
 export interface ModelItem {
   readonly id: string;
@@ -71,6 +71,12 @@ export async function aiStatus(): Promise<AiStatus> {
 export async function installModel(id: string): Promise<void> {
   need('Downloading models');
   await invoke('ai_install', { id });
+}
+
+/** A downloaded model the window runs itself (MediaPipe's pose models), as bytes. */
+export async function modelFile(id: string): Promise<Uint8Array> {
+  need('Downloaded models');
+  return new Uint8Array(await invoke<ArrayBuffer>('ai_model_file', { id }));
 }
 
 export async function cancelInstall(id: string): Promise<void> {

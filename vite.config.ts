@@ -202,6 +202,57 @@ function codeRuntimes(): Plugin {
 }
 
 /**
+ * Copies MediaPipe Pose (Apache-2.0) from node_modules into public/pose, so
+ * Motion Capture finds people in pictures offline from the app's own origin:
+ * the script, its WebAssembly runtime (with and without SIMD), the graph, the
+ * person detector (in the packed assets) and the lite and full landmark models.
+ */
+function poseAssets(): Plugin {
+  const copy = () => {
+    const require = createRequire(import.meta.url);
+    const pose = dirname(require.resolve('@mediapipe/pose/package.json'));
+    const names = [
+      'pose.js',
+      'pose_web.binarypb',
+      'pose_solution_packed_assets_loader.js',
+      'pose_solution_packed_assets.data',
+      'pose_solution_simd_wasm_bin.js',
+      'pose_solution_simd_wasm_bin.wasm',
+      'pose_solution_simd_wasm_bin.data',
+      'pose_solution_wasm_bin.js',
+      'pose_solution_wasm_bin.wasm',
+      'pose_landmark_lite.tflite',
+      'pose_landmark_full.tflite',
+    ];
+    for (const name of names) {
+      const from = join(pose, name);
+      const target = fileURLToPath(new URL(`public/pose/${name}`, import.meta.url));
+      if (existsSync(target) && statSync(target).size === statSync(from).size) continue;
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(from, target);
+    }
+  };
+  return { name: 'benchtop:pose-assets', config: () => void copy() };
+}
+
+/**
+ * Copies OpenCV.js (Apache-2.0; one script with its WebAssembly inside) into
+ * public/opencv, where Motion Capture's board-calibration worker loads it by
+ * address when it is needed, rather than bundling 13 MB into a chunk.
+ */
+function opencvAssets(): Plugin {
+  const copy = () => {
+    const require = createRequire(import.meta.url);
+    const from = join(dirname(require.resolve('@techstark/opencv-js/package.json')), 'dist', 'opencv.js');
+    const target = fileURLToPath(new URL('public/opencv/opencv.js', import.meta.url));
+    if (existsSync(target) && statSync(target).size === statSync(from).size) return;
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(from, target);
+  };
+  return { name: 'benchtop:opencv-assets', config: () => void copy() };
+}
+
+/**
  * The web workers are entries of the main build rather than separate worker
  * builds, so the libraries they share with the window (Sass, Prettier, the
  * barcode writer, CyberChef's operations...) are stored once, not three times.
@@ -259,7 +310,7 @@ function licenceNotices(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [preact(), ocrAssets(), codeRuntimes(), svgjsFrame(), codeFrames(), contentSecurityPolicy(), workerSafeChunks(), licenceNotices(), bundledApps()],
+  plugins: [preact(), ocrAssets(), codeRuntimes(), poseAssets(), opencvAssets(), svgjsFrame(), codeFrames(), contentSecurityPolicy(), workerSafeChunks(), licenceNotices(), bundledApps()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -270,7 +321,7 @@ export default defineConfig({
   // crypto-api (used by CyberChef's hash code) imports its files without
   // extensions, which the pre-bundler refuses in .mjs files; Vite serves it as is.
   optimizeDeps: {
-    exclude: ['harfbuzzjs', 'crypto-api'],
+    exclude: ['harfbuzzjs', 'crypto-api', '@bokuweb/zstd-wasm'],
   },
   build: {
     target: 'es2022',

@@ -197,7 +197,17 @@ async function unix(target) {
   const spc = join(work, 'spc');
   chmodSync(spc, 0o755);
   writeFileSync(join(work, 'craft.yml'), [`php-version: '${PHP_SERIES}'`, `extensions: '${UNIX_EXTENSIONS.join(',')}'`, 'sapi: cli', 'download-options:', '  prefer-pre-built: true', ''].join('\n'));
-  run(spc, ['craft'], { cwd: work });
+  // Source sites (musl.libc.org, GitHub) sometimes time out; downloads already made are kept, so a retry is cheap.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      run(spc, ['craft'], { cwd: work });
+      break;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`spc craft failed (attempt ${attempt} of 3); trying again in a minute.`);
+      await new Promise((resolve) => setTimeout(resolve, 60_000));
+    }
+  }
   const built = join(work, 'buildroot', 'bin', 'php');
   const name = target === 'linux-x86_64' ? 'php' : `php-${target.split('-')[1]}`;
   cpSync(built, join(OUT, name));

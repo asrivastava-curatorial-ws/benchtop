@@ -47,6 +47,8 @@ pub enum Kind {
     Voice,
     /// IndicXlit: romanised typing to Indian scripts (encoder, decoder and vocabulary).
     Transliteration,
+    /// MediaPipe Pose models that Motion Capture runs in the window (not in the AI worker).
+    Pose,
 }
 
 #[derive(Debug, Clone, Copy, Serialize)]
@@ -849,6 +851,28 @@ const MODELS: &[Item] = &[
         },
     },
     Item {
+        id: "mediapipe-pose-heavy",
+        kind: Kind::Pose,
+        name: "MediaPipe Pose, Heavy",
+        description: "Motion Capture's most accurate body model: steadier hands and feet than Full, about three times slower.",
+        licence: "Apache-2.0",
+        homepage: "https://github.com/google-ai-edge/mediapipe",
+        default: true,
+        multilingual: false,
+        download: Download {
+            file: "pose_landmark_heavy.tflite",
+            // MediaPipe's own npm package (@mediapipe/pose 0.5.1675469404), as jsDelivr serves it.
+            urls: urls!(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose_landmark_heavy.tflite",
+                mirror!("pose_landmark_heavy.tflite")
+            ),
+            sha256: "59e42d71bcd44cbdbabc419f0ff76686595fd265419566bd4009ef703ea8e1fe",
+            size: 27_709_200,
+            archive: Archive::None,
+            keep: &[],
+        },
+    },
+    Item {
         id: "indicxlit-vocab",
         kind: Kind::Transliteration,
         name: "IndicXlit vocabulary",
@@ -986,6 +1010,7 @@ mod tests {
             Kind::Speech,
             Kind::Vad,
             Kind::Voice,
+            Kind::Pose,
         ] {
             let defaults = items()
                 .into_iter()

@@ -10,6 +10,7 @@ import type { ComponentChildren, InputHTMLAttributes } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { errorMessage } from '../../lib/errors';
 import { renderMarkdown } from '../../lib/markdown-doc';
+import { newAudio, newDatabase, newSheet, newSlides } from '../../lib/note-blocks';
 import {
   type Attachment,
   type Block,
@@ -18,6 +19,7 @@ import {
   type FileKind,
   fileKind,
   formatSize,
+  isRich,
   mimeOf,
   type Note,
   newId,
@@ -196,7 +198,20 @@ interface UiState {
 const readUi = (v: Values | undefined): UiState => ({ current: typeof v?.current === 'string' ? v.current : '' });
 const writeUi = (s: UiState): Values => ({ ...s });
 
-const BLOCK_LABEL: Record<BlockType, string> = { text: 'Text', markdown: 'Markdown', code: 'Code', checklist: 'Checklist', divider: 'Divider', link: 'Link', file: 'File', sketch: 'Sketch' };
+const BLOCK_LABEL: Record<BlockType, string> = {
+  text: 'Text',
+  markdown: 'Markdown',
+  code: 'Code',
+  checklist: 'Checklist',
+  divider: 'Divider',
+  link: 'Link',
+  file: 'File',
+  sketch: 'Sketch',
+  database: 'Database',
+  sheet: 'Spreadsheet',
+  slides: 'Slides',
+  audio: 'Audio',
+};
 
 function newBlock(type: Exclude<BlockType, 'file'>): Block {
   const id = newId();
@@ -215,6 +230,14 @@ function newBlock(type: Exclude<BlockType, 'file'>): Block {
       return { id, type, url: '', title: '', note: '' };
     case 'sketch':
       return { id, type, scene: emptyScene() };
+    case 'database':
+      return { id, type, db: newDatabase() };
+    case 'sheet':
+      return { id, type, sheet: newSheet() };
+    case 'slides':
+      return { id, type, deck: newSlides() };
+    case 'audio':
+      return { id, type, audio: newAudio() };
   }
 }
 
@@ -237,6 +260,8 @@ function Notes({ toolId }: { toolId: string }) {
   const [storeError, setStoreError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef<Note | null>(null);
+  const openId = useRef<string | null>(null);
+  openId.current = note?.id ?? null;
 
   // Load the library; start with a note when it is empty.
   useEffect(() => {
@@ -299,6 +324,18 @@ function Notes({ toolId }: { toolId: string }) {
     setSaved('saving');
     clearTimeout(timer.current);
     timer.current = setTimeout(() => void flush(), 400);
+  };
+
+  /** Changes a note that may no longer be the open one (a recording that finishes after leaving its note). */
+  const changeNote = (id: string, update: (n: Note) => Note) => {
+    if (latest.current ? latest.current.id === id : openId.current === id) return change(update);
+    void attempt(async () => {
+      const target = (await listNotes()).find((n) => n.id === id);
+      if (!target) return;
+      const next = { ...update(target), modified: new Date().toISOString() };
+      await saveNote(next);
+      setNotes((list) => list?.map((x) => (x.id === id ? next : x)) ?? list);
+    });
   };
 
   const open = async (target: Note) => {
@@ -404,7 +441,11 @@ function Notes({ toolId }: { toolId: string }) {
           </ul>
           <StorageNote />
         </aside>
-        {note ? <NoteEditor key={note.id} note={note} change={change} saved={saved} onDelete={() => void attempt(() => remove(note))} /> : <p class="tone-muted">Loading notes…</p>}
+        {note ? (
+          <NoteEditor key={note.id} note={note} change={change} changeNote={changeNote} saved={saved} onDelete={() => void attempt(() => remove(note))} />
+        ) : (
+          <p class="tone-muted">Loading notes…</p>
+        )}
       </div>
     </section>
   );
@@ -424,11 +465,12 @@ function StorageNote() {
 interface EditorProps {
   readonly note: Note;
   readonly change: (update: (n: Note) => Note) => void;
+  readonly changeNote: (id: string, update: (n: Note) => Note) => void;
   readonly saved: 'saved' | 'saving' | 'error';
   readonly onDelete: () => void;
 }
 
-function NoteEditor({ note, change, saved, onDelete }: EditorProps) {
+function NoteEditor({ note, change, changeNote, saved, onDelete }: EditorProps) {
   const [active, setActive] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [adding, setAdding] = useState(0);
@@ -458,6 +500,16 @@ function NoteEditor({ note, change, saved, onDelete }: EditorProps) {
     if (!block) return;
     setDeleted({ block, index });
     setBlocks((bs) => (bs.length === 1 ? [newBlock('text')] : bs.filter((b) => b.id !== id)));
+  };
+  /** Keeps a file in this note for a block, and changes the block once it is kept (even if the note was left meanwhile). */
+  const attachFor = async (blockId: string, file: Blob, name: string, patch: (a: Attachment, block: unknown) => Record<string, unknown>): Promise<Attachment> => {
+    const a = await storeFile(file, name);
+    changeNote(note.id, (n) => ({
+      ...n,
+      attachments: [...n.attachments.filter((x) => x.id !== a.id), a],
+      blocks: n.blocks.map((b) => (b.id === blockId ? ({ ...b, ...patch(a, b) } as Block) : b)),
+    }));
+    return a;
   };
   const moveBlock = (id: string, by: number) =>
     setBlocks((bs) => {
@@ -505,6 +557,8 @@ function NoteEditor({ note, change, saved, onDelete }: EditorProps) {
   const onPaste = (event: ClipboardEvent) => {
     const data = event.clipboardData;
     if (!data) return;
+    // Databases and spreadsheets take pasted text (and cells copied from Excel) themselves.
+    if ((event.target as HTMLElement).closest?.('[data-own-paste]')) return;
     const files = [...data.files];
     if (files.length) {
       event.preventDefault();
@@ -743,6 +797,7 @@ function NoteEditor({ note, change, saved, onDelete }: EditorProps) {
               update={(patch) => updateBlock(block.id, patch)}
               onAfter={(type) => insertAfter(block.id, [newBlock(type)])}
               saveWebPage={(url) => attempt(() => saveWebPage(url, block.id))}
+              attach={(file, name, patch) => attachFor(block.id, file, name, patch)}
             />
           </BlockFrame>
         ))}
@@ -848,6 +903,24 @@ function Toolbar({ onAdd, onFiles, onFolder, onWebPage }: { onAdd: (type: Exclud
         <button type="button" class="button button-small" onClick={() => onAdd('sketch')} title="Shapes, arrows, freehand drawing and mind maps" data-testid="nt-add-sketch">
           + Sketch
         </button>
+        <button
+          type="button"
+          class="button button-small"
+          onClick={() => onAdd('database')}
+          title="A table with typed columns, shown as a table, board, gallery or calendar"
+          data-testid="nt-add-database"
+        >
+          + Database
+        </button>
+        <button type="button" class="button button-small" onClick={() => onAdd('sheet')} title="A spreadsheet with formulas" data-testid="nt-add-sheet">
+          + Spreadsheet
+        </button>
+        <button type="button" class="button button-small" onClick={() => onAdd('slides')} title="Slides you can present and save as PowerPoint" data-testid="nt-add-slides">
+          + Slides
+        </button>
+        <button type="button" class="button button-small" onClick={() => onAdd('audio')} title="Record sound with time marks" data-testid="nt-add-audio">
+          + Audio
+        </button>
         <button type="button" class="button button-small" onClick={() => onAdd('markdown')} data-testid="nt-add-markdown">
           + Markdown
         </button>
@@ -913,6 +986,7 @@ interface BlockProps {
   readonly update: (patch: Partial<Block>) => void;
   readonly onAfter: (type: Exclude<BlockType, 'file'>) => void;
   readonly saveWebPage: (url: string) => void;
+  readonly attach: (file: Blob, name: string, patch: (a: Attachment, block: unknown) => Record<string, unknown>) => Promise<Attachment>;
 }
 
 function BlockView(props: BlockProps) {
@@ -936,7 +1010,36 @@ function BlockView(props: BlockProps) {
     }
     case 'sketch':
       return <SketchBlock scene={block.scene} update={(scene) => props.update({ scene })} active={props.active} name={noteTitle(props.note)} />;
+    default:
+      return isRich(block) ? <RichBlock {...props} /> : null;
   }
+}
+
+let richEditors: Promise<typeof import('./_note-rich')> | null = null;
+
+/** A database, spreadsheet, slide deck or recording; the editors load the first time a note shows one. */
+function RichBlock(props: BlockProps) {
+  const [editors, setEditors] = useState<typeof import('./_note-rich') | null>(null);
+  useEffect(() => {
+    let alive = true;
+    richEditors ??= import('./_note-rich');
+    richEditors.then(
+      (module) => alive && setEditors(module),
+      (error: unknown) => {
+        richEditors = null;
+        if (alive) notify(errorMessage(error), 'error');
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const files = useMemo(
+    () => ({ list: props.note.attachments, attach: props.attach, useUrl: useFileUrl, bytes: fileBytes, noteName: noteTitle(props.note) }),
+    [props.note.attachments, props.note.title, props.attach],
+  );
+  if (!editors) return <div class="nr-loading" aria-busy="true" />;
+  return <editors.RichEditor block={props.block as unknown as { id: string; type: string }} update={(patch) => props.update(patch as Partial<Block>)} files={files} />;
 }
 
 let sketchEditor: Promise<typeof import('./_sketch')> | null = null;

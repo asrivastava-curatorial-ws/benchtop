@@ -28,8 +28,9 @@ import {
   openProject,
   runtimeData,
   saveProject,
+  TURNS,
 } from '../../lib/flipbook';
-import type { FlipAction } from '../../lib/flipbook-runtime';
+import type { FlipAction, TurnEffect } from '../../lib/flipbook-runtime';
 import { describeAction, mountFlipbook } from '../../lib/flipbook-runtime.js';
 import runtimeSource from '../../lib/flipbook-runtime.js?raw';
 import { pageText } from '../../lib/pdf-page-text';
@@ -554,6 +555,26 @@ function FlipbookEditor() {
                   <input type="color" value={page.color} onInput={(e) => updatePage(selected, (p) => ({ ...p, color: e.currentTarget.value }))} />
                 </label>
                 <label class="fbe-field fbe-wide">
+                  <span>Turning to this page</span>
+                  <select
+                    class="input"
+                    value={page.turn ?? ''}
+                    onChange={(e) => {
+                      const value = e.currentTarget.value as TurnEffect | '';
+                      updatePage(selected, ({ turn: _old, ...rest }) => (value ? { ...rest, turn: value } : rest));
+                    }}
+                    data-testid="fbe-page-turn"
+                  >
+                    <option value="">The book’s ({TURNS.find(([t]) => t === book.settings.turn)?.[1] ?? 'Paper curl'})</option>
+                    {TURNS.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <span class="tone-muted">Also the turn back from it. With two pages side by side, the first page of the pair decides.</span>
+                </label>
+                <label class="fbe-field fbe-wide">
                   <span>Words on this page, for search</span>
                   <textarea class="input" rows={3} value={page.text} onInput={(e) => updatePage(selected, (p) => ({ ...p, text: e.currentTarget.value }))} />
                 </label>
@@ -726,6 +747,16 @@ function FlipbookEditor() {
                   )}
                 </span>
               </div>
+              <label class="fbe-field">
+                <span>Page turn</span>
+                <select class="input" value={book.settings.turn} onChange={(e) => setSettings({ turn: e.currentTarget.value as TurnEffect })} data-testid="fbe-turn">
+                  {TURNS.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label class="fbe-field">
                 <span>Turning speed (ms)</span>
                 <input

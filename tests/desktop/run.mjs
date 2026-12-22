@@ -50,6 +50,13 @@ function waitForPort(port, timeout = 20_000) {
 const FOLDER = mkdtempSync(resolve(tmpdir(), 'benchtop-desktop-folder-'));
 process.env.BENCHTOP_TEST_FOLDER = FOLDER;
 
+// What Briefcase's dialogs "choose": a folder of originals made for the test.
+const BRIEFCASE_HOME = mkdtempSync(resolve(tmpdir(), 'benchtop-desktop-originals-'));
+mkdirSync(resolve(BRIEFCASE_HOME, 'Reports'));
+writeFileSync(resolve(BRIEFCASE_HOME, 'Reports/q1.txt'), 'first quarter');
+writeFileSync(resolve(BRIEFCASE_HOME, 'Reports/q2.txt'), 'second quarter');
+process.env.BENCHTOP_TEST_BRIEFCASE = resolve(BRIEFCASE_HOME, 'Reports');
+
 // arduino-cli is played by a script that says what it was asked to do (unless a real one is asked for).
 process.env.BENCHTOP_ARDUINO_CLI ??= resolve(ROOT, 'tests/desktop/fixtures/fake-arduino-cli.sh');
 
@@ -1542,6 +1549,42 @@ try {
     await driver.wait(async () => (await text()).includes('Go online'), 15_000, 'it did not go offline');
   });
 
+  await check('Briefcase copies a folder in, updates both ways, and keeps to the originals chosen', async () => {
+    const id = 'desktop-test-briefcase';
+    const { token } = await invoke('convert_pick_folder');
+    await invoke('briefcase_save', { token, json: JSON.stringify({ format: 'benchtop-briefcase', version: 1, id, name: 'Test', created: 0, items: [] }) });
+    const report = await invoke('briefcase_add', { token, id, folder: true });
+    const added = report.added[0];
+    if (added?.kind !== 'folder' || Object.keys(added.files).sort().join() !== 'q1.txt,q2.txt') throw new Error(`added ${JSON.stringify(report)}`);
+    const copies = resolve(FOLDER, added.name);
+    if (readFileSync(resolve(copies, 'q1.txt'), 'utf8') !== 'first quarter') throw new Error('the copy differs from its original');
+    writeFileSync(resolve(copies, 'q1.txt'), 'changed in the briefcase');
+    writeFileSync(resolve(BRIEFCASE_HOME, 'Reports/q2.txt'), 'changed at home');
+    const item = { name: added.name, original: added.original, kind: 'folder' };
+    const [scan] = await invoke('briefcase_scan', { token, id, items: [item] });
+    if (!scan.original.allowed || scan.copy.files['q1.txt']?.size !== 24) throw new Error(`scan: ${JSON.stringify(scan)}`);
+    const done = await invoke('briefcase_apply', {
+      token,
+      id,
+      ops: [
+        { kind: 'toOriginal', name: added.name, original: added.original, rel: 'q1.txt' },
+        { kind: 'toCopy', name: added.name, original: added.original, rel: 'q2.txt' },
+        { kind: 'toOriginal', name: added.name, original: tmpdir(), rel: 'escape.txt' },
+      ],
+    });
+    if (!done[0].ok || !done[1].ok) throw new Error(JSON.stringify(done));
+    if (done[2].ok || !/may not change/.test(done[2].error ?? '')) throw new Error(`a file outside the chosen originals was written: ${JSON.stringify(done[2])}`);
+    if (readFileSync(resolve(BRIEFCASE_HOME, 'Reports/q1.txt'), 'utf8') !== 'changed in the briefcase') throw new Error('the original was not updated');
+    if (readFileSync(resolve(copies, 'q2.txt'), 'utf8') !== 'changed at home') throw new Error('the copy was not updated');
+    const [other] = await invoke('briefcase_scan', { token, id: 'some-other-briefcase', items: [item] });
+    if (other.original.allowed) throw new Error('another briefcase may update these originals');
+    // The tool opens the folder as a briefcase.
+    await open('briefcase');
+    await driver.findElement(By.css('[data-testid=bc-open]')).click();
+    const summary = () => driver.executeScript("return document.querySelector('[data-testid=bc-summary]')?.textContent ?? ''");
+    await driver.wait(async () => /Empty|item/.test(await summary()), 20_000, `the briefcase did not open: ${await summary()}`);
+  });
+
   await check('the window refuses to navigate away from the app', async () => {
     await driver.executeScript("location.href = 'https://example.org/'");
     await driver.sleep(1500);
@@ -1562,6 +1605,7 @@ try {
   await driver?.quit().catch(() => {});
   driverProcess.kill();
   rmSync(FOLDER, { recursive: true, force: true });
+  rmSync(BRIEFCASE_HOME, { recursive: true, force: true });
 }
 
 const failed = results.filter((result) => !result.ok);

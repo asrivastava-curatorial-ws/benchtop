@@ -2,7 +2,7 @@
 
 <!-- Generated from src/tools/registry.ts by tests/unit/docs.test.ts. Do not edit by hand. -->
 
-Benchtop has 626 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner and Map Maker work offline; their place search and street maps ask OpenStreetMap only when you use them, and OpenWeb Directory downloads its starter collection from GitHub only when you ask. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
+Benchtop has 631 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner and Map Maker work offline; their place search and street maps ask OpenStreetMap only when you use them, and OpenWeb Directory downloads its starter collection from GitHub only when you ask. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
 
 ## Format and minify
 
@@ -59,6 +59,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | JSONPath and jq | Query JSON with JSONPath expressions or real jq 1.8 filters and see the result instantly. |  |
 | JSON Schema Validator | Validate JSON against a JSON Schema (drafts 4, 7, 2019-09 and 2020-12) and list every error with its location. |  |
 | Data Playground (SQL) | Query CSV, JSON, Parquet, Excel, Avro, Arrow and SQLite files together with SQL (DuckDB), chart the results and export CSV, JSON or Parquet. | DuckDB shell, CSV SQL tools |
+| Data Dashboards | Build dashboards from CSV, Excel, JSON, Parquet, Arrow and SQLite files, as in Power BI, with DuckDB on this computer: pages of cards, column, bar, line, area, pie, scatter and heat-map charts, histograms, tables, pivot matrices, maps, slicers and text, built from fields or SQL. Clicking a bar or slice filters the page. Saves dashboards with their data, and opens and writes DuckLocal .dash files. | Power BI Desktop (reports from files), DuckLocal, Metabase (simple dashboards), Tableau Public (simple dashboards) |
 | Parquet and Avro Viewer | Open a Parquet or Avro file to see its schema, row groups, compression, metadata and rows; save the rows as CSV or JSON. | Parquet viewers, Avro viewers |
 | JSON Diff | Compare two JSON documents by structure: added, removed and changed values with their paths, as a list or an RFC 6902 JSON Patch. | JSON diff checkers |
 | JSON Viewer | Explore JSON as a collapsible tree and see the path of any value. | JSON viewer |
@@ -443,10 +444,10 @@ Benchtop has 626 tools. All of them work without a network connection except the
 
 | Tool | What it does | Replaces |
 | --- | --- | --- |
-| Flipbook Editor | Make page-turn flipbooks from PDFs, pictures and blank pages, with hotspots for links, pages, video, sound and notes, contents, hard covers and a kiosk mode; export one HTML file that works offline. | FlipHTML5, Heyzine, Issuu flipbooks, StPageFlip |
+| Flipbook Editor | Make page-turn flipbooks from PDFs, pictures and blank pages, with hotspots for links, pages, video, sound and notes, contents, hard covers, page turns that curl, slide, fade, turn like a cube or zoom (book-wide or page by page) and a kiosk mode; export one HTML file that works offline. | FlipHTML5, Heyzine, Issuu flipbooks, StPageFlip |
 | Flipbook Reader | Read PDFs and flipbooks as books whose pages turn like paper, with contents, page pictures, search, zoom, full screen and the keyboard. | FlipHTML5 reader, Heyzine viewer |
 | Sheet Music Writer | Write music in ABC notation or with a piano keyboard, see it engraved as you type, play it, transpose it, and save it as ABC, SVG, MIDI, WAV or PDF. | abcjs editor, Noteflight (basic), MuseScore (simple scores) |
-| Notes | Notes with text, checklists, Markdown and maths, code, links, sketches and mind maps, and any files: paste or drop pictures, videos, audio, PDFs and 3D models. Sketches have boxes, bubbles, clouds, sticky notes, arrows that stick to shapes and a pen, hand-drawn or clean. Copies are kept in the note, so it stays whole when the originals go. Share as .bnote files. | Evernote, OneNote, Notion (pages), Google Keep, Excalidraw (sketches in notes), XMind (simple mind maps) |
+| Notes | Notes with text, checklists, Markdown and maths, code, links, sketches and mind maps, databases (table, board, gallery and calendar views), spreadsheets with formulas, slide decks, audio recordings with marks, and any files: paste or drop pictures, videos, audio, PDFs and 3D models. Copies are kept in the note, so it stays whole when the originals go. Share as .bnote files. | Evernote, OneNote, Notion (pages), Google Keep, Excalidraw (sketches in notes), XMind (simple mind maps) |
 | Markdown Editor | Write Markdown with a live preview, maths ($…$), tables, task lists and embedded pictures; save as a web page, PDF, Word document or EPUB e-book. | Typora, StackEdit, Dillinger, Pandoc (Markdown export) |
 | Equation Editor (LaTeX) | Type LaTeX or pick symbols to build equations, chemistry included; save them as SVG or PNG, or copy MathML for Word and web pages. | CodeCogs Equation Editor, Mathcha, LaTeX to image converters |
 | Slide Deck (reveal.js) | Write a presentation in Markdown, or design slides by hand (drag text, pictures and shapes into place), beside a live reveal.js preview with speaker notes, code and maths; present full screen, or save one HTML file that presents offline, a PDF or Markdown. | reveal.js, Slides.com, reveal-md, Marp, Google Slides (simple decks) |
@@ -473,6 +474,8 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Time Tracker | Start and stop timers per project and task, with weekly totals by project and day and CSV export. | Time tracker |
 | GST Invoice | Make tax invoices with Indian GST: HSN/SAC codes, CGST + SGST or IGST worked out from the states, GSTIN check digits, amount in words, and a printable page. | Invoice with GST |
 | OpenWeb Directory | A web directory of your own: import bookmarks and link collections from any browser, bookmark manager or feed reader, browse them by category and section, search, tidy and prune them, and export them for browsers, Fraidycat, feed readers, spreadsheets or Markdown. Its starter collection of about 79,500 links is a separate download. | OpenWeb Directory |
+| Email Studio | Open, read and edit e-mail files: .eml, Apple Mail .emlx, Outlook .msg, .mbox mailboxes and winmail.dat. Change the people, subject, date and priority, the text (formatted, HTML or plain), the attachments and every header; see the route a message took and its SPF, DKIM and DMARC results. Saves .eml (also as a draft your mail program opens for editing), .msg, .mbox, HTML, PDF and text. | EML and MSG viewers, Outlook (opening .msg files), Mbox viewers, Winmail.dat openers, Email header analysers |
+| Binder | Keep Word documents, spreadsheets, presentations, PDFs, pictures and notes together as the sections of one binder, as Microsoft Office Binder did: add, reorder, rename, hide and edit sections (in the bundled Office Editor), print the whole binder as one PDF with page numbers running through, or unbind it. Opens and saves Office Binder files (.obd, .obt) and Benchtop binders (.bbinder). | Microsoft Office Binder, Unbind (Office XP and 2003) |
 
 ## Files and folders
 
@@ -485,6 +488,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Workflow Builder | Wire tools into a graph and run many files through it: If branches, loops, split and join, previews of every step, and workflows saved to reuse or to run inside other workflows. | n8n (file workflows), Node-RED (file flows), Apple Shortcuts and Automator (text files), Batch file processing |
 | Offline Search | Find words inside your files: Word, Excel and PowerPoint documents, PDFs, code, text in pictures and scans, and your notes. The index stays on this computer. | Recoll, DocFetcher, Windows Search, Spotlight, Everything |
 | Projects | Keep a job together: its input files, what each tool made of them, every tool’s settings and its workflow, saved as one bundle file you can move or hand on. | Project folders, Session save and restore |
+| Briefcase | Keep copies of files and folders in a briefcase folder (on a pen drive or anywhere), work on them on another computer, then update: whichever side changed since the last update is copied across, a file changed on both sides waits for you to choose, and deletions go to the trash. Split a copy from its original when it should go its own way. Works like Windows Briefcase. Desktop app. | Windows Briefcase, Offline Files (simple use), Unison and FreeFileSync two-way sync (simple use) |
 
 ## Diagrams and viewers
 
@@ -538,7 +542,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Green Screen Editor | Remove a green or blue backdrop from a picture or video and put your own picture, video or colour behind the subject: tolerance, soft edge and tint removal with a live matte. Saves PNG, and MP4 or WebM through FFmpeg. | Chroma key in OBS, Shotcut and DaVinci Resolve (simple shots), unscreen-style background replacement for studio shots |
 | Audio Toolkit | Convert, trim, join, even out loudness, fade, remove silence and noise, change speed, and draw waveforms. Uses FFmpeg. | SnapOtter Audio tools |
 | Ringtone Composer | Compose monophonic ringtones on a keypad like the composer of the phones of the late 1990s, or type RTTTL or composer notation; hear them as square-wave beeps, transpose them, and save WAV, MIDI or RTTTL. | Nokia Composer (phones), RTTTL editors and players |
-| ZIP and Archives | Open ZIP (also with a password), TAR, .gz and .bz2 files, preview and save what is inside, or make a ZIP. | SnapOtter ZIP tools |
+| Archive Studio | Open ZIP and 7z (also with passwords), RAR, TAR and .tar.gz, .tar.bz2, .tar.xz, .tar.zst, .tar.lz4, ISO, CAB, cpio and .deb; add, rename, move, edit, replace and delete files and folders inside, look at them, open archives inside archives, test, extract, and save as ZIP or 7z (AES-256 passwords), TAR (plain, gzip, bzip2, xz, Zstandard, LZ4), gzip, Zstandard, LZ4, ISO, CAB or RAR (stored). | SnapOtter ZIP tools, 7-Zip (opening and making archives), WinRAR (opening RAR), PeaZip |
 | CSV Merge and Split | Merge CSV files by column name, with an optional source column and duplicate removal, or split one by rows or by a column. | SnapOtter CSV tools |
 | Media Info | Everything about a video or audio file: container, length, bit rates, every stream’s codec, resolution, frame rate, colour and HDR, audio channels, subtitles, chapters and tags. Uses FFprobe. | MediaInfo |
 | Screen and Voice Recorder | Record the screen, a window or a browser tab with your voice, or just the microphone, and save the recording; nothing is uploaded. | Online screen recorders, Voice recorder sites |
@@ -546,6 +550,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | SWF Inspector | Look inside Flash SWF files like SWFTools: header, stage, frames and every tag (swfdump), embedded pictures, sounds and data as a ZIP (swfextract), and the readable text (swfstrings). | SWFTools |
 | Flash Player | Play old Flash SWF games, animations and e-learning with the bundled Ruffle emulator — offline, with networking switched off. | Ruffle Flash player |
 | Globe & 360 Studio | Make pictures and videos into 360° frames for spherical displays, globes and 360° players: panels placed and repeated round the globe, world maps, fisheye lenses and cubemaps, previewed on a 3D globe or from inside. Stitch dual-fisheye 360° camera footage, and make 3D from two cameras: side by side, top and bottom, anaglyph, 3D 360° and VR180. | Science On a Sphere content preparation, 360° stitching apps, Stereo 3D video makers |
+| Motion Capture | Capture a person’s movement in 3D from one to four webcams or videos, without markers or suits, as FreeMoCap does: MediaPipe finds the body in each picture; several cameras are worked out from a ChArUco board, from the person moving or from a FreeMoCap or Anipose calibration, and give real depth. Fills gaps, smooths, finds the centre of mass and exports BVH, GLB, CSV, NumPy, OpenSim TRC and JSON. | FreeMoCap, Anipose (body), Plask and Rokoko Video (markerless capture) |
 
 ## Recipe (CyberChef)
 
@@ -837,7 +842,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 
 ## Coverage of the original web tools
 
-979 web tools map onto Benchtop tools:
+999 web tools map onto Benchtop tools:
 
 | Web tool | Benchtop tool |
 | --- | --- |
@@ -845,6 +850,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | 2D finite element analyser | 2D Plate Stress (FEA) |
 | 3-Phase Power Calculator | Power Converter (kW, kVA, Amps, hp) |
 | 360° stitching apps | Globe & 360 Studio |
+| 7-Zip (opening and making archives) | Archive Studio |
 | abcjs editor | Sheet Music Writer |
 | Abstract syntax tree explorer | AST Explorer |
 | Acoustic treatment calculator | Acoustic Treatment |
@@ -875,6 +881,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Angry IP Scanner | LAN Scanner |
 | Animation | Animation |
 | anime.js documentation playground | anime.js Editor |
+| Anipose (body) | Motion Capture |
 | Ansible Playbook Generator | Config File Generator |
 | API contract testing (offline) | API Contract Tester |
 | App Mockup | Store Graphics Maker |
@@ -1088,6 +1095,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | drawSQL | SQL to ER Diagram |
 | Drik Panchang (daily panchang) | Kundli and Panchang |
 | DuckDB shell | Data Playground (SQL) |
+| DuckLocal | Data Dashboards |
 | Dummy file generator | Dummy File Generator |
 | dupeGuru | Duplicate File Finder |
 | Duplicate Line Remover | Duplicate Line Remover |
@@ -1098,8 +1106,10 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Electromagnetic field visualiser | Electromagnetic Field Visualiser |
 | Electronic component pinout | Pinout Reference |
 | Email extractor | Extract from Text |
+| Email header analysers | Email Studio |
 | Email header analyzer | Email Header Analyzer |
 | Email normalizer | Email Normalizer |
+| EML and MSG viewers | Email Studio |
 | Emoji picker | Emoji Picker |
 | Encoder configuration calculator | Resistor and Capacitor Codes |
 | Encoding converter | Text Encoding Converter |
@@ -1146,6 +1156,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Four-bar linkage synthesiser | Four-bar Linkage Synthesis |
 | FreeConvert (documents, e-mails, PostScript, XPS, HEIC, tracing, archives) | File Converter |
 | FreeFileSync (compare) | Folder Compare |
+| FreeMoCap | Motion Capture |
 | Freesound | Asset Finder |
 | FTP test | Mail, FTP & SSH Server Test |
 | Gamepad test | Gamepad Tester |
@@ -1347,6 +1358,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Mathway (basic) | Algebra Solver |
 | Matrix calculators | Matrix Calculator |
 | Matrix Transform | Transform |
+| Mbox viewers | Email Studio |
 | MD5 hash generator | Hash and HMAC |
 | Mechanism balancing calculator | Rotor Balancing |
 | mechsim.app (linkages) | Mechanism Simulator |
@@ -1365,10 +1377,12 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Mesh Gradient Generator | Mesh Gradient |
 | MeshLab (basics) | 3D Model Toolbox |
 | Meshmixer (repair) | 3D Model Toolbox |
+| Metabase (simple dashboards) | Data Dashboards |
 | Method Draw | Vector Editor |
 | Microphone array simulator | Microphone Array Simulator |
 | Microphone test | Webcam & Microphone Tester |
 | Microsoft Office | Office Editor |
+| Microsoft Office Binder | Binder |
 | Microsoft Paint | Paint |
 | Military time converter | Dates & Times |
 | Minify JS | JavaScript Minifier |
@@ -1412,6 +1426,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Numeronym generator | Numeronym Generator |
 | Observable notebooks (D3 sketches) | D3.js Editor |
 | OCRmyPDF | PDF Studio |
+| Offline Files (simple use) | Briefcase |
 | Okawa filter calculators | Filter Designer |
 | OKLCH Converter | Colour Converter |
 | Okular and Xournal++ annotation | PDF Reader |
@@ -1465,6 +1480,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Optical Character Recognition | Text Recognition (OCR) |
 | Optics bench simulators | Optics Bench |
 | Optimisation workbench | Optimisation Workbench |
+| Outlook (opening .msg files) | Email Studio |
 | Outlook Safelink decoder | Link Unwrapper |
 | p5.js playground | p5.js Playground |
 | Package.json Generator | Config File Generator |
@@ -1487,6 +1503,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | PDF signature checker | PDF Signature Checker |
 | PDF to text | Document to Text |
 | PDFCrowd | Web Page to PDF |
+| PeaZip | Archive Studio |
 | Percentage calculator | Percentage Calculator |
 | Petri net simulator | Petri Net Simulator |
 | PhET (geometric optics, bending light, wave interference) | Optics Bench |
@@ -1503,6 +1520,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | piesocket tester | WebSocket and SSE Client |
 | Pine Tools image splitter | Image Splitter |
 | Piper | Text to Speech |
+| Plask and Rokoko Video (markerless capture) | Motion Capture |
 | Plasticity and Shapr3D (basic solids) | NURBS Studio |
 | PLC simulators (basic ladder logic) | PLC Ladder Logic Simulator |
 | PLX-DAQ | Data Logger |
@@ -1514,6 +1532,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Postman | API Client |
 | Postman gRPC | gRPC Client |
 | Postman WebSocket | WebSocket and SSE Client |
+| Power BI Desktop (reports from files) | Data Dashboards |
 | Power supply designer | Power Supply Designer |
 | PowerRename | Bulk Rename |
 | Previewed | Store Graphics Maker |
@@ -1644,7 +1663,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | SnapOtter Vectorize | Image to SVG (Trace) |
 | SnapOtter Video tools | Video Toolkit |
 | SnapOtter Watermark | Image Watermark |
-| SnapOtter ZIP tools | ZIP and Archives |
+| SnapOtter ZIP tools | Archive Studio |
 | Social image resizers | Social Media Sizer |
 | Software licence compatibility | Licence Compatibility |
 | Sourcetree (browsing) | Git Workbench |
@@ -1702,6 +1721,7 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Symbolab calculus | Calculus Solver |
 | Syntax highlighter | Syntax Highlighter |
 | Table converter | Table Converter |
+| Tableau Public (simple dashboards) | Data Dashboards |
 | Tables from scans to CSV | Table from Picture |
 | Tailwind cheat sheet sites | Tailwind Cheat Sheet |
 | Tailwind Colors | Tailwind Colours |
@@ -1752,8 +1772,10 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | Typora | Markdown Editor |
 | ULID generator | UUID and ID Generator |
 | uMap | Map Maker |
+| Unbind (Office XP and 2003) | Binder |
 | Unicode text styles | Fancy Text Styles |
 | unicode-table.com | Glyph Browser |
+| Unison and FreeFileSync two-way sync (simple use) | Briefcase |
 | Unit converter | Unit Converter |
 | Unix Timestamp Converter | Unix Timestamp |
 | unscreen-style background replacement for studio shots | Green Screen Editor |
@@ -1799,9 +1821,12 @@ Benchtop has 626 tools. All of them work without a network connection except the
 | WHOIS lookup | Domain WHOIS and Expiry |
 | WiFi QR code generator | QR Code Generator |
 | WinDirStat | Disk Usage |
+| Windows Briefcase | Briefcase |
 | Windows clipboard history | Clipboard History |
 | Windows Search | Offline Search |
+| Winmail.dat openers | Email Studio |
 | WinMerge (folders) | Folder Compare |
+| WinRAR (opening RAR) | Archive Studio |
 | Wire gauge converters | Wire Gauge Chart |
 | WireGuard config generators | WireGuard Config Generator |
 | Wiring harness designer | Wiring Harness Designer |
