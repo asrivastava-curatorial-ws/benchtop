@@ -3,7 +3,7 @@
  *
  * A note is a list of blocks: rich text, Markdown, code, checklists, dividers,
  * links (optionally with a PDF snapshot of the page), sketches and mind maps,
- * and files.  Files are
+ * databases, spreadsheets, slide decks, audio recordings, and files.  Files are
  * copies kept inside the note, so a note stays whole when the originals are
  * moved or deleted.
  *
@@ -14,12 +14,14 @@
  *   index.html                   a readable copy that opens in any browser
  */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { RICH_CSS, RICH_TYPES, type RichBlock, readRichBlock, richFiles, richHtml, richMarkdown, richText } from './note-blocks';
 import { readScene, type Scene, sceneText } from './sketch-model';
 import { escapeHtml } from './text';
 
 export const NOTE_MIME = 'application/vnd.benchtop.note+zip';
 export const NOTE_FORMAT = 'benchtop-note';
-export const NOTE_VERSION = 1;
+/** Version 2 adds database, spreadsheet, slides and audio blocks; notes without them are still written as version 1. */
+export const NOTE_VERSION = 2;
 
 export interface Attachment {
   /** SHA-256 of the bytes, in hex: the same file attached twice is kept once. */
@@ -37,9 +39,12 @@ export type Block =
   | { readonly id: string; readonly type: 'divider' }
   | { readonly id: string; readonly type: 'link'; readonly url: string; readonly title: string; readonly note: string; readonly snapshot?: string; readonly savedAt?: string }
   | { readonly id: string; readonly type: 'file'; readonly file: string; readonly caption: string; readonly width?: number }
-  | { readonly id: string; readonly type: 'sketch'; readonly scene: Scene };
+  | { readonly id: string; readonly type: 'sketch'; readonly scene: Scene }
+  | RichBlock;
 
 export type BlockType = Block['type'];
+
+export const isRich = (b: Block): b is RichBlock => (RICH_TYPES as readonly string[]).includes(b.type);
 
 export interface Note {
   readonly id: string;
@@ -139,6 +144,7 @@ export function referencedFiles(blocks: readonly Block[]): Set<string> {
   for (const b of blocks) {
     if (b.type === 'file') ids.add(b.file);
     if (b.type === 'link' && b.snapshot) ids.add(b.snapshot);
+    if (isRich(b)) for (const id of richFiles(b)) ids.add(id);
   }
   return ids;
 }
@@ -177,6 +183,7 @@ export function noteText(note: Note): string {
     else if (b.type === 'link') parts.push(b.title, b.url, b.note);
     else if (b.type === 'file') parts.push(b.caption, note.attachments.find((a) => a.id === b.file)?.name ?? '');
     else if (b.type === 'sketch') parts.push(sceneText(b.scene));
+    else if (isRich(b)) parts.push(richText(b));
   }
   return parts.filter(Boolean).join('\n');
 }
@@ -223,7 +230,7 @@ function readBlock(v: unknown): Block | null {
     case 'sketch':
       return { id, type: 'sketch', scene: readScene(v.scene) };
     default:
-      return null;
+      return readRichBlock(id, v);
   }
 }
 
@@ -262,7 +269,7 @@ export function packNote(note: Note, files: FileBytes, sanitize: (html: string) 
   const attachments = pruneAttachments(note);
   const entries: Record<string, Uint8Array | [Uint8Array, { level: 0 }]> = {
     mimetype: [strToU8(NOTE_MIME), { level: 0 }],
-    'note.json': strToU8(JSON.stringify({ format: NOTE_FORMAT, version: NOTE_VERSION, note: { ...note, attachments } }, null, 1)),
+    'note.json': strToU8(JSON.stringify({ format: NOTE_FORMAT, version: note.blocks.some(isRich) ? NOTE_VERSION : 1, note: { ...note, attachments } }, null, 1)),
   };
   for (const a of attachments) {
     const bytes = files.get(a.id);
@@ -356,6 +363,13 @@ export function noteHtml(note: Note, href: (a: Attachment) => string, sanitize: 
     else if (b.type === 'checklist') body.push(`<ul class="checklist">${b.items.map((i) => `<li${i.done ? ' class="done"' : ''}>${i.done ? '☑' : '☐'} ${escapeHtml(i.text)}</li>`).join('')}</ul>`);
     else if (b.type === 'divider') body.push('<hr>');
     else if (b.type === 'sketch') body.push(sketch ? `<figure class="note-sketch">${sketch.svg(b.scene)}</figure>` : sketchList(b.scene));
+    else if (isRich(b))
+      body.push(
+        richHtml(b, (id) => {
+          const a = note.attachments.find((x) => x.id === id);
+          return a ? href(a) : null;
+        }),
+      );
     else if (b.type === 'link') {
       const snap = b.snapshot ? note.attachments.find((a) => a.id === b.snapshot) : undefined;
       const safeUrl = /^(https?:|mailto:)/i.test(b.url) ? b.url : '#';
@@ -379,7 +393,7 @@ export function noteHtml(note: Note, href: (a: Attachment) => string, sanitize: 
   }
   const title = noteTitle(note);
   const meta = `Created ${new Date(note.created).toLocaleString('en-IN')} · changed ${new Date(note.modified).toLocaleString('en-IN')}`;
-  return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="generator" content="Benchtop">\n<title>${escapeHtml(title)}</title>\n<style>${NOTE_CSS}${sketch?.css ?? ''}</style>\n</head>\n<body>\n<h1 class="note-title">${escapeHtml(title)}</h1>\n<p class="note-meta">${escapeHtml(meta)}</p>\n${body.join('\n')}\n</body>\n</html>\n`;
+  return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="generator" content="Benchtop">\n<title>${escapeHtml(title)}</title>\n<style>${NOTE_CSS}${note.blocks.some(isRich) ? RICH_CSS : ''}${sketch?.css ?? ''}</style>\n</head>\n<body>\n<h1 class="note-title">${escapeHtml(title)}</h1>\n<p class="note-meta">${escapeHtml(meta)}</p>\n${body.join('\n')}\n</body>\n</html>\n`;
 }
 
 export function formatSize(bytes: number): string {
@@ -423,6 +437,14 @@ export function noteMarkdownZip(note: Note, files: FileBytes, htmlToMarkdown: (h
       lines.push(`[${b.title || b.url}](${b.url})${b.note ? ` — ${b.note}` : ''}`, '');
       const snap = b.snapshot ? use(b.snapshot) : undefined;
       if (snap) lines.push(`[Saved copy (PDF)](${link(path(snap))})`, '');
+    } else if (isRich(b)) {
+      lines.push(
+        richMarkdown(b, (id) => {
+          const a = use(id);
+          return a ? link(path(a)) : null;
+        }),
+        '',
+      );
     } else if (b.type === 'file') {
       const a = use(b.file);
       if (!a) continue;

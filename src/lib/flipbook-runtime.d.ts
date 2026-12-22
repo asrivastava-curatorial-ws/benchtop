@@ -17,9 +17,17 @@ export interface FlipHotspot {
   readonly action: FlipAction;
 }
 
+/**
+ * How a page turns: paper curling over, a stiff board, sliding across, fading,
+ * turning like the face of a cube, zooming, or at once.
+ */
+export type TurnEffect = 'curl' | 'hard' | 'slide' | 'fade' | 'cube' | 'zoom' | 'none';
+
 export interface FlipPageData {
   /** The page's picture; empty for blank pages, or until deps.loadPage brings it. */
   src: string | null;
+  /** How the turn that brings this page into view goes (and back again); the book's when absent. */
+  turn?: TurnEffect;
   /** Words on the page, for search. */
   text?: string;
   /** Colour of a blank page. */
@@ -42,6 +50,8 @@ export interface FlipSettings {
   readonly idleReset?: number;
   /** Milliseconds a page takes to turn. */
   readonly flipTime?: number;
+  /** How pages turn, unless a page has its own. */
+  readonly turn?: TurnEffect;
   readonly pageNumbers?: boolean;
 }
 
@@ -77,6 +87,11 @@ export interface FlipController {
 }
 
 export function mountFlipbook(root: HTMLElement, book: FlipBookData, deps: FlipDeps): FlipController;
+export const TURN_EFFECTS: readonly TurnEffect[];
+/** The effect of the turn that brings page `r` (reading order, from 0) into view. */
+export function pageTurn(pages: readonly Pick<FlipPageData, 'turn'>[], settings: FlipSettings, r: number): TurnEffect;
+/** Pages (book order) StPageFlip turns as stiff boards: hard covers, and both sides of each leaf whose turn is "hard". */
+export function stiffPages(count: number, settings: FlipSettings, landscape: boolean, effectOf: (r: number) => TurnEffect): Set<number>;
 export function spreadOf(index: number, count: number, cover: boolean, landscape: boolean): number[];
 export function findText(texts: readonly string[], query: string): { page: number; before: string; match: string; after: string }[];
 export function describeAction(action: FlipAction | undefined): string;

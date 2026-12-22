@@ -51,6 +51,13 @@ const PAGES = [
   '/#/tool/map-maker',
   '/#/tool/globe-studio',
   '/#/window/nurbs-studio',
+  '/#/tool/notes',
+  '/#/tool/email-studio',
+  '/#/tool/binder',
+  '/#/tool/archive-tool',
+  '/#/tool/data-dashboards',
+  '/#/tool/motion-capture',
+  '/#/tool/briefcase',
 ];
 
 async function check(page: Page, theme: 'light' | 'dark', path: string) {

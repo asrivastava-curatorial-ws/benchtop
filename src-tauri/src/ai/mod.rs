@@ -398,6 +398,14 @@ pub fn ai_cancel(state: State<'_, AiState>) {
     }
 }
 
+/// A downloaded model the window runs itself (MediaPipe's pose models), as bytes.
+#[tauri::command]
+pub fn ai_model_file(id: String, state: State<'_, AiState>) -> Result<Response, String> {
+    let path = model_path(&state.store, &id, &[Kind::Pose])?;
+    let bytes = std::fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(Response::new(bytes))
+}
+
 #[tauri::command]
 pub fn ai_status(state: State<'_, AiState>) -> Value {
     let items: Vec<Value> = catalog::items()

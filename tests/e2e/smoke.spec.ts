@@ -13,6 +13,7 @@ import { TOOLS } from '../../src/tools/registry';
 import { CHECKS_54 } from './checks-54';
 import { CHECKS_56 } from './checks-56';
 import { CHECKS_57 } from './checks-57';
+import { archiveFormats, CHECKS_58, motionCaptureBoard, notesRich } from './checks-58';
 
 const SAMPLE_PNG = readFileSync(new URL('./fixtures/sample.png', import.meta.url));
 /** A 64 x 48 JPEG with camera details, GPS coordinates, XMP and a comment (made with Pillow). */
@@ -866,16 +867,33 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
     await page.getByTestId('fbe-note-text').fill('Opens at ten.');
     await expect(page.getByTestId('fbe-spots').locator('li')).toHaveCount(1);
     await page.getByTestId('fbe-title').fill('Guide');
+    // The pages fade, and page 4 turns like a cube.
+    await page.getByRole('radio', { name: 'Book' }).click();
+    await page.getByTestId('fbe-turn').selectOption('fade');
+    await page.getByTestId('fbe-page-4').click();
+    await page.getByRole('radio', { name: 'Page' }).click();
+    await page.getByTestId('fbe-page-turn').selectOption('cube');
     // The preview turns the pages and opens the note.
     await page.getByTestId('fbe-preview-open').click();
     const preview = page.getByTestId('fbe-preview');
     await expect(preview.locator('.fbk-where')).toHaveText('Page 1 of 4');
     await preview.locator('[data-fbk=right]').click();
+    await expect(preview.locator('.fbk-ghost')).toHaveCount(1);
     await expect(preview.locator('.fbk-where')).toHaveText('Pages 2–3 of 4');
+    await expect(preview.locator('.fbk-ghost')).toHaveCount(0);
     await preview.getByRole('button', { name: 'About this page' }).click();
     await expect(preview.locator('.fbk-pop-box')).toContainText('Opens at ten.');
     await page.keyboard.press('Escape');
     await expect(preview.locator('.fbk-pop-box')).toHaveCount(0);
+    await preview.locator('[data-fbk=right]').click();
+    await expect(preview.locator('.fbk-holder')).toHaveCSS('perspective', /px/);
+    await expect(preview.locator('.fbk-where')).toHaveText('Page 4 of 4');
+    await expect(preview.locator('.fbk-ghost')).toHaveCount(0);
+    // A click on the left half of the book turns back.
+    const bookBox = await preview.locator('.fbk-holder').boundingBox();
+    if (!bookBox) throw new Error('the book is not shown');
+    await page.mouse.click(bookBox.x + bookBox.width * 0.2, bookBox.y + bookBox.height * 0.5);
+    await expect(preview.locator('.fbk-where')).toHaveText('Pages 2–3 of 4');
     await page.getByTestId('fbe-preview-close').click();
     // Exported, the book works on its own, without the network.
     const html = (await download(page, () => page.getByTestId('fbe-export').click())).toString();
@@ -1335,18 +1353,18 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
     await expect(page.getByTestId('dup-group')).toContainText('Identical files');
   },
   'archive-tool': async (page) => {
-    await page.getByRole('radio', { name: 'Make a ZIP' }).click();
+    await page.getByTestId('az-new').click();
     await chooseFiles(page, page.getByTestId('zip-add'), [
       { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Gallery notes\n') },
       { name: 'sample.png', mimeType: 'image/png', buffer: SAMPLE_PNG },
     ]);
-    const zip = await download(page, () => page.getByTestId('zip-make').click());
-    expect(Object.keys(unzipSync(new Uint8Array(zip)))).toEqual(['notes.txt', 'sample.png']);
-    await page.getByRole('radio', { name: 'Open an archive' }).click();
+    await page.getByTestId('az-save').click();
+    const zip = await download(page, () => page.getByTestId('az-save-go').click());
+    expect(Object.keys(unzipSync(new Uint8Array(zip))).sort()).toEqual(['notes.txt', 'sample.png']);
     await chooseFiles(page, page.getByTestId('zip-drop'), [{ name: 'archive.zip', mimeType: 'application/zip', buffer: zip }]);
-    await expect(page.getByTestId('zip-list').locator('li')).toHaveCount(2);
+    await expect(page.getByTestId('zip-list').locator('tbody tr')).toHaveCount(2);
     await page.getByRole('button', { name: 'notes.txt' }).click();
-    await expect(page.locator('.zip-preview-text')).toContainText('Gallery notes');
+    await expect(page.getByTestId('az-text')).toHaveValue('Gallery notes\n');
   },
   'csv-tools': async (page) => {
     await chooseFiles(page, page.getByTestId('csv-drop'), [
@@ -3934,6 +3952,7 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
   ...CHECKS_54,
   ...CHECKS_56,
   ...CHECKS_57,
+  ...CHECKS_58,
 };
 
 for (const entry of TOOLS) {
@@ -4001,6 +4020,28 @@ for (const entry of TOOLS) {
     expect(problems).toEqual([]);
   });
 }
+
+test('Notes keeps a database, a spreadsheet and slides in a note', async ({ page }) => {
+  const problems = watch(page);
+  const tool = await openTool(page, 'notes');
+  await notesRich(page, tool);
+  expect(problems).toEqual([]);
+});
+
+test('Motion Capture finds two cameras from a ChArUco board and prints the board', async ({ page }) => {
+  test.setTimeout(300_000);
+  const problems = watch(page);
+  const tool = await openTool(page, 'motion-capture');
+  await motionCaptureBoard(page, tool);
+  expect(problems).toEqual([]);
+});
+
+test('Archive Studio opens an encrypted 7z and saves 7z with a password, Zstandard, LZ4, ISO, CAB and RAR', async ({ page }) => {
+  const problems = watch(page);
+  const tool = await openTool(page, 'archive-tool');
+  await archiveFormats(page, tool);
+  expect(problems).toEqual([]);
+});
 
 test('Text Translator keeps the layout and subtitle times, through a stand-in translation server', async ({ page }) => {
   const problems = watch(page);

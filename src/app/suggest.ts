@@ -38,6 +38,9 @@ type Kind =
   | 'mermaid'
   | 'dot'
   | 'email'
+  | 'binder'
+  | 'dashboard'
+  | 'mocap'
   | 'text'
   | 'binary';
 
@@ -64,11 +67,14 @@ add('code', 'py rs go java c h cpp hpp cs rb php sh bash ps1 kt swift lua toml i
 add('certificate', 'pem crt cer der csr key p12 pfx');
 add('sqlite', 'db sqlite sqlite3 db3');
 add('model', 'stl obj ply glb gltf gcode gco nc ngc tap');
-add('archive', 'zip tar tgz gz bz2 tbz tbz2 7z rar xz txz cab iso');
+add('archive', 'zip tar tgz gz bz2 tbz tbz2 7z rar xz txz zst tzst cab iso');
 add('office', 'docx doc docm dot dotx odt rtf epub xlsx xls xlsm ods pptx ppt pptm pps ppsx pot potx odp pages numbers key hwp wps pub vsd vsdx odg xps oxps ps eps');
 add('mermaid', 'mmd mermaid');
 add('dot', 'dot gv');
-add('email', 'eml mht mhtml');
+add('email', 'eml emlx msg mbox mht mhtml');
+add('binder', 'obd obt bbinder');
+add('dashboard', 'bdash dash');
+add('mocap', 'bmocap');
 add('text', 'txt log text');
 
 const RULES: Record<Kind, readonly (readonly [string, string])[]> = {
@@ -133,6 +139,7 @@ const RULES: Record<Kind, readonly (readonly [string, string])[]> = {
     ['csv-tools', 'Merge, split, sort or clean it'],
     ['csv-to-json', 'Turn it into JSON'],
     ['table-converter', 'Turn it into a Markdown, HTML or SQL table'],
+    ['data-dashboards', 'Chart it on a dashboard'],
   ],
   xml: [
     ['xml-formatter', 'Format and check it'],
@@ -167,7 +174,7 @@ const RULES: Record<Kind, readonly (readonly [string, string])[]> = {
   sqlite: [['sqlite-browser', 'Browse and query the database']],
   model: [['model-viewer', 'View it in 3D']],
   archive: [
-    ['archive-tool', 'See and extract what is inside'],
+    ['archive-tool', 'Open it, change what is inside and save it'],
     ['file-converter', 'Turn it into a ZIP'],
   ],
   office: [
@@ -177,6 +184,7 @@ const RULES: Record<Kind, readonly (readonly [string, string])[]> = {
   mermaid: [['mermaid-editor', 'Draw the diagram']],
   dot: [['graphviz-viewer', 'Draw the graph']],
   email: [
+    ['email-studio', 'Read or edit the message'],
     ['file-converter', 'Turn it into a web page or PDF'],
     ['email-headers', 'Read the email’s headers'],
   ],
@@ -186,6 +194,9 @@ const RULES: Record<Kind, readonly (readonly [string, string])[]> = {
     ['text-cleaner', 'Clean it up'],
     ['translator', 'Translate it into another language'],
   ],
+  binder: [['binder', 'Open the binder and its sections']],
+  dashboard: [['data-dashboards', 'Open the dashboard']],
+  mocap: [['motion-capture', 'Open the capture session']],
   binary: [],
 };
 

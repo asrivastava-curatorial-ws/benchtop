@@ -2096,7 +2096,8 @@ mod tests {
         let response = net_tcp_probe(ProbeRequest {
             host: "127.0.0.1".into(),
             ports: vec![open_port, closed_port],
-            timeout_ms: Some(2_000),
+            // Windows answers a closed port only after retrying the connection for about two seconds.
+            timeout_ms: Some(if cfg!(windows) { 5_000 } else { 2_000 }),
         })
         .await
         .expect("probe");

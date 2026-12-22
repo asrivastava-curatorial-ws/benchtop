@@ -51,6 +51,42 @@ const EMBEDDED = {
     },
   ],
   wasmoon: [{ name: 'Lua (compiled into wasmoon, used by the Code Runner)', version: '5.4', license: 'MIT', repository: 'https://www.lua.org', file: 'lua-LICENSE.txt' }],
+  'libarchive.js': [
+    {
+      name: 'libarchive, zlib, bzip2, liblzma and OpenSSL libcrypto (compiled into libarchive.js, used by Archive Studio)',
+      version: 'libarchive 3.7.2',
+      license: 'BSD-2-Clause, Zlib, bzip2-1.0.6, public domain (liblzma), Apache-2.0 or OpenSSL (libcrypto)',
+      repository: 'https://github.com/libarchive/libarchive',
+      file: 'libarchive-js-NOTICE.txt',
+    },
+  ],
+  '@bokuweb/zstd-wasm': [
+    {
+      name: 'Zstandard (compiled into @bokuweb/zstd-wasm, used by Archive Studio to write .zst)',
+      version: 'as built into @bokuweb/zstd-wasm 0.0.28',
+      license: 'BSD-3-Clause',
+      repository: 'https://github.com/facebook/zstd',
+      file: 'zstd-LICENSE.txt',
+    },
+  ],
+  '@techstark/opencv-js': [
+    {
+      name: 'OpenCV (compiled into @techstark/opencv-js, used by Motion Capture for ChArUco board calibration)',
+      version: '5.0.0',
+      license: 'Apache-2.0',
+      repository: 'https://github.com/opencv/opencv',
+      file: 'opencv-NOTICE.txt',
+    },
+  ],
+  '@mediapipe/pose': [
+    {
+      name: 'MediaPipe Pose: script, WebAssembly, graph and BlazePose models (the licence text the package does not include)',
+      version: '0.5.1675469404',
+      license: 'Apache-2.0',
+      repository: 'https://github.com/google-ai-edge/mediapipe',
+      file: 'mediapipe-LICENSE.txt',
+    },
+  ],
   'libheif-js': [
     {
       name: 'libheif and libde265 (compiled into libheif-js)',

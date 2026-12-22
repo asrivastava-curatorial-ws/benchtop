@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Book, blankPage, emptyBook, exportHtml, normaliseBook, openProject, runtimeData, saveProject, unusedAssets } from '../../src/lib/flipbook';
-import { describeAction, findText, spreadOf } from '../../src/lib/flipbook-runtime.js';
+import { describeAction, findText, pageTurn, spreadOf, stiffPages } from '../../src/lib/flipbook-runtime.js';
 
 const png = (n: number) => ({ name: `page${n}.png`, type: 'image/png', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, n]) });
 
@@ -117,5 +117,36 @@ describe('flipbooks', () => {
     ]);
     expect(findText(['x'], '  ')).toEqual([]);
     expect(describeAction({ kind: 'page', page: 4 })).toBe('Go to page 4');
+  });
+
+  it('turn pages with the book’s effect unless a page has its own', () => {
+    const book = normaliseBook(
+      {
+        pages: [{}, { turn: 'cube' }, { turn: 'sideways' }, { turn: 'hard' }],
+        settings: { turn: 'fade' },
+      },
+      {},
+    );
+    expect(book.settings.turn).toBe('fade');
+    expect(book.pages.map((p) => p.turn)).toEqual([undefined, 'cube', undefined, 'hard']);
+    expect(normaliseBook({ settings: { turn: 'spin' } }, {}).settings.turn).toBe('curl');
+    const data = runtimeData(book, (id) => id);
+    expect(data.pages.map((p) => p.turn)).toEqual([undefined, 'cube', undefined, 'hard']);
+    expect([0, 1, 2, 3].map((r) => pageTurn(data.pages, data.settings, r))).toEqual(['fade', 'cube', 'fade', 'hard']);
+    expect(pageTurn([{}], {}, 0)).toBe('curl');
+  });
+
+  it('make both sides of a leaf stiff when its turn is hard', () => {
+    // Six pages with a cover: 0 | 1-2 | 3-4 | 5; leaves join 0-1, 2-3 and 4-5.  Page 3's turn is hard.
+    const effect = (r: number) => (r === 3 ? 'hard' : 'curl');
+    expect([...stiffPages(6, { cover: true }, true, effect)].sort()).toEqual([2, 3]);
+    // Without a cover: 0-1 | 2-3 | 4-5; leaves join 1-2 and 3-4.
+    expect([...stiffPages(6, { cover: false }, true, effect)].sort()).toEqual([]);
+    expect([...stiffPages(6, { cover: false }, true, (r) => (r === 4 ? 'hard' : 'curl'))].sort()).toEqual([3, 4]);
+    // One page at a time: the page before turns.
+    expect([...stiffPages(6, { cover: true }, false, effect)].sort()).toEqual([2]);
+    // Right to left, the book runs backwards: reading page 3 is book page 2.
+    expect([...stiffPages(6, { cover: true, rtl: true }, true, effect)].sort()).toEqual([2, 3]);
+    expect([...stiffPages(6, { hardCovers: true, cover: true }, true, () => 'curl')].sort()).toEqual([0, 5]);
   });
 });
