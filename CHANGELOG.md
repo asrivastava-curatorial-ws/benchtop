@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.8.1 (2026-12-22)
+
+Cameras on Linux.
+
+- **Motion Capture and Webcam & Microphone Tester: cameras on Linux.** The Linux web view (WebKitGTK) can give a camera another id between listing it and opening it: it finds cameras through the desktop's camera portal (PipeWire) when the portal answers in time and through Video4Linux when it does not. Start the cameras then failed, with "Video capture was requested but no device was found" in the terminal. Now:
+  - A camera whose id has changed is found again by its name and opened. When no id matches, the system's own choice is opened, with a note if that seems to be another camera.
+  - A camera that opens twice is closed again, with a note; if one of several cameras cannot be opened, the others still start.
+  - Errors say what happened and what to do (use refused, camera in use, camera not found) instead of "Unknown error".
+  - The recorder has List the cameras again, for a camera plugged in after it was opened.
+  - The tester opens the microphone separately, so the picture shows even without a microphone.
+  - WebKitGTK still prints "Unable to open pipewire remote. Error: Timeout was reached" when the portal is slow; Benchtop now carries on regardless.
+- **Releases:** the release kit also moves main to the released source, and it uses your own git name and e-mail for the commits (it stops if they are not set). scripts/mirror-models.py finds the IndicXlit model files again.
+
 ## 5.8.0 (2026-12-22)
 
 Databases, spreadsheets, slides and recordings inside notes, dashboards in the manner of Power BI, Office Binder files, an archive studio, motion capture from webcams, an e-mail file studio, a briefcase, and page turns of every kind in flipbooks: 631 tools.

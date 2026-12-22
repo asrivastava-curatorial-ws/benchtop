@@ -10,6 +10,7 @@ import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { parse as parseToml } from 'smol-toml';
 import type * as ThreeNS from 'three';
+import { type CameraChoice, cameraError, findCamera, listCameras, type OpenedCamera, openCamera, repeatedCameras } from '../../lib/camera';
 import { type BoardReport, type BoardSpec, boardProblem, DEFAULT_BOARD, DICTIONARIES, type Dictionary } from '../../lib/charuco';
 import type { BoardMessage, BoardRequest } from '../../lib/charuco.worker';
 import { errorMessage } from '../../lib/errors';
@@ -612,7 +613,7 @@ const SIZES = ['640x480', '1280x720', '1920x1080'] as const;
 
 function Recorder({ onDone, onClose }: { onDone: (sources: Source[]) => void; onClose: () => void }) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<CameraChoice[]>([]);
   const [size, setSize] = useState<(typeof SIZES)[number]>('1280x720');
   const [rate, setRate] = useState(30);
   const [sound, setSound] = useState(true);
@@ -630,18 +631,31 @@ function Recorder({ onDone, onClose }: { onDone: (sources: Source[]) => void; on
     audio.current = null;
   };
 
-  useEffect(() => {
-    void attempt(async () => {
+  const look = () =>
+    attempt(async () => {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('This system web view cannot use cameras.');
-      // Asking once lets the cameras' names show.
-      const probe = await navigator.mediaDevices.getUserMedia({ video: true });
-      for (const t of probe.getTracks()) t.stop();
-      const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      if (!streams.current.length) {
+        // Asking once lets the cameras' names show.
+        const probe = await navigator.mediaDevices.getUserMedia({ video: true }).catch((error: unknown) => {
+          throw cameraError(error);
+        });
+        for (const t of probe.getTracks()) t.stop();
+      }
+      const list = await listCameras(navigator.mediaDevices);
       setDevices(list);
-      setChosen(list.slice(0, 1).map((d) => d.deviceId));
+      setChosen((old) => {
+        const kept = old.filter((c) => findCamera(list, c));
+        return kept.length ? kept : list.slice(0, 1).map((d) => ({ id: d.deviceId, label: d.label }));
+      });
     });
+
+  useEffect(() => {
+    void look();
     return stopAll;
   }, []);
+
+  // Ids can change under some web views (see lib/camera), so a choice is matched to the list by id, then by name.
+  const chosenIds = chosen.map((c) => findCamera(devices, c)?.deviceId ?? c.id);
 
   useEffect(() => {
     if (since === null) return;
@@ -652,15 +666,33 @@ function Recorder({ onDone, onClose }: { onDone: (sources: Source[]) => void; on
   const start = () =>
     attempt(async () => {
       stopAll();
+      setLive([]);
       const [w, h] = size.split('x').map(Number);
-      const opened: { id: string; label: string; stream: MediaStream }[] = [];
-      for (const id of chosen) {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: id }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: rate } } });
-        streams.current.push(stream);
-        opened.push({ id, label: devices.find((d) => d.deviceId === id)?.label || `Camera ${opened.length + 1}`, stream });
+      const opened: (OpenedCamera & { asked: string })[] = [];
+      const failed: Error[] = [];
+      for (const choice of chosen) {
+        try {
+          const cam = await openCamera(navigator.mediaDevices, choice, { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: rate } });
+          opened.push({ ...cam, asked: choice.label ?? '' });
+        } catch (error) {
+          failed.push(cameraError(error, choice.label));
+        }
       }
+      if (!opened.length) throw failed[0] ?? new Error('Choose a camera first.');
+      const repeats = new Set(repeatedCameras(opened));
+      for (const i of repeats) for (const t of opened[i].stream.getTracks()) t.stop();
+      const kept = opened.filter((_, i) => !repeats.has(i));
+      streams.current = kept.map((c) => c.stream);
+      const notes = [
+        ...failed.map((e) => e.message),
+        ...kept.filter((c) => !c.same).map((c) => `Asked for “${c.asked}”, but the system opened “${c.label}”.`),
+        ...[...repeats].map(
+          (i) => `“${opened[i].label || opened[i].asked}” opened twice, so the repeat was closed: the system could not tell the cameras apart this time. Start the cameras again to retry.`,
+        ),
+      ];
+      if (notes.length) notify(notes.join(' '), failed.length ? 'error' : 'info');
       if (sound) audio.current = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null);
-      setLive(opened);
+      setLive(kept.map((c, i) => ({ id: `${i}:${c.id}`, label: c.label || `Camera ${i + 1}`, stream: c.stream })));
     });
 
   const record = () =>
@@ -732,17 +764,23 @@ function Recorder({ onDone, onClose }: { onDone: (sources: Source[]) => void; on
       {!devices.length && <p class="tone-muted">Looking for cameras…</p>}
       <fieldset class="mc-cams" disabled={since !== null}>
         <legend>Cameras (up to four)</legend>
-        {devices.map((d, i) => (
-          <label key={d.deviceId || i} class="mc-check">
-            <input
-              type="checkbox"
-              checked={chosen.includes(d.deviceId)}
-              disabled={!chosen.includes(d.deviceId) && chosen.length >= 4}
-              onChange={(e) => setChosen(e.currentTarget.checked ? [...chosen, d.deviceId] : chosen.filter((x) => x !== d.deviceId))}
-            />{' '}
-            {d.label || `Camera ${i + 1}`}
-          </label>
-        ))}
+        {devices.map((d, i) => {
+          const on = chosenIds.includes(d.deviceId);
+          return (
+            <label key={d.deviceId || i} class="mc-check">
+              <input
+                type="checkbox"
+                checked={on}
+                disabled={!on && chosen.length >= 4}
+                onChange={(e) => setChosen(e.currentTarget.checked ? [...chosen, { id: d.deviceId, label: d.label }] : chosen.filter((_, k) => chosenIds[k] !== d.deviceId))}
+              />{' '}
+              {d.label || `Camera ${i + 1}`}
+            </label>
+          );
+        })}
+        <button type="button" class="button button-quiet" onClick={() => void look()} data-testid="mc-list-cams">
+          List the cameras again
+        </button>
       </fieldset>
       <div class="mc-row">
         <label class="mc-field">

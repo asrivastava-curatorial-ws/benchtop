@@ -13,7 +13,7 @@ import { TOOLS } from '../../src/tools/registry';
 import { CHECKS_54 } from './checks-54';
 import { CHECKS_56 } from './checks-56';
 import { CHECKS_57 } from './checks-57';
-import { archiveFormats, CHECKS_58, motionCaptureBoard, notesRich } from './checks-58';
+import { archiveFormats, CHECKS_58, camerasWithChangingIds, flippingCameras, motionCaptureBoard, notesRich } from './checks-58';
 
 const SAMPLE_PNG = readFileSync(new URL('./fixtures/sample.png', import.meta.url));
 /** A 64 x 48 JPEG with camera details, GPS coordinates, XMP and a comment (made with Pillow). */
@@ -4033,6 +4033,14 @@ test('Motion Capture finds two cameras from a ChArUco board and prints the board
   const problems = watch(page);
   const tool = await openTool(page, 'motion-capture');
   await motionCaptureBoard(page, tool);
+  expect(problems).toEqual([]);
+});
+
+test('Cameras open when their ids change between listing and opening, as on Linux (WebKitGTK)', async ({ page }) => {
+  await page.addInitScript(flippingCameras);
+  const problems = watch(page);
+  const tool = await openTool(page, 'motion-capture');
+  await camerasWithChangingIds(page, tool);
   expect(problems).toEqual([]);
 });
 

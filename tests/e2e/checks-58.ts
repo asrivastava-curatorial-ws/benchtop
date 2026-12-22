@@ -286,3 +286,81 @@ export const CHECKS_58: Record<string, Check> = {
   'motion-capture': motionCapture,
   briefcase,
 };
+
+/**
+ * Stands in for the Linux web view's cameras (run with page.addInitScript). WebKitGTK lists a camera
+ * through the PipeWire camera portal and, when the portal is slow, opens it through Video4Linux under
+ * another id, so the id from the list is unknown by the time the camera is opened. No microphone.
+ */
+export function flippingCameras(): void {
+  let lists = 0;
+  const camera = (cam: { id: string; label: string }) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 240;
+    const g = canvas.getContext('2d');
+    let n = 0;
+    const draw = () => {
+      if (!g) return;
+      n += 40;
+      g.fillStyle = `hsl(${n % 360} 60% 50%)`;
+      g.fillRect(0, 0, 320, 240);
+    };
+    draw();
+    const timer = setInterval(draw, 100);
+    const stream = canvas.captureStream(10);
+    const track = stream.getVideoTracks()[0];
+    const settings = track.getSettings.bind(track);
+    const stop = track.stop.bind(track);
+    Object.defineProperty(track, 'label', { value: cam.label });
+    track.getSettings = () => ({ ...settings(), deviceId: cam.id });
+    track.stop = () => {
+      clearInterval(timer);
+      stop();
+    };
+    return stream;
+  };
+  const media = {
+    enumerateDevices: async () => {
+      const cam = lists++ === 0 ? { id: 'pw-cam', label: 'Test Webcam (V4L2)' } : { id: 'v4l-cam', label: 'default: Test Webcam' };
+      return [{ kind: 'videoinput', deviceId: cam.id, label: cam.label, groupId: 'g', toJSON: () => ({}) }];
+    },
+    getUserMedia: async (wanted: MediaStreamConstraints) => {
+      if (!wanted.video) throw new DOMException('No microphone here.', 'NotFoundError');
+      const id = typeof wanted.video === 'object' ? (wanted.video.deviceId as ConstrainDOMStringParameters | undefined) : undefined;
+      // WebKit rejects with an OverconstrainedError that is not an Error.
+      if (id?.exact && id.exact !== 'v4l-cam') throw { name: 'OverconstrainedError', message: 'Invalid constraint', constraint: 'deviceId' };
+      return camera({ id: 'v4l-cam', label: 'default: Test Webcam' });
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  Object.defineProperty(navigator, 'mediaDevices', { value: media, configurable: true });
+}
+
+/** Motion Capture's recorder and the camera test open a camera whose id changed after it was listed. */
+export const camerasWithChangingIds: Check = async (page, tool) => {
+  await tool.getByTestId('mc-open-recorder').click();
+  const rec = tool.getByTestId('mc-recorder');
+  await expect(rec.getByRole('checkbox', { name: 'Test Webcam (V4L2)' })).toBeChecked();
+  await rec.getByTestId('mc-start-cams').click();
+  const video = rec.locator('.mc-live video');
+  await expect(video).toHaveCount(1);
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 10_000 }).toBe(320);
+  await expect(rec.getByTestId('mc-record')).toBeEnabled();
+  await expect(page.locator('.toast-error')).toHaveCount(0);
+  // Listed again, the camera has its new id and is still the one ticked.
+  await rec.getByTestId('mc-list-cams').click();
+  await expect(rec.getByRole('checkbox', { name: 'default: Test Webcam' })).toBeChecked();
+
+  await page.goto('./#/tool/camera-test');
+  const test = page.getByTestId('camera-test');
+  await test.getByTestId('cam-start').click();
+  await expect(test).toContainText('320 × 240');
+  await expect(test).toContainText('Microphone: No microphone here.');
+  // Choose the camera by the id the list gave, which no longer opens it.
+  await test.getByLabel('Camera').selectOption({ label: 'default: Test Webcam' });
+  await test.getByTestId('cam-start').click();
+  await expect(test).toContainText('320 × 240 at');
+  await expect(test).not.toContainText('Invalid constraint');
+};
