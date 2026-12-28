@@ -411,7 +411,7 @@ describe('pages', () => {
   const p = newPage({ file: 'f', width: 1000, height: 1400 });
   it('turn with all that lies on them', () => {
     const w = { ...p, wipes: [{ x: 0.1, y: 0.2, w: 0.3, h: 0.1 }] };
-    let t = w;
+    let t: typeof p = w;
     for (let i = 0; i < 4; i++) t = turned(t, 1);
     expect(t.turn).toBe(0);
     for (const k of ['x', 'y', 'w', 'h'] as const) expect(t.wipes[0][k]).toBeCloseTo(w.wipes[0][k]);

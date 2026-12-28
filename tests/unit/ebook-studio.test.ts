@@ -213,7 +213,12 @@ describe('changing a book', () => {
     expect(headingsOf(more).length).toBe(5);
   });
   it('moves entries of the contents', () => {
-    const e = (title: string, ...inside: ReturnType<typeof e>[]): { title: string; href: string; inside: ReturnType<typeof e>[] } => ({ title, href: title, inside });
+    interface Entry {
+      title: string;
+      href: string;
+      inside: Entry[];
+    }
+    const e = (title: string, ...inside: Entry[]): Entry => ({ title, href: title, inside });
     const list = [e('A', e('A1'), e('A2'), e('A3')), e('B')];
     const shape = (l: readonly { title: string; inside: readonly unknown[] }[]): string => l.map((x) => `${x.title}${x.inside.length ? `(${shape(x.inside as typeof l)})` : ''}`).join(' ');
     expect(shape(moveEntry(list, [1], 'up').list)).toBe('B A(A1 A2 A3)');

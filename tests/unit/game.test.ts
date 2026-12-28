@@ -290,7 +290,7 @@ declare namespace Phaser {
 describe('the reference', () => {
   const at = join(mkdtempSync(join(tmpdir(), 'benchtop-docs-')), 'phaser.d.ts');
   writeFileSync(at, TYPES);
-  const file = phaserDocs(at, '4.0') as DocsFile;
+  const file = phaserDocs(at, '4.0') as unknown as DocsFile;
   const r = new Reference(file);
   const names = (text: string) => r.after(text)?.list.map((m) => m.name) ?? null;
 

@@ -244,7 +244,7 @@ describe('colours', () => {
       [0.2, 0.5, 0.9],
       [1, 1, 1],
     ] as const)
-      for (const [i, v] of same(...c).entries()) expect(v).toBeCloseTo(c[i], 6);
+      for (const [i, v] of same(c[0], c[1], c[2]).entries()) expect(v).toBeCloseTo(c[i], 6);
     const lum = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const f = (g: Partial<typeof GRADE>) => graded({ ...GRADE, ...g }, null);
     const mid = [0.45, 0.45, 0.45] as const;

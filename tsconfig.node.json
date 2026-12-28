@@ -20,5 +20,6 @@
     "noEmit": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["tests", "scripts", "src", "*.config.ts"]
+  "include": ["tests", "scripts", "src", "*.config.ts"],
+  "exclude": ["src/lib/game/starters"]
 }
