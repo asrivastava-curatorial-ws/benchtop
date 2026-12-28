@@ -176,7 +176,7 @@ fn server_settings_become_languagetool_arguments() {
         &config,
         Some(Path::new("/data/lt/server.properties")),
     );
-    let cp = Path::new("/data/lt/lib").join("*").display().to_string();
+    let cp = paths.lib().join("*").display().to_string();
     assert_eq!(
         args,
         [
