@@ -22,7 +22,8 @@ export const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "media-src 'self' data: blob:",
+  // http://127.0.0.1 is the app's own player for podcasts and large files (src-tauri/src/media.rs).
+  "media-src 'self' data: blob: http://127.0.0.1:*",
   // ipc: and http://ipc.localhost are how the desktop shell talks to its Rust side.
   "connect-src 'self' ipc: http://ipc.localhost data: blob:",
   "worker-src 'self' blob:",
@@ -172,6 +173,23 @@ function ocrAssets(): Plugin {
 }
 
 /**
+ * js-dos's emulators (DOSBox and DOSBox-X as WebAssembly, GPL-2.0) beside the page that runs them,
+ * public/dos/player.html: a program of its own, which the app shows in a frame and speaks to with messages.
+ */
+function dosEmulators(): Plugin {
+  const copy = () => {
+    const from = dirname(createRequire(import.meta.url).resolve('emulators/package.json'));
+    const to = fileURLToPath(new URL('public/dos/', import.meta.url));
+    for (const name of ['emulators.js', 'wdosbox.js', 'wdosbox.wasm', 'wdosbox-x.js', 'wdosbox-x.wasm', 'wlibzip.js', 'wlibzip.wasm']) {
+      const [source, target] = [join(from, 'dist', name), join(to, name)];
+      if (existsSync(target) && statSync(target).size === statSync(source).size && statSync(target).mtimeMs >= statSync(source).mtimeMs) continue;
+      copyFileSync(source, target);
+    }
+  };
+  return { name: 'benchtop:dos-emulators', config: () => void copy() };
+}
+
+/**
  * Copies the Code Runner's language runtimes from node_modules into
  * public/coderun, so they load offline from the app's own origin: Pyodide
  * (CPython compiled to WebAssembly, MPL-2.0), wasmoon (Lua 5.4, MIT) and
@@ -185,7 +203,11 @@ function codeRuntimes(): Plugin {
     // sql.js exports only its entry point, which sits beside the files wanted.
     const sqljs = dirname(require.resolve('sql.js'));
     const files: [string, string][] = [
-      ...['pyodide.js', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json'].map((name) => [join(pyodide, name), `public/coderun/pyodide/${name}`] as [string, string]),
+      ...['pyodide.js', 'pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json'].map(
+        (name) => [join(pyodide, name), `public/coderun/pyodide/${name}`] as [string, string],
+      ),
+      // fontTools (MIT), for the Font Studio: kept in the repository, as npm has no Python packages.
+      [fileURLToPath(new URL('vendor/python/fonttools-4.69.1-py3-none-any.whl', import.meta.url)), 'public/coderun/python/fonttools.whl'],
       [join(wasmoon, 'dist', 'index.js'), 'public/coderun/lua/wasmoon.js'],
       [join(wasmoon, 'dist', 'glue.wasm'), 'public/coderun/lua/glue.wasm'],
       [join(sqljs, 'sql-wasm.js'), 'public/coderun/sqljs/sql-wasm.js'],
@@ -310,7 +332,20 @@ function licenceNotices(): Plugin {
 
 export default defineConfig({
   base: './',
-  plugins: [preact(), ocrAssets(), codeRuntimes(), poseAssets(), opencvAssets(), svgjsFrame(), codeFrames(), contentSecurityPolicy(), workerSafeChunks(), licenceNotices(), bundledApps()],
+  plugins: [
+    preact(),
+    ocrAssets(),
+    codeRuntimes(),
+    dosEmulators(),
+    poseAssets(),
+    opencvAssets(),
+    svgjsFrame(),
+    codeFrames(),
+    contentSecurityPolicy(),
+    workerSafeChunks(),
+    licenceNotices(),
+    bundledApps(),
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

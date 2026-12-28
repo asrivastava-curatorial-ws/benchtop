@@ -1,0 +1,30 @@
+{
+  "seconds": 60,
+  "languages": [
+    { "id": "en", "name": "English" },
+    { "id": "hi", "name": "हिन्दी" },
+    { "id": "kn", "name": "ಕನ್ನಡ" }
+  ],
+  "words": {
+    "title": { "en": "Where does it belong?", "hi": "यह कहाँ जाएगा?", "kn": "ಇದು ಎಲ್ಲಿ ಸೇರಬೇಕು?" },
+    "begin": { "en": "Touch to begin", "hi": "शुरू करने के लिए छुएँ", "kn": "ಪ್ರಾರಂಭಿಸಲು ಸ್ಪರ್ಶಿಸಿ" },
+    "right": { "en": "Right: ", "hi": "सही: ", "kn": "ಸರಿ: " },
+    "again": { "en": "Touch to play again", "hi": "फिर से खेलने के लिए छुएँ", "kn": "ಮತ್ತೆ ಆಡಲು ಸ್ಪರ್ಶಿಸಿ" }
+  },
+  "boxes": [
+    { "id": "paper", "colour": "#3f7cb5", "name": { "en": "Paper", "hi": "काग़ज़", "kn": "ಕಾಗದ" } },
+    { "id": "metal", "colour": "#7d8791", "name": { "en": "Metal", "hi": "धातु", "kn": "ಲೋಹ" } },
+    { "id": "glass", "colour": "#3b9b7a", "name": { "en": "Glass", "hi": "काँच", "kn": "ಗಾಜು" } },
+    { "id": "food", "colour": "#a86b32", "name": { "en": "Food", "hi": "खाना", "kn": "ಆಹಾರ" } }
+  ],
+  "things": [
+    { "picture": "newspaper", "box": "paper" },
+    { "picture": "carton", "box": "paper" },
+    { "picture": "tin", "box": "metal" },
+    { "picture": "spoon", "box": "metal" },
+    { "picture": "bottle", "box": "glass" },
+    { "picture": "jar", "box": "glass" },
+    { "picture": "apple", "box": "food" },
+    { "picture": "banana", "box": "food" }
+  ]
+}

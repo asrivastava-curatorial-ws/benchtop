@@ -414,3 +414,77 @@ fn speaks_with_piper_voices_and_whisper_hears_them() {
         );
     }
 }
+
+/// Every word gets its time.  With `words.wav` (speech put together from separate words) and
+/// `words.json` (where each word ends, in seconds) in the folder, the times are compared too.
+#[test]
+fn times_every_word() {
+    let Some(dir) = folder() else { return };
+    if !dir.join("whisper/encoder.onnx").is_file() {
+        return;
+    }
+    let mut engine = engine(&dir);
+    let mut sink = Vec::new();
+    let mut reply = Reply::new(&mut sink);
+    let models = SpeechModels {
+        encoder: dir.join("whisper/encoder.onnx"),
+        decoder: dir.join("whisper/decoder.onnx"),
+        tokens: dir.join("whisper/tokens.txt"),
+        vad: Some(dir.join("silero_vad.onnx")),
+    };
+    let mut hear = |name: &str| {
+        speech::transcribe(
+            &mut engine,
+            &models,
+            speech::Source::Path(dir.join(name)),
+            &json!({"words": true}),
+            &mut reply,
+        )
+        .expect("transcription")
+        .header
+    };
+    for name in ["0.wav", "words.wav"] {
+        if !dir.join(name).is_file() {
+            continue;
+        }
+        let said = hear(name);
+        let total = said["duration"].as_f64().unwrap();
+        let mut ends = Vec::new();
+        let mut last = 0.0;
+        for segment in said["segments"].as_array().unwrap() {
+            let words = segment["words"].as_array().unwrap();
+            let joined: Vec<&str> = words.iter().map(|w| w[0].as_str().unwrap()).collect();
+            assert_eq!(joined.join(" "), segment["text"].as_str().unwrap());
+            for w in words {
+                let (from, to) = (w[1].as_f64().unwrap(), w[2].as_f64().unwrap());
+                assert!(
+                    from >= last - 0.03 && to > from && to <= total + 0.05,
+                    "{w}"
+                );
+                assert!((0.0..=1.0).contains(&w[3].as_f64().unwrap()));
+                last = to;
+                ends.push(to);
+            }
+        }
+        assert!(ends.len() > 3);
+        let Ok(truth) = std::fs::read(dir.join("words.json")) else {
+            continue;
+        };
+        let truth: Vec<f64> = serde_json::from_slice(&truth).unwrap();
+        if name == "words.wav" && truth.len() == ends.len() {
+            let mut off: Vec<f64> = ends
+                .iter()
+                .zip(&truth)
+                .map(|(a, b)| (a - b).abs())
+                .collect();
+            off.sort_by(f64::total_cmp);
+            println!(
+                "half of {} words are within {:.3} s, nine in ten within {:.3} s",
+                off.len(),
+                off[off.len() / 2],
+                off[off.len() * 9 / 10]
+            );
+            assert!(off[off.len() / 2] < 0.08, "{off:?}");
+        }
+    }
+}

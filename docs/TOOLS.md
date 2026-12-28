@@ -2,7 +2,7 @@
 
 <!-- Generated from src/tools/registry.ts by tests/unit/docs.test.ts. Do not edit by hand. -->
 
-Benchtop has 631 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner and Map Maker work offline; their place search and street maps ask OpenStreetMap only when you use them, and OpenWeb Directory downloads its starter collection from GitHub only when you ask. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
+Benchtop has 648 tools. All of them work without a network connection except the 13 in Online checks, the API Client, Asset Finder, Web Page to PDF and Clock Check, which contact only the hosts you enter or the libraries you search, when you ask, and only in the desktop app; PDF Toolbox’s timestamp likewise sends a fingerprint of the PDF (never the file) to the timestamp server you choose. Trip Planner and Map Maker work offline; their place search and street maps ask OpenStreetMap only when you use them, and OpenWeb Directory downloads its starter collection from GitHub only when you ask. LAN Chat talks only to other Benchtop users on your local network. Video Dubbing and Text Translator translate through the translation server address you give them, usually one on this computer. The AI tools download their models and voices once, when you first choose one (or import them from a folder), and then work offline too.
 
 ## Format and minify
 
@@ -48,7 +48,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Table Converter | Turn CSV, TSV, spreadsheet pastes, Excel files, Markdown, HTML tables, JSON or SQL INSERTs into any of those, or ASCII and LaTeX tables. | Table converter, Excel to CSV, CSV to SQL, CSV to HTML |
 | Document to Text | Extract the text of PDF, Word, Excel, PowerPoint and OpenDocument files. | PDF to text, Word to text |
 | JSON to Code | Generate typed classes, schemas and tables from a JSON sample: C#, Java, Go, Python dataclasses or Pydantic, Rust, Kotlin, Swift, Dart, PHP, Zod, Mongoose, GraphQL, Protocol Buffers, and MySQL, PostgreSQL or SQLite tables with the rows inserted. | JSON to C#, JSON to Java, JSON to Go, JSON to Python, JSON to Zod Schema, JSON to Mongoose, JSON to MySQL, JSON to GraphQL, JSON to Protobuf |
-| XSLT Transformer | Apply an XSLT 1.0 stylesheet to XML and see the result. | XSLT transform |
+| XSLT Transformer | Apply an XSLT 1.0, 2.0 or 3.0 stylesheet to XML and see the result. The XML & JSON Studio has a debugger for it. | XSLT transform |
 | BBCode ↔ HTML | Convert forum BBCode to HTML and back, with a preview. | BBCode to HTML, HTML to BBCode |
 
 ## Query and validate
@@ -72,6 +72,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | JSON Schema Designer | Build a JSON Schema as a tree of fields with types, formats, limits and allowed values — or infer it from an example — and get the schema, a sample document and TypeScript types, and validate documents against it. | JSON Schema visual designer |
 | Visual SQL Query Builder | Pick a table, joins, columns, aggregates, filters, grouping and sorting from your schema and see the SQL and its results on an in-memory SQLite copy. | Visual SQL query builder |
 | JSON Graph | See a JSON or YAML document as a map of cards — objects and arrays joined by their keys — like JSON Crack: fold branches, search, pan, zoom, copy paths and save SVG. | JSON Crack |
+| XML & JSON Studio | Edit, check, draw, query, transform and map XML and JSON in one project: grids, XSD and JSON Schema diagrams, an XSLT debugger, XQuery, Schematron, data maps, SOAP requests, documentation, classes in code, and files of any size. | Liquid Studio (editors, data mapper, large files), Altova XMLSpy, MapForce and SchemaAgent (basic work), oXygen XML Editor (editing, checking, XSLT debugging), SoapUI (single requests), XML Schema documentation generators (xs3p, DocFlex), xsd.exe, xjc and quicktype (classes from schemas) |
 
 ## Encode and decode
 
@@ -199,6 +200,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Network Topology Editor | Place routers, switches, firewalls, Wi-Fi, servers, kiosks, cameras and controllers, link them, give them addresses, and check the plan for duplicates and devices stranded on the wrong subnet. Exports inventory CSV, Mermaid and SVG. | Network topology editor |
 | IP Geolocation (offline) | Find the country, region, city and network of IP addresses using a DB-IP or MaxMind .mmdb database you import — lookups never leave this computer. | IP location |
 | API Client | Build and send HTTP requests in collections and folders, as in Postman or Insomnia: environments and {{variables}}, Basic, Bearer, API key, Digest, OAuth 2.0 and AWS Signature auth, JSON, form, multipart, file and GraphQL bodies, pre-request and test scripts with the pm API, a collection runner with CSV or JSON data, history, cookies and code snippets. Imports Postman, Insomnia, OpenAPI, HAR and cURL; exports for Postman and Insomnia. Sends from the desktop app. | Postman, Insomnia, Bruno, Hoppscotch |
+| RSS Studio | Read feeds in one place, with folders, search, rules, whole articles and podcasts; join and filter feeds, make them from pages that have none or by hand, watch pages for changes, check feeds for mistakes, and serve them on your network. Turns articles into e-books, PDFs, newsletters and a news wall for a screen. | Feedly and Inoreader (reading, rules), NetNewsWire, Liferea and FreshRSS (local reading), W3C Feed Validator, RSS-Bridge and PolitePol (feeds from pages), Yahoo Pipes and Feed Informer (joining and filtering), Visualping and changedetection.io (watching pages), Calibre news download (articles as an e-book) |
 
 ## Online checks
 
@@ -289,6 +291,10 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Grammar Playground | Write a grammar in PEG (Peggy), W3C EBNF or ANTLR 4 and parse text with it straight away: parse tree, precise syntax errors and railroad diagrams of every rule. | Parser and grammar playground |
 | Git Simulator | Type git commands — commit, branch, switch, merge, rebase, cherry-pick, reset, revert, tag — in a safe sandbox and watch the commit graph change, with exercises. | Git history simulator |
 | Binary Structure Visualiser | Lay a Kaitai Struct description over a file's hex: every field coloured, clickable and named, with its offset, size and value. | Binary structure visualiser |
+| DOS Player (js-dos) | Runs DOS programs and games here in the window, without a network: open a .zip, a .jsdos bundle, an .exe or .com, or the image of a floppy, CD or hard disk. Every program has its place on a shelf with its own speed, screen, sound and memory, keeps what it saves, and can be taken away as a .jsdos bundle or a floppy. | js-dos (its emulators DOSBox and DOSBox-X; without the cloud), DOSBox front ends such as DOSBoxTurbo and Boxer (a shelf with settings for each program) |
+| DOS Workshop | Writes DOS programs in C, Pascal, BASIC and assembler: F9 builds them on this computer and runs them beside the text. Fifteen programs to begin with, a library for screen, mouse, sound and pictures, and the result as .EXE, .COM, floppy or .jsdos. It also changes finished programs: their texts, bytes and machine code. | Turbo C, Turbo Pascal, QBasic, DEBUG.EXE, NASM, HexEd.it |
+| DOSBox-X | The full DOS emulator in a window of its own, started from a list of setups: a folder as drive C, floppy, CD and hard disk images, Windows 3.1, 95 and 98, PC-98, 3dfx and rare sound cards, sharp letters for text programs. Desktop app. | DOSBox-X, D-Fend Reloaded and DBGL (setups for DOSBox) |
+| Game Studio | Make 2D games with Phaser 4 or 3: write them in JavaScript or TypeScript with completion from Phaser’s own reference, draw their scenes in Phaser Editor 3, run them beside the code, and give them away as one page or for a web server. Without the network. | Phaser, Phaser Editor 2D, Phaser Sandbox, Construct and GDevelop (2D games, in code) |
 
 ## CSS generators
 
@@ -357,7 +363,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | SVG Viewer | Preview SVG safely and see its size, viewBox and tidy source. | SVG Viewer |
 | SVG Background Remover | Remove the backdrop of an SVG without rasterising it. | SVG Background Remover |
 | Photo Metadata (EXIF) | See the camera, date and GPS location hidden in photos, and save a copy without them. |  |
-| QR Code Reader | Read QR codes from screenshots and photos, and see what Wi-Fi, contact or link details they hold. |  |
+| QR Code and Barcode Reader | Read QR codes and barcodes (EAN, UPC, Code 128, Code 39, Data Matrix, PDF417, Aztec and more) from screenshots and photos, several at once, and see what Wi-Fi, contact or link details they hold. |  |
 | CSS Sprite Generator | Combine icons into one sprite sheet and get the CSS class for each, at 1× or 2×. |  |
 | Image Watermark | Add a text watermark in a corner, the centre or repeated across the picture, with opacity and angle. | SnapOtter Watermark |
 | Meme and Caption Maker | Put top and bottom text on a picture, outlined on the picture or in caption bars. | SnapOtter Meme generator |
@@ -374,6 +380,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Paste Image | Paste a screenshot or copied picture and save it as PNG, JPEG, WebP or AVIF, or copy it as a data URL. | Paste-to-file sites |
 | Image Processing Pipeline | Chain OpenCV-style operations as a node graph — greyscale, blur, thresholds, Sobel and Canny edges, morphology, blends and blob counting — with a preview at every step. | Image processing pipeline, Rete.js |
 | Table from Picture | Read a photographed or scanned table with offline OCR and rebuild its rows and columns, ready to correct and save as CSV. | Tables from scans to CSV |
+| Image Studio | A complete picture editor: layers, masks, adjustment and filter layers, smart layers, 28 blend modes, effects such as shadows and bevels, brushes with pen pressure, healing, cloning, push and pull, selections, pen, text and shapes. Opens and saves PSD, opens camera files, records actions and runs them on many pictures, joins photos for more light or focus, and makes GIF and PNG films. | Adobe Photoshop (layers, masks, adjustments, retouching, actions), Affinity Photo, GIMP and Krita (painting, layers), Photopea and Pixlr, Paint.NET, Darktable and Lightroom (opening camera files, light and colour) |
 
 ## Mobile app design
 
@@ -439,6 +446,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | PDF Form Filler | Fill in PDF forms, or write text, ticks and dates anywhere on scanned and printed-style forms, in English or Hindi; can lock the answers. | Adobe Fill & Sign (filling), Smallpdf and iLovePDF form filling |
 | PDF Signer | Sign PDFs with a drawn, typed or scanned signature, and digitally with a .p12 or .pfx certificate (or a self-signed one made here). | Adobe Fill & Sign (signing), DocuSign-style self signing, Smallpdf eSign |
 | PDF Crop | Crop the margins of PDF pages, all or some, by millimetres or by finding the white space, optionally changing the paper size too. | Smallpdf and iLovePDF crop |
+| Scan Studio | Turns paper into clean documents: from a scanner, a phone, a camera or files, pages are found, straightened, flattened, cleaned and read (English and Hindi). Saves searchable PDF, PDF/A, TIFF, Word and pictures, both sides of a card on one sheet, and splits stacks at empty pages. | Adobe Scan, CamScanner and Microsoft Lens (pages from a phone or camera), NAPS2, VueScan and Simple Scan (scanning with a scanner), ScanTailor (straightening, splitting and cleaning book pages), ABBYY FineReader (searchable PDF, text to Word) |
 
 ## Documents and notes
 
@@ -476,6 +484,10 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | OpenWeb Directory | A web directory of your own: import bookmarks and link collections from any browser, bookmark manager or feed reader, browse them by category and section, search, tidy and prune them, and export them for browsers, Fraidycat, feed readers, spreadsheets or Markdown. Its starter collection of about 79,500 links is a separate download. | OpenWeb Directory |
 | Email Studio | Open, read and edit e-mail files: .eml, Apple Mail .emlx, Outlook .msg, .mbox mailboxes and winmail.dat. Change the people, subject, date and priority, the text (formatted, HTML or plain), the attachments and every header; see the route a message took and its SPF, DKIM and DMARC results. Saves .eml (also as a draft your mail program opens for editing), .msg, .mbox, HTML, PDF and text. | EML and MSG viewers, Outlook (opening .msg files), Mbox viewers, Winmail.dat openers, Email header analysers |
 | Binder | Keep Word documents, spreadsheets, presentations, PDFs, pictures and notes together as the sections of one binder, as Microsoft Office Binder did: add, reorder, rename, hide and edit sections (in the bundled Office Editor), print the whole binder as one PDF with page numbers running through, or unbind it. Opens and saves Office Binder files (.obd, .obt) and Benchtop binders (.bbinder). | Microsoft Office Binder, Unbind (Office XP and 2003) |
+| LanguageTool Server | Grammar, style and spelling checking in 31 languages with LanguageTool, as a server for this computer or your local network that LibreOffice, the LanguageTool browser extensions, editor plugins and other computers can use. Download only the languages you need; Benchtop finds or downloads Java, can start the server when you log in, and checks text itself too. Desktop app. | LanguageTool (self-hosted server), Grammarly (offline and open source, simple use) |
+| Form & Survey Studio | Forms, surveys and quizzes with conditions, limits and eleven languages. People answer on your network by QR code, on a tablet without any network, or on paper sheets that are read back from photographs. Answers come as charts, tables and comparisons, and go out as Excel, CSV or a report. | Google Forms, Microsoft Forms and Typeform (building forms, sharing them by address or QR code), LimeSurvey and SurveyMonkey (conditions, languages, charts and cross tables), FormScanner and ZipGrade (bubble sheets read from scans and photographs), KoboToolbox (answers without a network, brought in later) |
+| Ebook Studio | A shelf, a reader and an editor for e-books. Reads EPUB, Kindle books without copy protection, FictionBook and comics with notes, search and read-along; turns Word, OpenDocument, Markdown and web pages into books; edits pages, styles, contents and covers; finds and mends what shops would refuse; and gives books to e-readers on the network. | Calibre (a library, conversion to EPUB, a catalogue on the network), Sigil (editing EPUB: code and page view, contents, checks), Thorium Reader and Foliate (reading with notes and search), Vellum and Reedsy Studio (a manuscript into a book) |
+| Collection Studio | The catalogue of a library, a museum or both. Records for books, periodicals, maps and films, and for objects, instruments, exhibits, specimens and papers; books looked up by ISBN; lists brought in from Excel, MARC, RIS and BibTeX. Lending with due days, charges, requests and reminders; places and moves, stock-taking with a scanner or the camera, condition checks; labels, cards and accession registers; and a catalogue for visitors on your network or as a web page. | Koha, Evergreen and SLiMS (cataloguing, lending, a public catalogue; for one place and one desk, without a server), CollectiveAccess, PastPerfect and Omeka (objects, places, condition, loans to other museums, a public catalogue), MarcEdit (MARC 21 files, MARCXML and lines of text read, changed and written), Libib, LibraryThing and BookBuddy (books by ISBN, lending to friends) |
 
 ## Files and folders
 
@@ -551,6 +563,11 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Flash Player | Play old Flash SWF games, animations and e-learning with the bundled Ruffle emulator — offline, with networking switched off. | Ruffle Flash player |
 | Globe & 360 Studio | Make pictures and videos into 360° frames for spherical displays, globes and 360° players: panels placed and repeated round the globe, world maps, fisheye lenses and cubemaps, previewed on a 3D globe or from inside. Stitch dual-fisheye 360° camera footage, and make 3D from two cameras: side by side, top and bottom, anaglyph, 3D 360° and VR180. | Science On a Sphere content preparation, 360° stitching apps, Stereo 3D video makers |
 | Motion Capture | Capture a person’s movement in 3D from one to four webcams or videos, without markers or suits, as FreeMoCap does: MediaPipe finds the body in each picture; several cameras are worked out from a ChArUco board, from the person moving or from a FreeMoCap or Anipose calibration, and give real depth. Fills gaps, smooths, finds the centre of mass and exports BVH, GLB, CSV, NumPy, OpenSim TRC and JSON. | FreeMoCap, Anipose (body), Plask and Rokoko Video (markerless capture) |
+| Audiobook & Podcast Studio | Record or have a computer voice read a script, edit the sound by cutting words, clean and level it, check it, and publish audiobooks (Audible, M4B, DAISY, read-along EPUB), podcasts with their feed, and audio guides. Computer voices, transcripts and M4B need the desktop app. | Audacity (recording and editing speech), Descript (editing by text), Hindenburg Narrator, Auphonic (levelling), Spotify for Creators and Buzzsprout (making the feed), Headliner (audiograms), izi.TRAVEL (audio guides, self-hosted) |
+| Audio Studio | Records, edits and mixes on many tracks: cut without loss, fades, 22 effects that stay changeable, automation, buses and sends, noise removal, stretching and pitch, a spectrum view, instruments and drums with a piano roll and steps, MIDI files, and export with a loudness target. | Adobe Audition, Audacity, GarageBand (instruments, drums, mixing), Reaper and Ardour (multitrack editing, automation, buses), LMMS (piano roll, step sequencer), iZotope RX (clicks, clipping, noise, tone range) |
+| Video Studio | Edits films on many tracks: trim, slip, slide and close gaps, titles, 31 transitions, keyframes, masks, green screen, colour wheels, curves and LUTs, 24 effects, follow a moving spot, steady shaky shots, captions from speech, and MP4, WebM, ProRes or GIF export with a loudness target. | Adobe Premiere Pro (multi-track editing, keyframes, captions), DaVinci Resolve (colour wheels, curves, scopes, LUTs), Final Cut Pro and iMovie, CapCut and Filmora (titles, transitions, effects, captions from speech), Kdenlive and Shotcut, After Effects (keyframes, masks, following a spot) |
+| Storyboard Studio | From a script to an animatic. Writes scripts in Fountain with proper pages, draws panels with pens, tones and layers, or places figures and a camera in space; times them with camera moves, voices and music; keeps a shot list; and gives out sheets as PDF, films, slides, a web page for remarks, and time lines for other programs. | Storyboarder (drawing boards, timing them, its own files open here), Boords and StudioBinder (boards with notes, shot lists, sharing for remarks), Toon Boom Storyboard Pro (panels with layers, camera moves, animatics), Final Draft, Highland and Trelby (screenplays with pages, scenes and voices) |
+| Font Studio | Draws fonts and changes those that exist. Letters with points and curves, a brush, parts and anchors; accented letters put together by themselves; spacing and distances worked out from the shapes; ligatures, alternates and other rules, for Indian scripts too; checks; and files as TTF, OTF, WOFF2, a kit for websites and UFO. Makes a font from your handwriting on a printed sheet. | FontForge (drawing letters, spacing, distances, OpenType rules, TTF, OTF, WOFF2 and UFO), BirdFont and Glyphs Mini (drawing type with parts and anchors), Calligraphr (a font from handwriting on a printed sheet), Font Squirrel Webfont Generator (web fonts by script with their style sheet) |
 
 ## Recipe (CyberChef)
 
@@ -842,7 +859,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 
 ## Coverage of the original web tools
 
-999 web tools map onto Benchtop tools:
+1077 web tools map onto Benchtop tools:
 
 | Web tool | Benchtop tool |
 | --- | --- |
@@ -851,6 +868,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | 3-Phase Power Calculator | Power Converter (kW, kVA, Amps, hp) |
 | 360° stitching apps | Globe & 360 Studio |
 | 7-Zip (opening and making archives) | Archive Studio |
+| ABBYY FineReader (searchable PDF, text to Word) | Scan Studio |
 | abcjs editor | Sheet Music Writer |
 | Abstract syntax tree explorer | AST Explorer |
 | Acoustic treatment calculator | Acoustic Treatment |
@@ -861,17 +879,24 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Acrobat Reader comments | PDF Reader |
 | Add line numbers | Text Cleaner |
 | Adminer | Adminer Database Manager |
+| Adobe Audition | Audio Studio |
 | Adobe Fill & Sign (filling) | PDF Form Filler |
 | Adobe Fill & Sign (signing) | PDF Signer |
+| Adobe Photoshop (layers, masks, adjustments, retouching, actions) | Image Studio |
+| Adobe Premiere Pro (multi-track editing, keyframes, captions) | Video Studio |
+| Adobe Scan, CamScanner and Microsoft Lens (pages from a phone or camera) | Scan Studio |
 | Advanced IP Scanner | LAN Scanner |
 | Advanced Renamer | Bulk Rename |
 | AES encryption and decryption | AES Encryption |
+| Affinity Photo | Image Studio |
+| After Effects (keyframes, masks, following a spot) | Video Studio |
 | After Effects (simple motion) | Animation Studio (Theatre.js) |
 | AhaSlides | Live Quiz |
 | AI cost calculator | AI Cost & VRAM Calculator |
 | AI image metadata checker | AI Image Metadata Check |
 | AI tokenizer | Token Counter |
 | Aksharamukha | Text Translator |
+| Altova XMLSpy, MapForce and SchemaAgent (basic work) | XML & JSON Studio |
 | Analog Devices Filter Wizard | Filter Designer |
 | Android Asset Studio launcher icons | App Icon Maker |
 | Android Asset Studio nine-patch generator | Nine-patch Maker |
@@ -896,8 +921,11 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | ASCII to Text Converter | ASCII ↔ Text |
 | ASN lookup | IP Lookup |
 | AsyncAPI specification designer | AsyncAPI Designer |
+| Audacity | Audio Studio |
+| Audacity (recording and editing speech) | Audiobook & Podcast Studio |
 | Audio DSP filter designer | Audio DSP Filter Designer |
 | AudioMass | AudioMass Audio Editor |
+| Auphonic (levelling) | Audiobook & Podcast Studio |
 | Avery Design & Print | Certificates, Badges and Labels |
 | AVIF Converter | Image Converter |
 | Avro viewers | Parquet and Avro Viewer |
@@ -935,6 +963,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Binary structure visualiser | Binary Structure Visualiser |
 | Binary Translator | Binary ↔ Text |
 | BIP39 passphrase generator | BIP39 Mnemonic |
+| BirdFont and Glyphs Mini (drawing type with parts and anchors) | Font Studio |
 | bl.ocks.org | D3.js Editor |
 | BLAKE3 hash | Hash and HMAC |
 | Blob Generator | Blob Generator |
@@ -943,6 +972,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Blynk-style panels over serial | Instrument Panel |
 | Bookbinder | Booklet and Zine Imposer |
 | Booklet printing dialogs | Booklet and Zine Imposer |
+| Boords and StudioBinder (boards with notes, shot lists, sharing for remarks) | Storyboard Studio |
 | Bootstrap Build (Bootstrap 5 theme editor) | Bootstrap Theme Builder |
 | Bootstrap Code Editor | HTML Playground |
 | Border | Border |
@@ -959,11 +989,15 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Calcpad | Calcpad Worksheet |
 | Calculator apps | Scientific Calculator |
 | Calendar generator | Calendar Maker |
+| Calibre (a library, conversion to EPUB, a catalogue on the network) | Ebook Studio |
+| Calibre news download (articles as an e-book) | RSS Studio |
 | Call graph visualiser | Call Graph |
+| Calligraphr (a font from handwriting on a printed sheet) | Font Studio |
 | Cam design software (basic) | Cams, Geneva Drive and Gear Trains |
 | Camera lens calculator | Camera Lens Calculator |
 | Canva bulk create | Certificates, Badges and Labels |
 | Canva resumes | Resume Builder |
+| CapCut and Filmora (titles, transitions, effects, captions from speech) | Video Studio |
 | CapCut-style editor | OpenCut Video Editor |
 | Carbon | Code Screenshot |
 | CascadeStudio | JSCAD Playground |
@@ -996,6 +1030,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | CodeCogs Equation Editor | Equation Editor (LaTeX) |
 | CodePen (anime.js sketches) | anime.js Editor |
 | CodePen (D3 sketches) | D3.js Editor |
+| CollectiveAccess, PastPerfect and Omeka (objects, places, condition, loans to other museums, a public catalogue) | Collection Studio |
 | Color Blindness Simulator | Colour Blindness Simulator |
 | Color Contrast Checker | Contrast Checker |
 | Color name finders | Colour Names |
@@ -1005,6 +1040,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | ColorBrewer | Palette Library |
 | Compiler and assembly explorer | Compiler Explorer |
 | Connection String Builder | Config File Generator |
+| Construct and GDevelop (2D games, in code) | Game Studio |
 | Container image inspector | Container Image Inspector |
 | Control system designer | Control System Designer |
 | convertunits.com | Unit Converter |
@@ -1051,18 +1087,23 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Customer Acquisition Cost (CAC) Calculator | CAC Calculator |
 | CyberChef | Recipe |
 | Czkawka | Duplicate File Finder |
+| D-Fend Reloaded and DBGL (setups for DOSBox) | DOSBox-X |
+| Darktable and Lightroom (opening camera files, light and colour) | Image Studio |
 | Database ERD studio | ERD Studio |
 | Database migration designer | Migration Designer |
 | Database schema comparison | Database Schema Compare |
 | Datasheet library | Datasheet Library |
 | Date calculator | Date Calculator |
+| DaVinci Resolve (colour wheels, curves, scopes, LUTs) | Video Studio |
 | Days between dates | Date Calculator |
 | DB Browser for SQLite (browsing) | SQLite Browser |
 | dbdiagram.io (from SQL) | SQL to ER Diagram |
+| DEBUG.EXE | DOS Workshop |
 | DeepL | Text Translator |
 | Dependency vulnerability checker | Dependency Vulnerability Check |
 | Depth-of-field visualiser | Depth of Field |
 | Derivative calculator | Calculus Solver |
+| Descript (editing by text) | Audiobook & Podcast Studio |
 | Desmos (basic plotting) | Graphing Calculator |
 | Device information | Device Information |
 | Diff Checker | Diff Checker |
@@ -1091,6 +1132,8 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Domain availability checker | Domain WHOIS and Expiry |
 | Domain expiry checker | Domain WHOIS and Expiry |
 | Domain to IP | IP Lookup |
+| DOSBox front ends such as DOSBoxTurbo and Boxer (a shelf with settings for each program) | DOS Player (js-dos) |
+| DOSBox-X | DOSBox-X |
 | draw9patch | Nine-patch Maker |
 | drawSQL | SQL to ER Diagram |
 | Drik Panchang (daily panchang) | Kundli and Panchang |
@@ -1141,6 +1184,9 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Fault tree editor | Fault Tree Analysis |
 | Favicon Generator | Favicon and ICO |
 | fdupes | Duplicate File Finder |
+| Feedly and Inoreader (reading, rules) | RSS Studio |
+| Final Cut Pro and iMovie | Video Studio |
+| Final Draft, Highland and Trelby (screenplays with pages, scenes and voices) | Storyboard Studio |
 | Fing | LAN Scanner |
 | Finite automata designer | Finite Automata Designer |
 | Firewall rule visualiser | Firewall Rule Visualiser |
@@ -1151,7 +1197,10 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | FlipHTML5 reader | Flipbook Reader |
 | Fluid flow sandbox | Fluid Flow Sandbox |
 | FluidSIM (basic circuits) | Pneumatic and Hydraulic Circuits |
+| Font Squirrel Webfont Generator (web fonts by script with their style sheet) | Font Studio |
 | FontDrop | Font File Explorer |
+| FontForge (drawing letters, spacing, distances, OpenType rules, TTF, OTF, WOFF2 and UFO) | Font Studio |
+| FormScanner and ZipGrade (bubble sheets read from scans and photographs) | Form & Survey Studio |
 | Forward and inverse kinematics | Robot Arm Kinematics |
 | Four-bar linkage synthesiser | Four-bar Linkage Synthesis |
 | FreeConvert (documents, e-mails, PostScript, XPS, HEIC, tracing, archives) | File Converter |
@@ -1161,12 +1210,14 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | FTP test | Mail, FTP & SSH Server Test |
 | Gamepad test | Gamepad Tester |
 | gang-run and nesting calculators | Print Production Studio |
+| GarageBand (instruments, drums, mixing) | Audio Studio |
 | GD&T designer | GD&T Feature Control Frame |
 | GeoGebra (geometry basics) | Geometry Lab |
 | GeoGebra graphing (basic) | Graphing Calculator |
 | geojson.io | Map Viewer (GeoJSON, KML, GPX) |
 | Gerber and Excellon viewer | Gerber and Drill Viewer |
 | gImageReader | PDF Studio |
+| GIMP and Krita (painting, layers) | Image Studio |
 | Git history simulator | Git Simulator |
 | git mergetool | Git Workbench |
 | GitHub Actions Generator | Config File Generator |
@@ -1177,6 +1228,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | glogg / klogg | Log Viewer |
 | Google Docs, Sheets and Slides | Office Editor |
 | Google Fonts downloads | Asset Finder |
+| Google Forms, Microsoft Forms and Typeform (building forms, sharing them by address or QR code) | Form & Survey Studio |
 | Google HAR Analyzer | HAR Viewer |
 | Google Input Tools | Text Translator |
 | Google Keep | Notes |
@@ -1188,6 +1240,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Gradient Generator | Gradient Generator |
 | Gradient Image | Gradient Generator |
 | Grafana Dashboard Generator | Config File Generator |
+| Grammarly (offline and open source, simple use) | LanguageTool Server |
 | GrapesJS | GrapesJS Page Builder |
 | Graphite editor | Graphite Vector and Raster Editor |
 | GraphvizOnline | Graphviz (DOT) Viewer |
@@ -1202,14 +1255,17 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Hash Identifier | Hash Identifier |
 | Hash text | Hash and HMAC |
 | hashID | Hash Identifier |
+| Headliner (audiograms) | Audiobook & Podcast Studio |
 | Heat sink calculator | Heat Sink Calculator |
 | Heat transfer simulator | Heat Transfer Simulator |
 | Helm Chart Generator | Config File Generator |
 | Hex Decoder | Hex ↔ Text |
 | Hex to Decimal Converter | Number Base Converter |
+| HexEd.it | DOS Workshop |
 | HexEd.it (viewing) | Hex Viewer |
 | Heyzine | Flipbook Editor |
 | Heyzine viewer | Flipbook Reader |
+| Hindenburg Narrator | Audiobook & Podcast Studio |
 | Hoppscotch | API Client |
 | Hreflang Generator | Config File Generator |
 | HTML Encoder / Decoder | HTML Entities |
@@ -1260,6 +1316,8 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | ISO fits and tolerances explorer | ISO Fits and Tolerances |
 | Issuu flipbooks | Flipbook Editor |
 | Istio config generators | Config File Generator |
+| izi.TRAVEL (audio guides, self-hosted) | Audiobook & Podcast Studio |
+| iZotope RX (clicks, clipping, noise, tone range) | Audio Studio |
 | JavaScript encode and decode | JavaScript Minifier |
 | JavaScript Formatter | JavaScript Formatter |
 | JDoodle (offline) | Code Runner |
@@ -1267,6 +1325,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Jest Config Generator | Config File Generator |
 | Jmol | Molecule Viewer |
 | JS Paint | Paint |
+| js-dos (its emulators DOSBox and DOSBox-X; without the cloud) | DOS Player (js-dos) |
 | JSCAD | JSCAD Playground |
 | JSON Crack | JSON Graph |
 | JSON diff | Diff Checker |
@@ -1298,6 +1357,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | KaiOS Manifest Convertor | KaiOS Manifest Maker |
 | Kanban / Pomodoro | Kanban Board |
 | Karnaugh map solvers | Karnaugh Map Solver |
+| Kdenlive and Shotcut | Video Studio |
 | KDiff3 | Git Workbench |
 | Keccak-256 | Hash and HMAC |
 | Keyboard test | Keyboard Tester |
@@ -1308,6 +1368,8 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Kiri:Moto | STL Slicer |
 | KJots-style notes | Notebooks |
 | KML to GPX converters | Map Viewer (GeoJSON, KML, GPX) |
+| KoboToolbox (answers without a network, brought in later) | Form & Survey Studio |
+| Koha, Evergreen and SLiMS (cataloguing, lending, a public catalogue; for one place and one desk, without a server) | Collection Studio |
 | kube-linter | Kubernetes, Compose, Terraform and Dockerfile Checker |
 | kube-score | Kubernetes, Compose, Terraform and Dockerfile Checker |
 | Kubernetes topology designer | Kubernetes Topology |
@@ -1322,6 +1384,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Lambda Config Generator | Config File Generator |
 | LAN Speed Test | LAN Speed Test |
 | LANChat | LAN Chat |
+| LanguageTool (self-hosted server) | LanguageTool Server |
 | Laser beam propagation simulator | Laser Beam Propagation |
 | LaTeX to image converters | Equation Editor (LaTeX) |
 | Leap year checker | Dates & Times |
@@ -1329,12 +1392,16 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Legacy Hindi font converter | Kruti Dev ⇄ Unicode |
 | Lens assembly designer | Lens Assembly Designer |
 | LESS to CSS | SCSS and Less to CSS |
+| Libib, LibraryThing and BookBuddy (books by ISBN, lending to friends) | Collection Studio |
+| LimeSurvey and SurveyMonkey (conditions, languages, charts and cross tables) | Form & Survey Studio |
 | Limit calculator | Calculus Solver |
 | Linkage (David Rector) | Mechanism Simulator |
 | Linux package inspector | Linux Package Inspector |
+| Liquid Studio (editors, data mapper, large files) | XML & JSON Studio |
 | List converter | List Converter |
 | List randomizer | Random Generator |
 | llms.txt Generator | llms.txt Generator |
+| LMMS (piano roll, step sequencer) | Audio Studio |
 | lnav | Log Viewer |
 | Load Factor Calculator | Load and Energy Cost |
 | LogExpert | Log Viewer |
@@ -1348,6 +1415,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Mail server test | Mail, FTP & SSH Server Test |
 | Maker.js | Maker.js Playground |
 | mapshaper (viewing) | Map Viewer (GeoJSON, KML, GPX) |
+| MarcEdit (MARC 21 files, MARCXML and lines of text read, changed and written) | Collection Studio |
 | Markdown to HTML Converter | Markdown to HTML |
 | Marp | Slide Deck (reveal.js) |
 | Material Maker | Procedural Materials |
@@ -1407,9 +1475,12 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | n8n (file workflows) | Workflow Builder |
 | Name That Color | Colour Names |
 | Nano ID generator | UUID and ID Generator |
+| NAPS2, VueScan and Simple Scan (scanning with a scanner) | Scan Studio |
+| NASM | DOS Workshop |
 | NC Viewer | 3D Model and G-code Viewer |
 | ncdu | Disk Usage |
 | Netfabb Basic | 3D Model Toolbox |
+| NetNewsWire, Liferea and FreshRSS (local reading) | RSS Studio |
 | Network packet file inspector | Packet Capture Inspector |
 | Network topology editor | Network Topology Editor |
 | Nginx configuration designer | WireGuard Config Generator |
@@ -1482,9 +1553,11 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Optimisation workbench | Optimisation Workbench |
 | Outlook (opening .msg files) | Email Studio |
 | Outlook Safelink decoder | Link Unwrapper |
+| oXygen XML Editor (editing, checking, XSLT debugging) | XML & JSON Studio |
 | p5.js playground | p5.js Playground |
 | Package.json Generator | Config File Generator |
 | Paint 3D-style editor | 3D Paint |
+| Paint.NET | Image Studio |
 | Paintbrush | Paint |
 | Pandoc (Markdown export) | Markdown Editor |
 | Panel cut-list optimiser | Panel Cut List Optimiser |
@@ -1506,6 +1579,9 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | PeaZip | Archive Studio |
 | Percentage calculator | Percentage Calculator |
 | Petri net simulator | Petri Net Simulator |
+| Phaser | Game Studio |
+| Phaser Editor 2D | Game Studio |
+| Phaser Sandbox | Game Studio |
 | PhET (geometric optics, bending light, wave interference) | Optics Bench |
 | PhET (natural selection, gene expression) | Genetics Lab |
 | PhET (neuron, diffusion) | Biology Lab |
@@ -1514,6 +1590,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | PhET (wave interference, sound waves, gas properties, charges and fields, Faraday’s law, buoyancy, fluid pressure and flow) | Waves, Heat and Fields Lab |
 | Phone parser and formatter | Phone Number Parser |
 | PhotoJoiner | Image Stitcher |
+| Photopea and Pixlr | Image Studio |
 | Photoshop soft proofing and Convert to Profile | Print Production Studio |
 | PICSimLab (ESP32) | Circuit Simulator |
 | PID controller tuner / simulator | PID Tuner and Simulator |
@@ -1553,6 +1630,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | PWM signal designer | PWM Designer |
 | PX to REM Converter | PX ↔ REM |
 | python -m http.server | LAN File Sharing |
+| QBasic | DOS Workshop |
 | QR code generator | QR Code Generator |
 | Quizizz (live games) | Live Quiz |
 | Random number generator | Random Generator |
@@ -1563,6 +1641,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | RDAP lookup | Domain WHOIS and Expiry |
 | React Flow | Digital Twin Dashboard |
 | Reactive Resume | Resume Builder |
+| Reaper and Ardour (multitrack editing, automation, buses) | Audio Studio |
 | Recoll | Offline Search |
 | Redirect checker | Website Status |
 | Redirect link decoder | Link Unwrapper |
@@ -1587,12 +1666,14 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Room acoustics simulator | Room Acoustics |
 | ROT13 Encoder/Decoder | ROT13 and Caesar |
 | RSC Periodic Table | Periodic Table |
+| RSS-Bridge and PolitePol (feeds from pages) | RSS Studio |
 | RTTTL editors and players | Ringtone Composer |
 | Ruffle Flash player | Flash Player |
 | S3 Bucket Policy Generator | Config File Generator |
 | Saleae Logic (viewing exports) | Logic Analyser |
 | Saturated steam table | Steam Tables |
 | SBOM generator and viewer | SBOM Generator |
+| ScanTailor (straightening, splitting and cleaning book pages) | Scan Studio |
 | Schema.org Generator | Config File Generator |
 | Science On a Sphere content preparation | Globe & 360 Studio |
 | scipy.signal.butter | Filter Designer |
@@ -1618,6 +1699,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Shadcn Theme Generator | shadcn/ui Theme |
 | Shavian transliterators | IPA and Shavian |
 | Sheet-metal unfolding | Sheet Metal Flat Pattern |
+| Sigil (editing EPUB: code and page view, contents, checks) | Ebook Studio |
 | Signal processing workbench | Signal Processing Workbench |
 | SimulIDE | Circuit Simulator |
 | Sitemap XML Generator | Config File Generator |
@@ -1664,6 +1746,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | SnapOtter Video tools | Video Toolkit |
 | SnapOtter Watermark | Image Watermark |
 | SnapOtter ZIP tools | Archive Studio |
+| SoapUI (single requests) | XML & JSON Studio |
 | Social image resizers | Social Media Sizer |
 | Software licence compatibility | Licence Compatibility |
 | Sourcetree (browsing) | Git Workbench |
@@ -1676,6 +1759,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | SPF checker | Email DNS Check |
 | Spirax Sarco steam tables | Steam Tables |
 | Splitwise | Bill Splitter |
+| Spotify for Creators and Buzzsprout (making the feed) | Audiobook & Podcast Studio |
 | Spotlight | Offline Search |
 | Spreadsheets of picture credits | Asset Credits |
 | Spring visual designer | Spring Designer |
@@ -1696,6 +1780,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | Stirling PDF compare | PDF Compare |
 | Stirling PDF viewer and annotations | PDF Reader |
 | Storage speed test | Storage Speed Test |
+| Storyboarder (drawing boards, timing them, its own files open here) | Storyboard Studio |
 | StPageFlip | Flipbook Editor |
 | String obfuscator | String Obfuscator |
 | Strip HTML tags | Text Cleaner |
@@ -1739,6 +1824,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | The True Size Of (thetruesize.com) | Map Maker |
 | Theatre.js Studio | Animation Studio (Theatre.js) |
 | Thermodynamic cycle simulators | Engine and Power Cycles |
+| Thorium Reader and Foliate (reading with notes and search) | Ebook Studio |
 | Thread and fastener designer | Thread Profile Designer |
 | Three.js Editor | three.js Editor |
 | ThreeJSTreeGen | Tree Generator |
@@ -1754,6 +1840,7 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | TLS checker | SSL Certificate Checker |
 | Tolerance stack-up analyser | Tolerance Stack-up |
 | TOML to YAML | Data Format Converter |
+| Toon Boom Storyboard Pro (panels with layers, camera moves, animatics) | Storyboard Studio |
 | toPhonetics | IPA and Shavian |
 | Touch screen test | Touch & Stylus Tester |
 | Traefik Config Generator | Config File Generator |
@@ -1765,6 +1852,8 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | TripIt | Trip Planner |
 | Truss and frame analyser | Truss and Frame Analyser |
 | TSL Node Editor | TSL Node Editor |
+| Turbo C | DOS Workshop |
+| Turbo Pascal | DOS Workshop |
 | TXT lookup | DNS Lookup |
 | typescale.com | Type Scale |
 | Typing.com | Touch Typing Tutor |
@@ -1789,13 +1878,16 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | UTF-8 Decoder | UTF-8 Bytes |
 | Utopia fluid type calculator | Type Scale |
 | UUID & GUID Generator | UUID and ID Generator |
+| Vellum and Reedsy Studio (a manuscript into a book) | Ebook Studio |
 | Vibration spectrum analyser | Vibration Spectrum Analyser |
 | viewstl.com | 3D Model and G-code Viewer |
 | Visual regular expression debugger | Regex Debugger |
 | Visual SQL query builder | Visual SQL Query Builder |
+| Visualping and changedetection.io (watching pages) | RSS Studio |
 | Vite Config Generator | Config File Generator |
 | Voice recorder sites | Screen and Voice Recorder |
 | VRAM calculator | AI Cost & VRAM Calculator |
+| W3C Feed Validator | RSS Studio |
 | Wakamai Fondue | Font File Explorer |
 | WakeOnLAN apps | Wake-on-LAN |
 | wakeonlan command | Wake-on-LAN |
@@ -1839,9 +1931,12 @@ Benchtop has 631 tools. All of them work without a network connection except the
 | XMind (simple mind maps) | Notes |
 | XML diff | Diff Checker |
 | XML Formatter | XML Formatter |
+| XML Schema documentation generators (xs3p, DocFlex) | XML & JSON Studio |
 | XML to JSON | Data Format Converter |
 | XPath tester | XPath and CSS Selector Tester |
+| xsd.exe, xjc and quicktype (classes from schemas) | XML & JSON Studio |
 | XSLT transform | XSLT Transformer |
+| Yahoo Pipes and Feed Informer (joining and filtering) | RSS Studio |
 | YAML prettify | YAML Formatter |
 | YAML to JSON Converter | YAML ↔ JSON |
 | YAML to TOML | Data Format Converter |

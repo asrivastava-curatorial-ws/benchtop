@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:shop" xmlns:c="urn:common" targetNamespace="urn:shop" elementFormDefault="qualified">
+  <xs:import namespace="urn:common" schemaLocation="common.xsd"/>
+  <xs:element name="order" type="Order">
+    <xs:annotation>
+      <xs:documentation>One order from the museum shop.</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:complexType name="Order">
+    <xs:sequence>
+      <xs:element name="buyer" type="c:Person"/>
+      <xs:choice>
+        <xs:element name="pickup" type="xs:date"/>
+        <xs:element name="delivery" type="c:Address"/>
+      </xs:choice>
+      <xs:element ref="line" maxOccurs="unbounded"/>
+      <xs:element name="note" type="xs:string" minOccurs="0">
+        <xs:annotation><xs:documentation>Anything the packer should know.</xs:documentation></xs:annotation>
+      </xs:element>
+      <xs:element name="total" type="Money"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="status" default="new">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="new"/>
+          <xs:enumeration value="paid"/>
+          <xs:enumeration value="sent"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:element name="line">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="xs:token"/>
+        <xs:element name="quantity">
+          <xs:simpleType>
+            <xs:restriction base="xs:positiveInteger"><xs:maxInclusive value="20"/></xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="price" type="Money"/>
+        <xs:element name="tags" minOccurs="0">
+          <xs:simpleType><xs:list itemType="xs:NCName"/></xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="sku" type="Sku" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Money">
+    <xs:simpleContent>
+      <xs:extension base="Amount">
+        <xs:attribute name="currency" type="xs:NMTOKEN" default="INR"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="Amount">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Sku">
+    <xs:annotation><xs:documentation>Three letters, a dash and four digits.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Z]{3}-\d{4}"/></xs:restriction>
+  </xs:simpleType>
+</xs:schema>

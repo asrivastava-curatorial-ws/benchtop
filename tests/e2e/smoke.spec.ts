@@ -5,6 +5,7 @@
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { toBuffer } from 'bwip-js/node';
 import { strFromU8, unzipSync } from 'fflate';
 import { degrees, PDFDict, PDFDocument, PDFName, StandardFonts } from 'pdf-lib';
 import { CALC_CATEGORIES } from '../../src/calc/types';
@@ -14,6 +15,11 @@ import { CHECKS_54 } from './checks-54';
 import { CHECKS_56 } from './checks-56';
 import { CHECKS_57 } from './checks-57';
 import { archiveFormats, CHECKS_58, camerasWithChangingIds, flippingCameras, motionCaptureBoard, notesRich } from './checks-58';
+import { CHECKS_59, fakeLanguageToolDesktop, languagetoolDesktop } from './checks-59';
+import { CHECKS_60 } from './checks-60';
+import { CHECKS_61 } from './checks-61';
+import { CHECKS_510 } from './checks-510';
+import { CHECKS_511 } from './checks-511';
 
 const SAMPLE_PNG = readFileSync(new URL('./fixtures/sample.png', import.meta.url));
 /** A 64 x 48 JPEG with camera details, GPS coordinates, XMP and a comment (made with Pillow). */
@@ -783,6 +789,45 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
     await expect(page.getByTestId('qr-kind')).toContainText('Wi-Fi network');
     await expect(page.getByTestId('qr-kind')).toContainText('Benchtop Lab');
     await expect(page.getByTestId('code-output')).toContainText('WIFI:S:Benchtop Lab');
+    // Barcodes too, and several in one picture.
+    const codes: string[] = [];
+    for (const [bcid, text] of [
+      ['ean13', '9788172345679'],
+      ['code128', 'VITM-2026-0042'],
+    ])
+      codes.push((await toBuffer({ bcid, text, scale: 3, height: 14, paddingwidth: 12, paddingheight: 12, backgroundcolor: 'FFFFFF' })).toString('base64'));
+    const both = await page.evaluate(async (list) => {
+      const pictures = await Promise.all(
+        list.map(async (b) => {
+          const i = new Image();
+          i.src = `data:image/png;base64,${b}`;
+          await i.decode();
+          return i;
+        }),
+      );
+      const c = document.createElement('canvas');
+      [c.width, c.height] = [Math.max(...pictures.map((p) => p.width)) + 60, pictures.reduce((n, p) => n + p.height + 40, 40)];
+      const g = c.getContext('2d') as CanvasRenderingContext2D;
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      let y = 40;
+      for (const p of pictures) {
+        g.drawImage(p, 30, y);
+        y += p.height + 40;
+      }
+      return c.toDataURL('image/png').split(',')[1];
+    }, codes);
+    await page.reload();
+    const again = page.waitForEvent('filechooser');
+    await page.getByTestId('dropzone').click();
+    await (await again).setFiles({ name: 'two.png', mimeType: 'image/png', buffer: Buffer.from(both, 'base64') });
+    await expect(tool).toHaveAttribute('data-state', 'done', { timeout: 30_000 });
+    const list = tool.getByRole('combobox', { name: '2 codes' });
+    await expect(list.getByRole('option')).toHaveText([/^(EAN-13: 9788172345679|Code 128: VITM-2026-0042)$/, /^(EAN-13: 9788172345679|Code 128: VITM-2026-0042)$/]);
+    await list.selectOption({ label: 'EAN-13: 9788172345679' });
+    await expect(page.getByTestId('qr-kind')).toContainText('ISBN of a book');
+    await list.selectOption({ label: 'Code 128: VITM-2026-0042' });
+    await expect(page.getByTestId('code-output')).toContainText('VITM-2026-0042');
   },
   'css-sprite': async (page, tool) => {
     const chooser = page.waitForEvent('filechooser');
@@ -3953,6 +3998,11 @@ const CUSTOM_CHECKS: Record<string, (page: Page, tool: Locator) => Promise<void>
   ...CHECKS_56,
   ...CHECKS_57,
   ...CHECKS_58,
+  ...CHECKS_59,
+  ...CHECKS_510,
+  ...CHECKS_511,
+  ...CHECKS_60,
+  ...CHECKS_61,
 };
 
 for (const entry of TOOLS) {
@@ -4033,6 +4083,14 @@ test('Motion Capture finds two cameras from a ChArUco board and prints the board
   const problems = watch(page);
   const tool = await openTool(page, 'motion-capture');
   await motionCaptureBoard(page, tool);
+  expect(problems).toEqual([]);
+});
+
+test('LanguageTool Server installs languages, serves this computer and the network, and checks text (desktop app stand-in)', async ({ page }) => {
+  await page.addInitScript(fakeLanguageToolDesktop);
+  const problems = watch(page);
+  const tool = await openTool(page, 'languagetool');
+  await languagetoolDesktop(page, tool);
   expect(problems).toEqual([]);
 });
 

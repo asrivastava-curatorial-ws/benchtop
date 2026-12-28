@@ -1,0 +1,1312 @@
+{
+ "version": "6.8",
+ "repositories": [
+  "https://repo1.maven.org/maven2/",
+  "https://repo.maven.apache.org/maven2/"
+ ],
+ "mainClass": "org.languagetool.server.HTTPServer",
+ "javaVersion": 17,
+ "java": {
+  "version": "jdk-21.0.13+9",
+  "licence": "GPL-2.0-with-classpath-exception",
+  "downloads": {
+   "linux-x86_64": {
+    "file": "OpenJDK21U-jre_x64_linux_hotspot_21.0.13_9.tar.gz",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_linux_hotspot_21.0.13_9.tar.gz",
+    "size": 52181297,
+    "sha256": "a535a1df9c6284d9618872984e026ae0352d1f7e9e0605425c0e6114f47351dd",
+    "archive": "tar.gz"
+   },
+   "linux-aarch64": {
+    "file": "OpenJDK21U-jre_aarch64_linux_hotspot_21.0.13_9.tar.gz",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_aarch64_linux_hotspot_21.0.13_9.tar.gz",
+    "size": 51266660,
+    "sha256": "b1734db7ade49c3f6acc6ae06233b8c2dd90e3e2f00f67000ae1c972aaa64d8c",
+    "archive": "tar.gz"
+   },
+   "windows-x86_64": {
+    "file": "OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip",
+    "size": 49106397,
+    "sha256": "2332c0b4cff6bed722da3567c91d5e47568bcba863fa4945d0a8d6fc76158628",
+    "archive": "zip"
+   },
+   "macos-x86_64": {
+    "file": "OpenJDK21U-jre_x64_mac_hotspot_21.0.13_9.tar.gz",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_mac_hotspot_21.0.13_9.tar.gz",
+    "size": 41902098,
+    "sha256": "c909674b1c10c261b9a3fb7e9c0efebd303e33f88a4fe84be7135b5e2d711f89",
+    "archive": "tar.gz"
+   },
+   "macos-aarch64": {
+    "file": "OpenJDK21U-jre_aarch64_mac_hotspot_21.0.13_9.tar.gz",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_aarch64_mac_hotspot_21.0.13_9.tar.gz",
+    "size": 47935740,
+    "sha256": "225bab0a09491ef06835488cd942f5d2befa9a0410a2484f0c8bbcf7506ec09a",
+    "archive": "tar.gz"
+   }
+  }
+ },
+ "required": [
+  "ca",
+  "en",
+  "es",
+  "pt"
+ ],
+ "core": [
+  "at/favre/lib/bcrypt/0.10.2/bcrypt-0.10.2.jar",
+  "at/favre/lib/bytes/1.5.0/bytes-1.5.0.jar",
+  "ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar",
+  "ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar",
+  "co/elastic/logging/ecs-logging-core/1.3.2/ecs-logging-core-1.3.2.jar",
+  "co/elastic/logging/logback-ecs-encoder/1.3.2/logback-ecs-encoder-1.3.2.jar",
+  "com/carrotsearch/hppc/0.8.2/hppc-0.8.2.jar",
+  "com/fasterxml/jackson/core/jackson-annotations/2.18.0/jackson-annotations-2.18.0.jar",
+  "com/fasterxml/jackson/core/jackson-core/2.18.0/jackson-core-2.18.0.jar",
+  "com/fasterxml/jackson/core/jackson-databind/2.18.0/jackson-databind-2.18.0.jar",
+  "com/github/ben-manes/caffeine/caffeine/2.9.3/caffeine-2.9.3.jar",
+  "com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.jar",
+  "com/github/waffle/waffle-jna/3.3.0/waffle-jna-3.3.0.jar",
+  "com/gitlab/dumonts/hunspell/2.1.2/hunspell-2.1.2.jar",
+  "com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.jar",
+  "com/google/api/grpc/proto-google-common-protos/2.59.2/proto-google-common-protos-2.59.2.jar",
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+  "com/google/code/gson/gson/2.11.0/gson-2.11.0.jar",
+  "com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar",
+  "com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+  "com/google/guava/guava/33.5.0-jre/guava-33.5.0-jre.jar",
+  "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+  "com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+  "com/google/protobuf/protobuf-java/3.25.8/protobuf-java-3.25.8.jar",
+  "com/hankcs/aho-corasick-double-array-trie/1.2.2/aho-corasick-double-array-trie-1.2.2.jar",
+  "com/intellij/annotations/12.0/annotations-12.0.jar",
+  "com/nimbusds/nimbus-jose-jwt/9.37.4/nimbus-jose-jwt-9.37.4.jar",
+  "com/optimaize/languagedetector/language-detector/0.6/language-detector-0.6.jar",
+  "com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
+  "com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar",
+  "com/sun/xml/bind/jaxb-core/2.3.0.1/jaxb-core-2.3.0.1.jar",
+  "com/sun/xml/bind/jaxb-impl/2.3.3/jaxb-impl-2.3.3.jar",
+  "commons-cli/commons-cli/1.9.0/commons-cli-1.9.0.jar",
+  "commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.jar",
+  "commons-digester/commons-digester/2.1/commons-digester-2.1.jar",
+  "commons-logging/commons-logging/1.3.4/commons-logging-1.3.4.jar",
+  "commons-validator/commons-validator/1.9.0/commons-validator-1.9.0.jar",
+  "edu/washington/cs/knowitall/openregex/1.1.1/openregex-1.1.1.jar",
+  "io/github/java-diff-utils/java-diff-utils/4.12/java-diff-utils-4.12.jar",
+  "io/github/resilience4j/resilience4j-circuitbreaker/1.7.1/resilience4j-circuitbreaker-1.7.1.jar",
+  "io/github/resilience4j/resilience4j-core/1.7.1/resilience4j-core-1.7.1.jar",
+  "io/github/resilience4j/resilience4j-micrometer/1.7.1/resilience4j-micrometer-1.7.1.jar",
+  "io/grpc/grpc-api/1.75.0/grpc-api-1.75.0.jar",
+  "io/grpc/grpc-context/1.75.0/grpc-context-1.75.0.jar",
+  "io/grpc/grpc-core/1.75.0/grpc-core-1.75.0.jar",
+  "io/grpc/grpc-netty-shaded/1.75.0/grpc-netty-shaded-1.75.0.jar",
+  "io/grpc/grpc-protobuf/1.75.0/grpc-protobuf-1.75.0.jar",
+  "io/grpc/grpc-protobuf-lite/1.75.0/grpc-protobuf-lite-1.75.0.jar",
+  "io/grpc/grpc-stub/1.75.0/grpc-stub-1.75.0.jar",
+  "io/grpc/grpc-util/1.75.0/grpc-util-1.75.0.jar",
+  "io/lettuce/lettuce-core/7.2.0.RELEASE/lettuce-core-7.2.0.RELEASE.jar",
+  "io/micrometer/micrometer-core/1.7.12/micrometer-core-1.7.12.jar",
+  "io/micrometer/micrometer-registry-prometheus/1.7.12/micrometer-registry-prometheus-1.7.12.jar",
+  "io/netty/netty-buffer/4.2.5.Final/netty-buffer-4.2.5.Final.jar",
+  "io/netty/netty-codec-base/4.2.5.Final/netty-codec-base-4.2.5.Final.jar",
+  "io/netty/netty-codec-dns/4.2.5.Final/netty-codec-dns-4.2.5.Final.jar",
+  "io/netty/netty-common/4.2.5.Final/netty-common-4.2.5.Final.jar",
+  "io/netty/netty-handler/4.2.5.Final/netty-handler-4.2.5.Final.jar",
+  "io/netty/netty-resolver/4.2.5.Final/netty-resolver-4.2.5.Final.jar",
+  "io/netty/netty-resolver-dns/4.2.5.Final/netty-resolver-dns-4.2.5.Final.jar",
+  "io/netty/netty-transport/4.2.5.Final/netty-transport-4.2.5.Final.jar",
+  "io/netty/netty-transport-native-unix-common/4.2.5.Final/netty-transport-native-unix-common-4.2.5.Final.jar",
+  "io/opentelemetry/opentelemetry-api/1.42.1/opentelemetry-api-1.42.1.jar",
+  "io/opentelemetry/opentelemetry-context/1.42.1/opentelemetry-context-1.42.1.jar",
+  "io/opentelemetry/opentelemetry-semconv/1.30.1-alpha/opentelemetry-semconv-1.30.1-alpha.jar",
+  "io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.jar",
+  "io/projectreactor/reactor-core/3.6.6/reactor-core-3.6.6.jar",
+  "io/prometheus/simpleclient/0.16.0/simpleclient-0.16.0.jar",
+  "io/prometheus/simpleclient_common/0.16.0/simpleclient_common-0.16.0.jar",
+  "io/prometheus/simpleclient_guava/0.16.0/simpleclient_guava-0.16.0.jar",
+  "io/prometheus/simpleclient_hotspot/0.16.0/simpleclient_hotspot-0.16.0.jar",
+  "io/prometheus/simpleclient_httpserver/0.16.0/simpleclient_httpserver-0.16.0.jar",
+  "io/prometheus/simpleclient_tracer_common/0.16.0/simpleclient_tracer_common-0.16.0.jar",
+  "io/prometheus/simpleclient_tracer_otel/0.16.0/simpleclient_tracer_otel-0.16.0.jar",
+  "io/prometheus/simpleclient_tracer_otel_agent/0.16.0/simpleclient_tracer_otel_agent-0.16.0.jar",
+  "io/vavr/vavr/0.10.2/vavr-0.10.2.jar",
+  "io/vavr/vavr-match/0.10.2/vavr-match-0.10.2.jar",
+  "it/unimi/dsi/fastutil-core/8.5.14/fastutil-core-8.5.14.jar",
+  "jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar",
+  "jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar",
+  "javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar",
+  "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+  "javax/measure/unit-api/1.0/unit-api-1.0.jar",
+  "javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar",
+  "net/arnx/jsonic/1.2.11/jsonic-1.2.11.jar",
+  "net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar",
+  "net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar",
+  "net/loomchild/segment/2.0.3/segment-2.0.3.jar",
+  "org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar",
+  "org/apache/commons/commons-pool2/2.12.0/commons-pool2-2.12.0.jar",
+  "org/apache/commons/commons-text/1.12.0/commons-text-1.12.0.jar",
+  "org/apache/lucene/lucene-backward-codecs/5.5.5/lucene-backward-codecs-5.5.5.jar",
+  "org/apache/lucene/lucene-core/5.5.5/lucene-core-5.5.5.jar",
+  "org/carrot2/morfologik-fsa/2.1.9/morfologik-fsa-2.1.9.jar",
+  "org/carrot2/morfologik-fsa-builders/2.1.9/morfologik-fsa-builders-2.1.9.jar",
+  "org/carrot2/morfologik-speller/2.1.9/morfologik-speller-2.1.9.jar",
+  "org/carrot2/morfologik-stemming/2.1.9/morfologik-stemming-2.1.9.jar",
+  "org/checkerframework/checker-qual/3.32.0/checker-qual-3.32.0.jar",
+  "org/codehaus/mojo/animal-sniffer-annotations/1.24/animal-sniffer-annotations-1.24.jar",
+  "org/eclipse/angus/angus-activation/2.0.2/angus-activation-2.0.2.jar",
+  "org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar",
+  "org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar",
+  "org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar",
+  "org/hdrhistogram/HdrHistogram/2.1.12/HdrHistogram-2.1.12.jar",
+  "org/json/json/20240303/json-20240303.jar",
+  "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+  "org/languagetool/languagetool-core/6.8/languagetool-core-6.8.jar",
+  "org/languagetool/languagetool-gui-commons/6.8/languagetool-gui-commons-6.8.jar",
+  "org/languagetool/languagetool-server/6.8/languagetool-server-6.8.jar",
+  "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar",
+  "org/mariadb/jdbc/mariadb-java-client/3.4.1/mariadb-java-client-3.4.1.jar",
+  "org/mybatis/mybatis/3.5.16/mybatis-3.5.16.jar",
+  "org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+  "org/slf4j/jcl-over-slf4j/2.0.7/jcl-over-slf4j-2.0.7.jar",
+  "org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar",
+  "redis/clients/authentication/redis-authx-core/0.1.1-beta2/redis-authx-core-0.1.1-beta2.jar",
+  "tech/units/indriya/1.3/indriya-1.3.jar",
+  "tech/uom/lib/uom-lib-common/1.1/uom-lib-common-1.1.jar"
+ ],
+ "languages": [
+  {
+   "code": "ar",
+   "name": "Arabic",
+   "variants": [],
+   "variantNames": {},
+   "files": [
+    "org/languagetool/language-ar/6.8/language-ar-6.8.jar"
+   ]
+  },
+  {
+   "code": "ast",
+   "name": "Asturian",
+   "variants": [
+    "ast-ES"
+   ],
+   "variantNames": {
+    "ast-ES": "Asturian"
+   },
+   "files": [
+    "org/languagetool/asturian-pos-dict/0.1/asturian-pos-dict-0.1.jar",
+    "org/languagetool/language-ast/6.8/language-ast-6.8.jar"
+   ]
+  },
+  {
+   "code": "be",
+   "name": "Belarusian",
+   "variants": [
+    "be-BY"
+   ],
+   "variantNames": {
+    "be-BY": "Belarusian"
+   },
+   "files": [
+    "io/github/belarus/linguistics.grammardb.spell.languagetool/1.0.2/linguistics.grammardb.spell.languagetool-1.0.2.jar",
+    "org/languagetool/language-be/6.8/language-be-6.8.jar"
+   ]
+  },
+  {
+   "code": "br",
+   "name": "Breton",
+   "variants": [
+    "br-FR"
+   ],
+   "variantNames": {
+    "br-FR": "Breton"
+   },
+   "files": [
+    "org/languagetool/language-br/6.8/language-br-6.8.jar"
+   ]
+  },
+  {
+   "code": "ca",
+   "name": "Catalan",
+   "variants": [
+    "ca-ES",
+    "ca-ES-balear",
+    "ca-ES-valencia"
+   ],
+   "variantNames": {
+    "ca-ES": "Catalan",
+    "ca-ES-valencia": "Catalan (Valencian)",
+    "ca-ES-balear": "Catalan (Balearic)"
+   },
+   "files": [
+    "org/languagetool/language-ca/6.8/language-ca-6.8.jar",
+    "org/softcatala/catalan-pos-dict/3.3/catalan-pos-dict-3.3.jar"
+   ]
+  },
+  {
+   "code": "crh",
+   "name": "Crimean Tatar",
+   "variants": [
+    "crh-UA"
+   ],
+   "variantNames": {
+    "crh-UA": "Crimean Tatar"
+   },
+   "files": [
+    "org/languagetool/language-crh/6.8/language-crh-6.8.jar",
+    "org/qirimca/nlp/morfologik-crh-lt/1.0.1/morfologik-crh-lt-1.0.1.jar"
+   ]
+  },
+  {
+   "code": "da",
+   "name": "Danish",
+   "variants": [
+    "da-DK"
+   ],
+   "variantNames": {
+    "da-DK": "Danish"
+   },
+   "files": [
+    "org/languagetool/language-da/6.8/language-da-6.8.jar"
+   ]
+  },
+  {
+   "code": "de",
+   "name": "German",
+   "variants": [
+    "de-AT",
+    "de-CH",
+    "de-DE",
+    "de-LU"
+   ],
+   "variantNames": {
+    "de-DE": "German (Germany)",
+    "de-AT": "German (Austria)",
+    "de-CH": "German (Swiss)",
+    "de-LU": "German"
+   },
+   "files": [
+    "de/danielnaber/german-pos-dict/1.2.4/german-pos-dict-1.2.4.jar",
+    "de/danielnaber/jwordsplitter/4.7/jwordsplitter-4.7.jar",
+    "org/languagetool/language-de/6.8/language-de-6.8.jar"
+   ]
+  },
+  {
+   "code": "el",
+   "name": "Greek",
+   "variants": [
+    "el-GR"
+   ],
+   "variantNames": {
+    "el-GR": "Greek"
+   },
+   "files": [
+    "org/ioperm/morphology-el/1.0.0/morphology-el-1.0.0.jar",
+    "org/languagetool/language-el/6.8/language-el-6.8.jar"
+   ]
+  },
+  {
+   "code": "en",
+   "name": "English",
+   "variants": [
+    "en-AU",
+    "en-CA",
+    "en-GB",
+    "en-NZ",
+    "en-US",
+    "en-ZA"
+   ],
+   "variantNames": {
+    "en-US": "English (US)",
+    "en-GB": "English (GB)",
+    "en-AU": "English (Australian)",
+    "en-CA": "English (Canadian)",
+    "en-NZ": "English (New Zealand)",
+    "en-ZA": "English (South African)"
+   },
+   "files": [
+    "edu/washington/cs/knowitall/opennlp-chunk-models/1.5/opennlp-chunk-models-1.5.jar",
+    "edu/washington/cs/knowitall/opennlp-postag-models/1.5/opennlp-postag-models-1.5.jar",
+    "edu/washington/cs/knowitall/opennlp-tokenize-models/1.5/opennlp-tokenize-models-1.5.jar",
+    "org/apache/opennlp/opennlp-tools/1.9.4/opennlp-tools-1.9.4.jar",
+    "org/languagetool/english-pos-dict/0.6/english-pos-dict-0.6.jar",
+    "org/languagetool/language-en/6.8/language-en-6.8.jar"
+   ]
+  },
+  {
+   "code": "eo",
+   "name": "Esperanto",
+   "variants": [],
+   "variantNames": {},
+   "files": [
+    "org/languagetool/language-eo/6.8/language-eo-6.8.jar"
+   ]
+  },
+  {
+   "code": "es",
+   "name": "Spanish",
+   "variants": [
+    "es-AR",
+    "es-ES"
+   ],
+   "variantNames": {
+    "es-AR": "Spanish (voseo)",
+    "es-ES": "Spanish"
+   },
+   "files": [
+    "org/languagetool/language-es/6.8/language-es-6.8.jar",
+    "org/softcatala/spanish-pos-dict/2.5/spanish-pos-dict-2.5.jar"
+   ]
+  },
+  {
+   "code": "fa",
+   "name": "Persian",
+   "variants": [
+    "fa-IR"
+   ],
+   "variantNames": {
+    "fa-IR": "Persian"
+   },
+   "files": [
+    "org/languagetool/language-fa/6.8/language-fa-6.8.jar"
+   ]
+  },
+  {
+   "code": "fr",
+   "name": "French",
+   "variants": [
+    "fr-BE",
+    "fr-CA",
+    "fr-CH",
+    "fr-FR"
+   ],
+   "variantNames": {
+    "fr-CA": "French (Canada)",
+    "fr-CH": "French (Switzerland)",
+    "fr-BE": "French (Belgium)",
+    "fr-FR": "French"
+   },
+   "files": [
+    "org/languagetool/french-pos-dict/0.7/french-pos-dict-0.7.jar",
+    "org/languagetool/language-fr/6.8/language-fr-6.8.jar"
+   ]
+  },
+  {
+   "code": "ga",
+   "name": "Irish",
+   "variants": [
+    "ga-IE"
+   ],
+   "variantNames": {
+    "ga-IE": "Irish"
+   },
+   "files": [
+    "io/github/jimregan/languagetool-ga-dicts/0.02/languagetool-ga-dicts-0.02.jar",
+    "org/languagetool/language-ga/6.8/language-ga-6.8.jar"
+   ]
+  },
+  {
+   "code": "gl",
+   "name": "Galician",
+   "variants": [
+    "gl-ES"
+   ],
+   "variantNames": {
+    "gl-ES": "Galician"
+   },
+   "files": [
+    "org/languagetool/language-gl/6.8/language-gl-6.8.jar"
+   ]
+  },
+  {
+   "code": "it",
+   "name": "Italian",
+   "variants": [
+    "it-IT"
+   ],
+   "variantNames": {
+    "it-IT": "Italian"
+   },
+   "files": [
+    "org/languagetool/language-it/6.8/language-it-6.8.jar"
+   ]
+  },
+  {
+   "code": "ja",
+   "name": "Japanese",
+   "variants": [
+    "ja-JP"
+   ],
+   "variantNames": {
+    "ja-JP": "Japanese"
+   },
+   "files": [
+    "com/github/lucene-gosen/lucene-gosen/6.2.1/lucene-gosen-6.2.1-ipadic.jar",
+    "com/ibm/icu/icu4j/77.1/icu4j-77.1.jar",
+    "org/languagetool/language-ja/6.8/language-ja-6.8.jar"
+   ]
+  },
+  {
+   "code": "km",
+   "name": "Khmer",
+   "variants": [
+    "km-KH"
+   ],
+   "variantNames": {
+    "km-KH": "Khmer"
+   },
+   "files": [
+    "org/languagetool/language-km/6.8/language-km-6.8.jar"
+   ]
+  },
+  {
+   "code": "nl",
+   "name": "Dutch",
+   "variants": [
+    "nl-BE",
+    "nl-NL"
+   ],
+   "variantNames": {
+    "nl-BE": "Dutch (Belgium)",
+    "nl-NL": "Dutch"
+   },
+   "files": [
+    "org/languagetool/dutch-pos-dict/0.1/dutch-pos-dict-0.1.jar",
+    "org/languagetool/language-nl/6.8/language-nl-6.8.jar"
+   ]
+  },
+  {
+   "code": "pl",
+   "name": "Polish",
+   "variants": [
+    "pl-PL"
+   ],
+   "variantNames": {
+    "pl-PL": "Polish"
+   },
+   "files": [
+    "org/languagetool/language-pl/6.8/language-pl-6.8.jar"
+   ]
+  },
+  {
+   "code": "pt",
+   "name": "Portuguese",
+   "variants": [
+    "pt-AO",
+    "pt-BR",
+    "pt-MZ",
+    "pt-PT"
+   ],
+   "variantNames": {
+    "pt-PT": "Portuguese (Portugal)",
+    "pt-BR": "Portuguese (Brazil)",
+    "pt-AO": "Portuguese (Angola preAO)",
+    "pt-MZ": "Portuguese (Moçambique preAO)"
+   },
+   "files": [
+    "org/languagetool/language-pt/6.8/language-pt-6.8.jar",
+    "org/languagetool/portuguese-pos-dict/1.2.0/portuguese-pos-dict-1.2.0.jar"
+   ]
+  },
+  {
+   "code": "ro",
+   "name": "Romanian",
+   "variants": [
+    "ro-RO"
+   ],
+   "variantNames": {
+    "ro-RO": "Romanian"
+   },
+   "files": [
+    "org/languagetool/language-ro/6.8/language-ro-6.8.jar"
+   ]
+  },
+  {
+   "code": "ru",
+   "name": "Russian",
+   "variants": [
+    "ru-RU"
+   ],
+   "variantNames": {
+    "ru-RU": "Russian"
+   },
+   "files": [
+    "org/languagetool/language-ru/6.8/language-ru-6.8.jar"
+   ]
+  },
+  {
+   "code": "sk",
+   "name": "Slovak",
+   "variants": [
+    "sk-SK"
+   ],
+   "variantNames": {
+    "sk-SK": "Slovak"
+   },
+   "files": [
+    "org/languagetool/language-sk/6.8/language-sk-6.8.jar"
+   ]
+  },
+  {
+   "code": "sl",
+   "name": "Slovenian",
+   "variants": [
+    "sl-SI"
+   ],
+   "variantNames": {
+    "sl-SI": "Slovenian"
+   },
+   "files": [
+    "org/languagetool/language-sl/6.8/language-sl-6.8.jar"
+   ]
+  },
+  {
+   "code": "sv",
+   "name": "Swedish",
+   "variants": [
+    "sv-SE"
+   ],
+   "variantNames": {
+    "sv-SE": "Swedish"
+   },
+   "files": [
+    "org/languagetool/language-sv/6.8/language-sv-6.8.jar"
+   ]
+  },
+  {
+   "code": "ta",
+   "name": "Tamil",
+   "variants": [
+    "ta-IN"
+   ],
+   "variantNames": {
+    "ta-IN": "Tamil"
+   },
+   "files": [
+    "org/languagetool/language-ta/6.8/language-ta-6.8.jar"
+   ]
+  },
+  {
+   "code": "tl",
+   "name": "Tagalog",
+   "variants": [
+    "tl-PH"
+   ],
+   "variantNames": {
+    "tl-PH": "Tagalog"
+   },
+   "files": [
+    "org/languagetool/language-tl/6.8/language-tl-6.8.jar"
+   ]
+  },
+  {
+   "code": "uk",
+   "name": "Ukrainian",
+   "variants": [
+    "uk-UA"
+   ],
+   "variantNames": {
+    "uk-UA": "Ukrainian"
+   },
+   "files": [
+    "org/languagetool/language-uk/6.8/language-uk-6.8.jar",
+    "ua/net/nlp/morfologik-ukrainian-lt/6.8.0/morfologik-ukrainian-lt-6.8.0.jar"
+   ]
+  },
+  {
+   "code": "zh",
+   "name": "Chinese",
+   "variants": [
+    "zh-CN"
+   ],
+   "variantNames": {
+    "zh-CN": "Chinese"
+   },
+   "files": [
+    "com/hankcs/hanlp/portable-1.8.2/hanlp-portable-1.8.2.jar",
+    "org/languagetool/language-zh/6.8/language-zh-6.8.jar"
+   ]
+  }
+ ],
+ "files": {
+  "at/favre/lib/bcrypt/0.10.2/bcrypt-0.10.2.jar": [
+   40575,
+   "0b1fb99db605955de904d8e61782a53dddbadd12619a0cf37dd88b5d14a61957"
+  ],
+  "at/favre/lib/bytes/1.5.0/bytes-1.5.0.jar": [
+   80919,
+   "b933631573148647943040d8d7496a64458b432610e6da2eb87ec3458814dee5"
+  ],
+  "ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar": [
+   308056,
+   "b2523f7b0dabf4386c81312f0371d267e3a9fbce409046f16b042bf68571ba4a"
+  ],
+  "ch/qos/logback/logback-core/1.5.21/logback-core-1.5.21.jar": [
+   639441,
+   "0825ac1fc5296369121e5423e397c52d125b0e3fae743cfc0d8e416159f14f44"
+  ],
+  "co/elastic/logging/ecs-logging-core/1.3.2/ecs-logging-core-1.3.2.jar": [
+   18426,
+   "5c07330c539c0445394d71673cf374fa220fd2bb38d1f4b4ac651d236f76c16d"
+  ],
+  "co/elastic/logging/logback-ecs-encoder/1.3.2/logback-ecs-encoder-1.3.2.jar": [
+   10765,
+   "c93248f3c344685956b450616ad47cdcdfff9612761b88931261ba51ff4381ca"
+  ],
+  "com/carrotsearch/hppc/0.8.2/hppc-0.8.2.jar": [
+   1179544,
+   "97e45d4e0106d98dd3e76d9610e0bd3895409bd1ab1ed189855b05af0571025e"
+  ],
+  "com/fasterxml/jackson/core/jackson-annotations/2.18.0/jackson-annotations-2.18.0.jar": [
+   79108,
+   "a09367d2eeb526873abf737ff754c5085f82073a382ee72c3bbe15412217671f"
+  ],
+  "com/fasterxml/jackson/core/jackson-core/2.18.0/jackson-core-2.18.0.jar": [
+   596823,
+   "215bbd7c8fd65be504cb92ff3aa1c4b790fc7b14cca72f4546aac4143c101bb5"
+  ],
+  "com/fasterxml/jackson/core/jackson-databind/2.18.0/jackson-databind-2.18.0.jar": [
+   1663219,
+   "2bf1927b7f3224683ed0157a1ec3b0ede75179da3e597d78c572d56ed00f9f3c"
+  ],
+  "com/github/ben-manes/caffeine/caffeine/2.9.3/caffeine-2.9.3.jar": [
+   912143,
+   "1e0a7bbef1dd791653143f3f05d0e489934bf5481e58a87c9e619cd46b68729b"
+  ],
+  "com/github/lucene-gosen/lucene-gosen/6.2.1/lucene-gosen-6.2.1-ipadic.jar": [
+   8314160,
+   "1e5cd3b8c26e73ac13ba56ef80c7edda711dd7b58c1f497a9876f79a8d5c2947"
+  ],
+  "com/github/stephenc/jcip/jcip-annotations/1.0-1/jcip-annotations-1.0-1.jar": [
+   4722,
+   "4fccff8382aafc589962c4edb262f6aa595e34f1e11e61057d1c6a96e8fc7323"
+  ],
+  "com/github/waffle/waffle-jna/3.3.0/waffle-jna-3.3.0.jar": [
+   71735,
+   "301cb389402618a0a8e7fb56c4b47e20f1f9c774f99a3d7272435bae2d323580"
+  ],
+  "com/gitlab/dumonts/hunspell/2.1.2/hunspell-2.1.2.jar": [
+   849577,
+   "973329ae3a43d35dacd618b93a5773a0a9210c8bf2b58a6b2d2a1e1c9f0389e9"
+  ],
+  "com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.jar": [
+   3120,
+   "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15"
+  ],
+  "com/google/api/grpc/proto-google-common-protos/2.59.2/proto-google-common-protos-2.59.2.jar": [
+   2713811,
+   "9407f50aef5d1cb12675c170fa64ee216023eefca49f8f5eac45124f23a6cb29"
+  ],
+  "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar": [
+   19936,
+   "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+  ],
+  "com/google/code/gson/gson/2.11.0/gson-2.11.0.jar": [
+   298435,
+   "57928d6e5a6edeb2abd3770a8f95ba44dce45f3b23b7a9dc2b309c581552a78b"
+  ],
+  "com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar": [
+   20389,
+   "a56e782b5b50811ac204073a355a21d915a2107fce13ec711331ad036f660fcc"
+  ],
+  "com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar": [
+   10763,
+   "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+  ],
+  "com/google/guava/guava/33.5.0-jre/guava-33.5.0-jre.jar": [
+   3017283,
+   "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7"
+  ],
+  "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": [
+   2199,
+   "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+  ],
+  "com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar": [
+   16762,
+   "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b"
+  ],
+  "com/google/protobuf/protobuf-java/3.25.8/protobuf-java-3.25.8.jar": [
+   1876626,
+   "72bdb32eb38cafb7dcd288262c29a34d57cba2e19101af9685155ba8c0a56008"
+  ],
+  "com/hankcs/aho-corasick-double-array-trie/1.2.2/aho-corasick-double-array-trie-1.2.2.jar": [
+   16929,
+   "cbc79badb1e3d18dd18fdb77850da17d4566371c955e5ae85654b770c6e17858"
+  ],
+  "com/hankcs/hanlp/portable-1.8.2/hanlp-portable-1.8.2.jar": [
+   8139979,
+   "f4e8e42211f62dc952a669329f43b78c72927690407b1ccea37448c76f843379"
+  ],
+  "com/ibm/icu/icu4j/77.1/icu4j-77.1.jar": [
+   14663227,
+   "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+  ],
+  "com/intellij/annotations/12.0/annotations-12.0.jar": [
+   20195,
+   "f8ab13b14be080fe2f617f90e55599760e4a1b4deeea5c595df63d0d6375ed6d"
+  ],
+  "com/nimbusds/nimbus-jose-jwt/9.37.4/nimbus-jose-jwt-9.37.4.jar": [
+   788181,
+   "8fcf4a978bbee7548e8dee6e0528bc85b0ffa84c0f8517c94dd29e590e459449"
+  ],
+  "com/optimaize/languagedetector/language-detector/0.6/language-detector-0.6.jar": [
+   1879128,
+   "f53ecc3d71da9ebc82edd10fb35638d32e8b9d849273dd717a021eca02f2278d"
+  ],
+  "com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar": [
+   68453,
+   "02156773e4ae9d048d14a56ad35d644bee9f1052a791d072df3ded3c656e6e1a"
+  ],
+  "com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar": [
+   25788,
+   "7fd6792361f4dd00f8c56af4a20cecc0066deea4a8f3dec38348af23fc2296ee"
+  ],
+  "com/sun/xml/bind/jaxb-core/2.3.0.1/jaxb-core-2.3.0.1.jar": [
+   254858,
+   "d2ecba63615f317a11fb55c6468f6a9480f6411c10951d9881bafd9a9a8d0467"
+  ],
+  "com/sun/xml/bind/jaxb-impl/2.3.3/jaxb-impl-2.3.3.jar": [
+   1133924,
+   "e5178d0c7948247f75a13c689bf36f4d5d4910a121f712aa3b20ae94377069d8"
+  ],
+  "commons-cli/commons-cli/1.9.0/commons-cli-1.9.0.jar": [
+   75479,
+   "d3d530d0f28fd0fbbffe2b0b338f70e8cb96f1605579e2e3abd4db29cac24e69"
+  ],
+  "commons-codec/commons-codec/1.17.1/commons-codec-1.17.1.jar": [
+   372687,
+   "f9f6cb103f2ddc3c99a9d80ada2ae7bf0685111fd6bffccb72033d1da4e6ff23"
+  ],
+  "commons-digester/commons-digester/2.1/commons-digester-2.1.jar": [
+   196768,
+   "e0b2b980a84fc6533c5ce291f1917b32c507f62bcad64198fff44368c2196a3d"
+  ],
+  "commons-logging/commons-logging/1.3.4/commons-logging-1.3.4.jar": [
+   73721,
+   "bc2dfe32f1ef06509e6a065144c1adf7b420eabf11a87f30bd127f8faa332016"
+  ],
+  "commons-validator/commons-validator/1.9.0/commons-validator-1.9.0.jar": [
+   201424,
+   "c3c14748e2d78db58df88808740711bd643b32c45ffa7b8a739f00fb467cd7d7"
+  ],
+  "de/danielnaber/german-pos-dict/1.2.4/german-pos-dict-1.2.4.jar": [
+   1517999,
+   "56f0b00adb704cbc1e86776b45f6890efe90685ab370a34b5b299593cdcaae22"
+  ],
+  "de/danielnaber/jwordsplitter/4.7/jwordsplitter-4.7.jar": [
+   184872,
+   "0435e604abe8b4a0b27f568db9349fbe0546df286bbe62f667c9fd9663df71b2"
+  ],
+  "edu/washington/cs/knowitall/opennlp-chunk-models/1.5/opennlp-chunk-models-1.5.jar": [
+   2563111,
+   "e7090de37093d2b91a0136f9e1e9cf60567bc27f72781cfdd083d86e342d7cb0"
+  ],
+  "edu/washington/cs/knowitall/opennlp-postag-models/1.5/opennlp-postag-models-1.5.jar": [
+   5699943,
+   "4d58462b891dbe478a8a68c8a93749af5bedd874af1974596a72f5667fffc8c9"
+  ],
+  "edu/washington/cs/knowitall/opennlp-tokenize-models/1.5/opennlp-tokenize-models-1.5.jar": [
+   442008,
+   "1c10141d547b9ae1de1238d5a9ec69db043289cd6f8caf0d7d2f14bbfcda9502"
+  ],
+  "edu/washington/cs/knowitall/openregex/1.1.1/openregex-1.1.1.jar": [
+   74839,
+   "33021c9cca70c6292d53ff7dac5d1832d422e986aba52ec998532a5f47f921f8"
+  ],
+  "io/github/belarus/linguistics.grammardb.spell.languagetool/1.0.2/linguistics.grammardb.spell.languagetool-1.0.2.jar": [
+   602074,
+   "1d1a55e905faa9740d648144cf05c4a460f0f26416d2ee01157bad0877be31c2"
+  ],
+  "io/github/java-diff-utils/java-diff-utils/4.12/java-diff-utils-4.12.jar": [
+   72305,
+   "9990a2039778f6b4cc94790141c2868864eacee0620c6c459451121a901cd5b5"
+  ],
+  "io/github/jimregan/languagetool-ga-dicts/0.02/languagetool-ga-dicts-0.02.jar": [
+   12876802,
+   "52a9ecb80eb72cbe1105ed68ce22d529eb6d5e830ff2d065cf99322bc5f795c0"
+  ],
+  "io/github/resilience4j/resilience4j-circuitbreaker/1.7.1/resilience4j-circuitbreaker-1.7.1.jar": [
+   76387,
+   "05ae08b684e6245b8d88bcb823dfd0a2994052098226bd1e614fb9828e5d13df"
+  ],
+  "io/github/resilience4j/resilience4j-core/1.7.1/resilience4j-core-1.7.1.jar": [
+   65716,
+   "3153a2c96c3e3b31122a7fa8ca8ea1ab0f305bf82d096c291b7416443fff6491"
+  ],
+  "io/github/resilience4j/resilience4j-micrometer/1.7.1/resilience4j-micrometer-1.7.1.jar": [
+   52784,
+   "71d9be0d10026f2223f2afba5b10d5d1a7b569c6433bbc1fd189ca8817d66d60"
+  ],
+  "io/grpc/grpc-api/1.75.0/grpc-api-1.75.0.jar": [
+   323413,
+   "7f309616691fa655d02512762049ed18bf4ab2b52ced424cab2f527d0bb8e3fc"
+  ],
+  "io/grpc/grpc-context/1.75.0/grpc-context-1.75.0.jar": [
+   293,
+   "7e1de7847ea621a9ec7cb988a8baa947748d0eaef94bfe457d04d9b57105079f"
+  ],
+  "io/grpc/grpc-core/1.75.0/grpc-core-1.75.0.jar": [
+   655917,
+   "f10cdbe558378494e4ffc6b1bb328b8a137f3201d46c8b24f0154eb9e51191a1"
+  ],
+  "io/grpc/grpc-netty-shaded/1.75.0/grpc-netty-shaded-1.75.0.jar": [
+   10573999,
+   "d33d47a9720a392512c4e4ceaa17a458a0e3ed6188d17e98d6c4faf0679374d7"
+  ],
+  "io/grpc/grpc-protobuf-lite/1.75.0/grpc-protobuf-lite-1.75.0.jar": [
+   7815,
+   "60fafc627aa04bcab328dcc9206f0e7aa71d95f1b612774a18272dfe7dc24cf1"
+  ],
+  "io/grpc/grpc-protobuf/1.75.0/grpc-protobuf-1.75.0.jar": [
+   5204,
+   "f52b53c349b0776815e437636dff3d3844e9b10cbb25be419a786bf3d6f20269"
+  ],
+  "io/grpc/grpc-stub/1.75.0/grpc-stub-1.75.0.jar": [
+   61041,
+   "dc98fe18654206948666e6657e13fe301ad0754751f28c6c10961e1e6c457997"
+  ],
+  "io/grpc/grpc-util/1.75.0/grpc-util-1.75.0.jar": [
+   98878,
+   "92b5a1195dad4cbd7c405b01cbd9fd2dbbd548d13d4cfabf9d2d6a37bad4cb81"
+  ],
+  "io/lettuce/lettuce-core/7.2.0.RELEASE/lettuce-core-7.2.0.RELEASE.jar": [
+   2371692,
+   "e9811eaa778865e2d8cf0407f520bb12434f76ab5c99ebb14c4384cd1c777433"
+  ],
+  "io/micrometer/micrometer-core/1.7.12/micrometer-core-1.7.12.jar": [
+   638374,
+   "e7137f16fdbb183bf6608403f604036fa53971ca8635947745e8080039ab0533"
+  ],
+  "io/micrometer/micrometer-registry-prometheus/1.7.12/micrometer-registry-prometheus-1.7.12.jar": [
+   37100,
+   "1fd64ca17b7ec6235dae4bb080283dcd7866e929189d82f5ba8a201e41ca9848"
+  ],
+  "io/netty/netty-buffer/4.2.5.Final/netty-buffer-4.2.5.Final.jar": [
+   372636,
+   "dd747c293bf682eafb2c39b1ef88661d03aed542d8408a69e78f7c06ce9bd57b"
+  ],
+  "io/netty/netty-codec-base/4.2.5.Final/netty-codec-base-4.2.5.Final.jar": [
+   152826,
+   "65ebecb5914577f67994feb0dd4b1d54d77e02587823870103910093df1756ca"
+  ],
+  "io/netty/netty-codec-dns/4.2.5.Final/netty-codec-dns-4.2.5.Final.jar": [
+   70123,
+   "4d3f99669bdcf4e13169d7b175cb35b5bcff5a080c23c1f5a2d88d04d3828281"
+  ],
+  "io/netty/netty-common/4.2.5.Final/netty-common-4.2.5.Final.jar": [
+   774370,
+   "4b04c6f906908ea7100117d7529e055ba4e8facf626d3925295a2da223b13a4d"
+  ],
+  "io/netty/netty-handler/4.2.5.Final/netty-handler-4.2.5.Final.jar": [
+   570884,
+   "54f0c4e7afe64b027a8e44cfa9d82c5acca4942163b6580feacf4de2da6417c8"
+  ],
+  "io/netty/netty-resolver-dns/4.2.5.Final/netty-resolver-dns-4.2.5.Final.jar": [
+   188581,
+   "e3bbc6737454e64998aa4194dbb8748258ec7ac786c8902e06b57919fdb0181c"
+  ],
+  "io/netty/netty-resolver/4.2.5.Final/netty-resolver-4.2.5.Final.jar": [
+   38438,
+   "7fe46823602bb7e4e966f5d3097d499e639fb260ac6c2101ee000ba999561275"
+  ],
+  "io/netty/netty-transport-native-unix-common/4.2.5.Final/netty-transport-native-unix-common-4.2.5.Final.jar": [
+   46591,
+   "ce72f2423da312f9d9655fe54f4a0b5599de54fb9160ebd7ec3fb2730af8abc3"
+  ],
+  "io/netty/netty-transport/4.2.5.Final/netty-transport-4.2.5.Final.jar": [
+   561877,
+   "02b4e9aace1260b10d00d7816fb42ea23fb05686ed7b7fb8e6ad4ecf3da61fff"
+  ],
+  "io/opentelemetry/opentelemetry-api/1.42.1/opentelemetry-api-1.42.1.jar": [
+   157347,
+   "6b0f9d067260ea3ed6c3960352b80800b993cb3962fa6fb1b6383cd04c3c0874"
+  ],
+  "io/opentelemetry/opentelemetry-context/1.42.1/opentelemetry-context-1.42.1.jar": [
+   47253,
+   "fc8f47bc94bec89a3dbdbcf631470fb7fd7d3e628b10d43bc376f17ebde4b405"
+  ],
+  "io/opentelemetry/opentelemetry-semconv/1.30.1-alpha/opentelemetry-semconv-1.30.1-alpha.jar": [
+   39675,
+   "aaa73f6c6a3a67cdc07870387383808826d8dae7a84e47cae182b7a88a08e513"
+  ],
+  "io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.jar": [
+   6954,
+   "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6"
+  ],
+  "io/projectreactor/reactor-core/3.6.6/reactor-core-3.6.6.jar": [
+   1873494,
+   "44f055fbd033b6c976c53fb2e04b59027e79fb2312c37d2eaa54c77ea1ea80fe"
+  ],
+  "io/prometheus/simpleclient/0.16.0/simpleclient-0.16.0.jar": [
+   90482,
+   "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f"
+  ],
+  "io/prometheus/simpleclient_common/0.16.0/simpleclient_common-0.16.0.jar": [
+   8011,
+   "eba6ec26ce7e40cbb8725e05fb83247a9f4f44945b9e7522e3375dde67b9f059"
+  ],
+  "io/prometheus/simpleclient_guava/0.16.0/simpleclient_guava-0.16.0.jar": [
+   5267,
+   "49959fe20423803b8958fe35ce6cdcc47e58e2251b191ad53eb7ef6fc46c4ae1"
+  ],
+  "io/prometheus/simpleclient_hotspot/0.16.0/simpleclient_hotspot-0.16.0.jar": [
+   24768,
+   "134f156cfeb44cbd3864065806ef5db5543c68af578d1d7ee59283e2e9853f73"
+  ],
+  "io/prometheus/simpleclient_httpserver/0.16.0/simpleclient_httpserver-0.16.0.jar": [
+   14688,
+   "cab87de10b6a474151cceebc3b634329a973ffb602ce6efef2c0fd97a90365c8"
+  ],
+  "io/prometheus/simpleclient_tracer_common/0.16.0/simpleclient_tracer_common-0.16.0.jar": [
+   3405,
+   "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6"
+  ],
+  "io/prometheus/simpleclient_tracer_otel/0.16.0/simpleclient_tracer_otel-0.16.0.jar": [
+   4338,
+   "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f"
+  ],
+  "io/prometheus/simpleclient_tracer_otel_agent/0.16.0/simpleclient_tracer_otel_agent-0.16.0.jar": [
+   4611,
+   "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06"
+  ],
+  "io/vavr/vavr-match/0.10.2/vavr-match-0.10.2.jar": [
+   3039,
+   "5d7a9515b05e3291194e04e641acf74a9a544c1caa1e2c24f59a1424c6ec8288"
+  ],
+  "io/vavr/vavr/0.10.2/vavr-0.10.2.jar": [
+   897876,
+   "1b2ae46cf352627e05b39ac1f1d3bda7b285a8f643cdc7472aea4aa279492e54"
+  ],
+  "it/unimi/dsi/fastutil-core/8.5.14/fastutil-core-8.5.14.jar": [
+   6633624,
+   "8fb6fe5989a32a74df3158fd8d6b91a4dfc44348772a8654c47dcadd1090a4d8"
+  ],
+  "jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar": [
+   66514,
+   "01b176d718a169263e78290691fc479977186bcc6b333487325084d6586f4627"
+  ],
+  "jakarta/xml/bind/jakarta.xml.bind-api/2.3.3/jakarta.xml.bind-api-2.3.3.jar": [
+   115638,
+   "c04539f472e9a6dd0c7685ea82d677282269ab8e7baca2e14500e381e0c6cec5"
+  ],
+  "javax/activation/javax.activation-api/1.2.0/javax.activation-api-1.2.0.jar": [
+   56674,
+   "43fdef0b5b6ceb31b0424b208b930c74ab58fac2ceeb7b3f6fd3aeb8b5ca4393"
+  ],
+  "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar": [
+   26586,
+   "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
+  ],
+  "javax/measure/unit-api/1.0/unit-api-1.0.jar": [
+   27785,
+   "35da65fdbd3f9c1fe79cfc8399db975fd97660d8a219febfda9fd1a5fc058f10"
+  ],
+  "javax/xml/bind/jaxb-api/2.3.1/jaxb-api-2.3.1.jar": [
+   128076,
+   "88b955a0df57880a26a74708bc34f74dcaf8ebf4e78843a28b50eae945732b06"
+  ],
+  "net/arnx/jsonic/1.2.11/jsonic-1.2.11.jar": [
+   161385,
+   "76a787944faab6c9bea64dc78400949027ed6fb686fe9b328d18f949852bc89f"
+  ],
+  "net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar": [
+   1356627,
+   "8ce969116cac95bd61b07a8d5e07174b352e63301473caac72c395e3c08488d2"
+  ],
+  "net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar": [
+   1879325,
+   "66d4f819a062a51a1d5627bffc23fac55d1677f0e0a1feba144aabdd670a64bb"
+  ],
+  "net/loomchild/segment/2.0.3/segment-2.0.3.jar": [
+   80874,
+   "a134be9884ddfa18304c8e437e64aa598d83ccfa439310029e61ea3fdae8b2ce"
+  ],
+  "org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar": [
+   702952,
+   "4eeeae8d20c078abb64b015ec158add383ac581571cddc45c68f0c9ae0230720"
+  ],
+  "org/apache/commons/commons-pool2/2.12.0/commons-pool2-2.12.0.jar": [
+   150048,
+   "6d3bd18df8410f3e31b031aca582cc109342358a62a2759ebd0c4cdf30d06f8b"
+  ],
+  "org/apache/commons/commons-text/1.12.0/commons-text-1.12.0.jar": [
+   251227,
+   "de023257ff166044a56bd1aa9124e843cd05dac5806cc705a9311f3556d5a15f"
+  ],
+  "org/apache/lucene/lucene-backward-codecs/5.5.5/lucene-backward-codecs-5.5.5.jar": [
+   430600,
+   "b62e089f505bc72dd8abb0ad55040604cdd92306e14871d7febcbf947dd9c6e5"
+  ],
+  "org/apache/lucene/lucene-core/5.5.5/lucene-core-5.5.5.jar": [
+   2370237,
+   "8d27a8ab4ee8883282d7713f067e72d1cfde1e88d0f5701a119100ec9e86d7e1"
+  ],
+  "org/apache/opennlp/opennlp-tools/1.9.4/opennlp-tools-1.9.4.jar": [
+   1298672,
+   "0dfb53f81c8dbb9171338be3744c799b82413649fc0e39d1db928ccc0932098a"
+  ],
+  "org/carrot2/morfologik-fsa-builders/2.1.9/morfologik-fsa-builders-2.1.9.jar": [
+   30670,
+   "f418c519b49470c2ec7024086bf210ba370ff158732368005d3b8cef964d3fff"
+  ],
+  "org/carrot2/morfologik-fsa/2.1.9/morfologik-fsa-2.1.9.jar": [
+   18720,
+   "1bfefce937df14cc94d32a98ce59c33f4d5b6c0eddbb436b6bfe27ff2120a23d"
+  ],
+  "org/carrot2/morfologik-speller/2.1.9/morfologik-speller-2.1.9.jar": [
+   13413,
+   "8d2566a216f401380878f25196f84bd351b807b11f18bc71acd1417e04a1ec29"
+  ],
+  "org/carrot2/morfologik-stemming/2.1.9/morfologik-stemming-2.1.9.jar": [
+   52175,
+   "6170895b2315b697f4da5630caf57c6c441f1cb419d89d1cb5326b0673293e8a"
+  ],
+  "org/checkerframework/checker-qual/3.32.0/checker-qual-3.32.0.jar": [
+   223972,
+   "b66e025da0a6bf85f0b7f5fdadca832a32771f85a12cac1401a3c0cd8fd73ccd"
+  ],
+  "org/codehaus/mojo/animal-sniffer-annotations/1.24/animal-sniffer-annotations-1.24.jar": [
+   3112,
+   "c720e6e5bcbe6b2f48ded75a47bccdb763eede79d14330102e0d352e3d89ed92"
+  ],
+  "org/eclipse/angus/angus-activation/2.0.2/angus-activation-2.0.2.jar": [
+   27050,
+   "6dd3bcffc22bce83b07376a0e2e094e4964a3195d4118fb43e380ef35436cc1e"
+  ],
+  "org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar": [
+   138682,
+   "ad3fd9bf00de3eda9859f70b6cfb011e2fe9904804e16a2665092888ece0fdca"
+  ],
+  "org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar": [
+   920213,
+   "485d8940e76373a7f300815ea5504bf5b726c234425ad30971019d133124cca4"
+  ],
+  "org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar": [
+   73266,
+   "917355bc451481f30d043b24d123110517966af34383901773882810dca480e5"
+  ],
+  "org/hdrhistogram/HdrHistogram/2.1.12/HdrHistogram-2.1.12.jar": [
+   173763,
+   "9b47fbae444feaac4b7e04f0ea294569e4bc282bc69d8c2ce2ac3f23577281e2"
+  ],
+  "org/ioperm/morphology-el/1.0.0/morphology-el-1.0.0.jar": [
+   13855,
+   "caa36b7e96fd4c1804b3f4763de803ce87468d86908087087814f7d47caee668"
+  ],
+  "org/json/json/20240303/json-20240303.jar": [
+   78332,
+   "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+  ],
+  "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar": [
+   3819,
+   "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+  ],
+  "org/languagetool/asturian-pos-dict/0.1/asturian-pos-dict-0.1.jar": [
+   990589,
+   "772fc113d9da478a242e4539f1c963561c45443dd63a9f1838b2564e0018be44"
+  ],
+  "org/languagetool/dutch-pos-dict/0.1/dutch-pos-dict-0.1.jar": [
+   34506897,
+   "f91c712ee961889f2950a5c9c97f4f84791b2fec59706af1970dadee5baba677"
+  ],
+  "org/languagetool/english-pos-dict/0.6/english-pos-dict-0.6.jar": [
+   4650617,
+   "2a3e96b49854e5275f8eb7a1bb5b3b85b82f687fed272f3043882ccc0b1634b1"
+  ],
+  "org/languagetool/french-pos-dict/0.7/french-pos-dict-0.7.jar": [
+   1414238,
+   "d3a92261ef88802b648dd63387794947fe1e3cae984f1150f87b809ca8350ade"
+  ],
+  "org/languagetool/language-ar/6.8/language-ar-6.8.jar": [
+   14561846,
+   "c17b901363fd4cdff9eaa5bb8d33975a56a81c6b8c844ffbd1ef8dd5cea368f8"
+  ],
+  "org/languagetool/language-ast/6.8/language-ast-6.8.jar": [
+   83140,
+   "384bcea59d375b7dff3e4016c7a9302b7e822b873a1d5d13de6724e0a1129c26"
+  ],
+  "org/languagetool/language-be/6.8/language-be-6.8.jar": [
+   84082,
+   "9fa03c55f341d00383dacbd2361837864a6a0e69b300c5d421e0a65471f5d00a"
+  ],
+  "org/languagetool/language-br/6.8/language-br-6.8.jar": [
+   1771841,
+   "0addcf6bf65b55cd6197d19d8ef75edf7cd204ca63cade5ff00fc2f7f8d1d642"
+  ],
+  "org/languagetool/language-ca/6.8/language-ca-6.8.jar": [
+   2029468,
+   "d9a575bb27016a6f143a45d230575be9534f775c2f29cdd277fafdae543b6126"
+  ],
+  "org/languagetool/language-crh/6.8/language-crh-6.8.jar": [
+   110036,
+   "9c8c57aca4cdc1dc6efb5e75aa54d11320dc83518e12395283b8b3cfb68a03b0"
+  ],
+  "org/languagetool/language-da/6.8/language-da-6.8.jar": [
+   1105264,
+   "819dd3789a84e66adebce0e6870fa0b553056b5c0e7107e92b0c198e272a3bda"
+  ],
+  "org/languagetool/language-de/6.8/language-de-6.8.jar": [
+   21053515,
+   "d4328a19cd5a1cc0edb35f71411c0976db95681a11e61daef9760ceddbfbba11"
+  ],
+  "org/languagetool/language-el/6.8/language-el-6.8.jar": [
+   592541,
+   "87964131ec60455a71304b9b8c9ae96dbf62ac232f2185c2d3dd8b94cdccf17f"
+  ],
+  "org/languagetool/language-en/6.8/language-en-6.8.jar": [
+   2844558,
+   "69d3fa1020dea45ad38266e3d54c81969f3ba7eef5efd0a83a8b3fd778acddd0"
+  ],
+  "org/languagetool/language-eo/6.8/language-eo-6.8.jar": [
+   294520,
+   "42ce51c64c3ba74e0c4d1aee4b16b244e49c8ba7d818cfa9e92c15b9c91f059b"
+  ],
+  "org/languagetool/language-es/6.8/language-es-6.8.jar": [
+   637409,
+   "cec59b7cc41e3de98fbe0e13ce432a245afb687660c7f2051e031328caa92ffb"
+  ],
+  "org/languagetool/language-fa/6.8/language-fa-6.8.jar": [
+   90157,
+   "c70bcab3949dc4a2a42e9269c2ff8e1feaf499bc17baf0c871c642beb473680b"
+  ],
+  "org/languagetool/language-fr/6.8/language-fr-6.8.jar": [
+   1732846,
+   "b3cd16a015405f4138f93187dd1b773c014b02c761b68c6eb03a567e1d2d36ed"
+  ],
+  "org/languagetool/language-ga/6.8/language-ga-6.8.jar": [
+   828743,
+   "609de46ee324f85e723161c813ef3732f406a6532c3ada423a02197dcb7a7597"
+  ],
+  "org/languagetool/language-gl/6.8/language-gl-6.8.jar": [
+   4397116,
+   "56aa886ea8b56ffb4ef9f842b725b6b7c1b2c8c29be5509b750845f04969c65b"
+  ],
+  "org/languagetool/language-it/6.8/language-it-6.8.jar": [
+   864239,
+   "99d29bc20627345f973856cea5660ebf52f1049438d1fc5c512dc68dc4b0c95a"
+  ],
+  "org/languagetool/language-ja/6.8/language-ja-6.8.jar": [
+   51737,
+   "ae9180bc2227643c3dc65a070663ab5dd9280b840e0459dc9235c00981aa4a82"
+  ],
+  "org/languagetool/language-km/6.8/language-km-6.8.jar": [
+   571639,
+   "5fcfa74a19141b258b4792acd26b039a89f0d63631e21ddd021e065380f8a996"
+  ],
+  "org/languagetool/language-nl/6.8/language-nl-6.8.jar": [
+   3420861,
+   "bd0eef3121df61c9565255a6869ea25e5cfc8d97f186a7692ee036920af45f3f"
+  ],
+  "org/languagetool/language-pl/6.8/language-pl-6.8.jar": [
+   5543023,
+   "425af97a945ac90df6637a9575463c2d2af92562517b5d380ee9e478ffa2bbb1"
+  ],
+  "org/languagetool/language-pt/6.8/language-pt-6.8.jar": [
+   2045849,
+   "f2d07bb211c975ba273750becd742f624d4463a8647110eff375de233d61d600"
+  ],
+  "org/languagetool/language-ro/6.8/language-ro-6.8.jar": [
+   1447981,
+   "17d234dfd2d8d8f06867e5684e51c8bff94497cd0d0cacba6006e9e8c17e0977"
+  ],
+  "org/languagetool/language-ru/6.8/language-ru-6.8.jar": [
+   6089891,
+   "1fc0d8d56417f5807a6addcca915ddc26526aac8f938f73ff23c281a8655dbfe"
+  ],
+  "org/languagetool/language-sk/6.8/language-sk-6.8.jar": [
+   2601522,
+   "70378e9b328cb5db8c07aa13ab270245f0ad68c1834b5716ef2ac2ae36384e80"
+  ],
+  "org/languagetool/language-sl/6.8/language-sl-6.8.jar": [
+   269752,
+   "3753a81b2a23546fc421c44868b15dfeec4b00d0b5b37c92a7c7df609d1183c0"
+  ],
+  "org/languagetool/language-sv/6.8/language-sv-6.8.jar": [
+   1262447,
+   "fe8877bfaafc7b54049997973f128c192a09b965c7d9e3ab5a7eacbcf8aebffe"
+  ],
+  "org/languagetool/language-ta/6.8/language-ta-6.8.jar": [
+   59546,
+   "060ee6a7244f60ac7bdafece05cdeda97d591867e5d29e03d30e8578e444b5a4"
+  ],
+  "org/languagetool/language-tl/6.8/language-tl-6.8.jar": [
+   142796,
+   "fd4520f1c14110cdeca4e43dea6310b811c269b647b890198409b57e4c88d4dc"
+  ],
+  "org/languagetool/language-uk/6.8/language-uk-6.8.jar": [
+   1253309,
+   "1658e1e66f41d70fc86335d0f5691171b706ce9af2444fb9a9940bf15f9d5a78"
+  ],
+  "org/languagetool/language-zh/6.8/language-zh-6.8.jar": [
+   333116,
+   "9d1d803c09f22cef9eb0d197e043cfdb497bd0b334415ca7855810ecc985d8b6"
+  ],
+  "org/languagetool/languagetool-core/6.8/languagetool-core-6.8.jar": [
+   1941626,
+   "c441918b1cf2de5491756772cd4bce2a408c3b9eb08e4ab84d843b2cd50f1d2b"
+  ],
+  "org/languagetool/languagetool-gui-commons/6.8/languagetool-gui-commons-6.8.jar": [
+   87580,
+   "b36f9856a74fd1f08f1b606e58770cf6c6b678c51f44556fa72e1ceb9435f0c7"
+  ],
+  "org/languagetool/languagetool-server/6.8/languagetool-server-6.8.jar": [
+   206013,
+   "07caad9dd6ba263c5827e87eebdbf27f0163f7f5a5056005576e373072043b2e"
+  ],
+  "org/languagetool/portuguese-pos-dict/1.2.0/portuguese-pos-dict-1.2.0.jar": [
+   4351056,
+   "fe8da88bb31b6372855741fbd81ee1c7477b4f8a0624d3dafd20ee23e184650e"
+  ],
+  "org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar": [
+   29779,
+   "a32a9ffa06b2f4e01c5360f8f9df7bc5d9454a5d373cd8f361347fa5a57165ec"
+  ],
+  "org/mariadb/jdbc/mariadb-java-client/3.4.1/mariadb-java-client-3.4.1.jar": [
+   698716,
+   "f60e4b282f1f4bdb74f0a26436ba7078a5e480b6f6702f6a7b45d9ba5e604a24"
+  ],
+  "org/mybatis/mybatis/3.5.16/mybatis-3.5.16.jar": [
+   1818073,
+   "1814d02fccd8dbeadf628cbac8962b1edaab9bfa67e8585c6a3663c48bd8953d"
+  ],
+  "org/qirimca/nlp/morfologik-crh-lt/1.0.1/morfologik-crh-lt-1.0.1.jar": [
+   2193485,
+   "62d0dea38eabdc4d4ea4e6417026e1dd4e338624bbacd692340f8ee647831311"
+  ],
+  "org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar": [
+   11640,
+   "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28"
+  ],
+  "org/slf4j/jcl-over-slf4j/2.0.7/jcl-over-slf4j-2.0.7.jar": [
+   21143,
+   "41806757e1d26dae5d6db2ca7d4a5176eed2d6e709cd86564d4a11dab0601742"
+  ],
+  "org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar": [
+   69435,
+   "a12578dde1ba00bd9b816d388a0b879928d00bab3c83c240f7013bf4196c579a"
+  ],
+  "org/softcatala/catalan-pos-dict/3.3/catalan-pos-dict-3.3.jar": [
+   9299914,
+   "e5f32aadd1852e8e442810611d89906c06369a94d2a62c1a142eb3e8f5bda2f1"
+  ],
+  "org/softcatala/spanish-pos-dict/2.5/spanish-pos-dict-2.5.jar": [
+   2914808,
+   "f5cf2f9939c0fd17dd0cad75a8fd05893c7a0c035bbf159b5dc8f81740271b9a"
+  ],
+  "redis/clients/authentication/redis-authx-core/0.1.1-beta2/redis-authx-core-0.1.1-beta2.jar": [
+   18264,
+   "cc56edb08b3df8562cddac108dca61907d21cc4ad04de05e9f5d1b01058390af"
+  ],
+  "tech/units/indriya/1.3/indriya-1.3.jar": [
+   251659,
+   "7cbaa6f42e2c8412ef13cd0fb7f81936d64a1c3ea7c4f69cf75bb4e9410cb76b"
+  ],
+  "tech/uom/lib/uom-lib-common/1.1/uom-lib-common-1.1.jar": [
+   15225,
+   "4add5fbcb7f548b79230ed7e01cb9fd4f9e2524bd1598dbcbfd8150563fe27f7"
+  ],
+  "ua/net/nlp/morfologik-ukrainian-lt/6.8.0/morfologik-ukrainian-lt-6.8.0.jar": [
+   6195274,
+   "36ea195cb442c573a66082885ceb709e5b6c69a3b19deaa53b2a2918d847c1c0"
+  ]
+ }
+}

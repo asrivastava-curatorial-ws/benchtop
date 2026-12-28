@@ -18,22 +18,31 @@ mod bulk;
 mod cli;
 mod coderun;
 mod convert;
+mod daemon;
 mod desk;
+mod dosbox_x;
 mod esp32;
 mod files;
+mod film;
+mod fonts;
 mod frames;
 mod git;
 mod grpc;
+mod hub;
 mod indic;
 mod lan;
 mod lanchat;
+mod languagetool;
 mod links;
+mod media;
 mod mirror;
 mod net;
 mod quiz;
+mod scanner;
 mod search;
 mod serial;
 mod serve;
+mod sounds;
 mod sphere;
 mod webpdf;
 mod wsclient;
@@ -210,6 +219,39 @@ pub fn run_with(route: Option<String>) {
             apps::tool_window,
             apps::apps_index,
             apps::adminer_check,
+            languagetool::lt_status,
+            languagetool::lt_configure,
+            languagetool::lt_install,
+            languagetool::lt_cancel,
+            languagetool::lt_remove,
+            languagetool::lt_start,
+            languagetool::lt_stop,
+            languagetool::lt_autostart,
+            languagetool::lt_check,
+            languagetool::lt_languages,
+            hub::hub_status,
+            hub::hub_configure,
+            hub::hub_start,
+            hub::hub_stop,
+            hub::hub_autostart,
+            hub::hub_recipes,
+            hub::hub_save_recipes,
+            hub::hub_make,
+            hub::hub_write_feed,
+            hub::hub_fetch,
+            hub::hub_stage,
+            hub::hub_put,
+            hub::hub_publish,
+            hub::hub_set_site,
+            hub::hub_unpublish,
+            hub::hub_inbox,
+            hub::hub_inbox_file,
+            hub::hub_inbox_remove,
+            fonts::font_families,
+            fonts::font_list,
+            fonts::font_file,
+            media::media_open,
+            media::media_file,
             apps::adminer_start,
             apps::adminer_stop,
             apps::adminer_window,
@@ -236,6 +278,13 @@ pub fn run_with(route: Option<String>) {
             net::net_ntp,
             bench::disk_speed,
             bench::disk_pick_folder,
+            dosbox_x::dosx_status,
+            dosbox_x::dosx_pick,
+            dosbox_x::dosx_put,
+            dosbox_x::dosx_start,
+            dosbox_x::dosx_stop,
+            dosbox_x::dosx_messages,
+            dosbox_x::dosx_remove,
             lanchat::lanchat_start,
             lanchat::lanchat_stop,
             lanchat::lanchat_connect,
@@ -369,7 +418,50 @@ pub fn run_with(route: Option<String>) {
             quiz::quiz_publish,
             quiz::quiz_file,
             quiz::quiz_drop,
-            quiz::quiz_stop
+            quiz::quiz_stop,
+            scanner::scanner_find,
+            scanner::scanner_look,
+            scanner::scanner_start,
+            scanner::scanner_next,
+            scanner::scanner_stop,
+            film::film_add,
+            film::film_open,
+            film::film_find,
+            film::film_drop,
+            film::film_token,
+            film::film_thing,
+            film::film_forget,
+            film::film_rest,
+            film::film_frame,
+            film::film_thumb,
+            film::film_light,
+            film::film_make,
+            film::film_cuts,
+            film::film_follow,
+            film::film_stop,
+            film::film_ways,
+            film::film_export_begin,
+            film::film_export_frames,
+            film::film_export_end,
+            sounds::sound_create,
+            sounds::sound_append,
+            sounds::sound_finish,
+            sounds::sound_info,
+            sounds::sound_read,
+            sounds::sound_side_put,
+            sounds::sound_side_get,
+            sounds::sound_list,
+            sounds::sound_remove,
+            sounds::sound_forget,
+            sounds::sound_reveal,
+            sounds::sound_import,
+            sounds::sound_cancel,
+            sounds::sound_token,
+            sounds::sound_out_pick,
+            sounds::sound_out_write,
+            sounds::sound_out_size,
+            sounds::sound_out_reveal,
+            sounds::sound_encode
         ])
         .manage(files::PickedFiles::default())
         .manage(assets::AssetState::default())
@@ -383,12 +475,19 @@ pub fn run_with(route: Option<String>) {
         .manage(lan::LanState::default())
         .manage(esp32::Esp32State::default())
         .manage(desk::DeskState::default())
+        .manage(dosbox_x::DosXState::default())
         .manage(indic::IndicState::default())
+        .manage(scanner::ScannerState::default())
         .manage(search::SearchState::default())
         .manage(frames::FrameState::default())
         .manage(quiz::QuizState::default())
         .manage(apps::AdminerState::default())
         .manage(lanchat::LanChatState::default())
+        .manage(languagetool::LtState::default())
+        .manage(hub::HubState::default())
+        .manage(media::MediaState::default())
+        .manage(film::FilmState::default())
+        .manage(sounds::SoundState::default())
         .on_window_event(|window, event| {
             // With the tray icon on, closing the window hides it; Quit is in the tray menu.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -417,6 +516,8 @@ pub fn run_with(route: Option<String>) {
                 indic::shutdown(app);
                 apps::shutdown(app);
                 lanchat::shutdown(app);
+                languagetool::shutdown(app);
+                hub::shutdown(app);
             }
         });
 }

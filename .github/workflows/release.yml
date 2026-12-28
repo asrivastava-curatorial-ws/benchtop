@@ -102,9 +102,63 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # DOSBox-X, a separate GPL program that the tool of that name starts (see dosbox-x-helper/README.md):
+  # built from its source for Linux, its project's own builds for Windows and macOS.
+  # An installer is still built if this fails; the tool then uses the DOSBox-X on the computer.
+  dosbox-x:
+    name: DOSBox-X (${{ matrix.key }})
+    needs: plan
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+      - uses: actions/cache@v5
+        id: cache
+        with:
+          path: |
+            vendor-dist/dosbox-x
+            benchtop-dosbox-x-source.tar.xz
+          key: dosbox-x-${{ matrix.key }}-${{ hashFiles('dosbox-x-helper/ci-build.sh', 'dosbox-x-helper/ci-fetch.sh') }}
+      - name: Linux packages
+        if: runner.os == 'Linux' && steps.cache.outputs.cache-hit != 'true'
+        # Without SDL 2 of the system, so that DOSBox-X's own goes into it.
+        run: >-
+          sudo apt-get update && sudo apt-get remove -y libsdl2-dev || true;
+          sudo apt-get install -y build-essential automake autoconf nasm pkg-config xz-utils libncurses-dev libfreetype-dev
+          libpng-dev zlib1g-dev libx11-dev libxext-dev libxrandr-dev libxkbfile-dev libasound2-dev libgl1-mesa-dev
+      - name: Build it
+        if: runner.os == 'Linux' && steps.cache.outputs.cache-hit != 'true'
+        run: sh dosbox-x-helper/ci-build.sh vendor-dist/dosbox-x benchtop-dosbox-x-source.tar.xz
+      - name: Fetch it
+        if: runner.os != 'Linux' && steps.cache.outputs.cache-hit != 'true'
+        run: sh dosbox-x-helper/ci-fetch.sh ${{ matrix.key }} vendor-dist/dosbox-x
+      # As an archive of its own, which keeps the files that can be run what they are.
+      - run: tar -C vendor-dist -czf dosbox-x.tar.gz dosbox-x
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dosbox-x-${{ matrix.key }}
+          path: dosbox-x.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: runner.os == 'Linux'
+        with:
+          name: dosbox-x-source
+          path: benchtop-dosbox-x-source.tar.xz
+          if-no-files-found: error
+          retention-days: 7
+
   build:
     name: Installers (${{ matrix.name }})
-    needs: [plan, vendor, php]
+    needs: [plan, vendor, php, dosbox-x]
     if: ${{ !cancelled() && needs.vendor.result == 'success' }}
     strategy:
       fail-fast: false
@@ -165,6 +219,18 @@ jobs:
             if [ -f "$program" ]; then chmod +x "$program"; fi
           done
           ls vendor-dist/php
+      # DOSBox-X, when its job made it.
+      - uses: actions/download-artifact@v8
+        id: dosbox-x
+        continue-on-error: true
+        with:
+          name: dosbox-x-${{ matrix.key }}
+          path: dosbox-x-packed/
+      - name: DOSBox-X
+        shell: bash
+        run: |
+          if [ -f dosbox-x-packed/dosbox-x.tar.gz ]; then tar -C vendor-dist -xzf dosbox-x-packed/dosbox-x.tar.gz; fi
+          ls vendor-dist/dosbox-x
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -181,6 +247,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: gh release upload "$TAG" benchtop-esp32-source.tar.xz --clobber
+      # The source of the DOS emulators goes along with them (GPL).
+      - uses: actions/download-artifact@v8
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        with:
+          name: dosbox-x-source
+          path: .
+      - name: Source of the DOS emulators
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          for try in 1 2 3; do sh dosbox-x-helper/js-dos-source.sh benchtop-js-dos-source.tar.xz && break; sleep 20; done
+          gh release upload "$TAG" benchtop-js-dos-source.tar.xz --clobber
+          if [ -f benchtop-dosbox-x-source.tar.xz ]; then gh release upload "$TAG" benchtop-dosbox-x-source.tar.xz --clobber; fi
       # The OpenWeb Directory starter collection, a separate download (it is not built into the app):
       # the collection as it stands in its repository, checked to be one, and gzipped as well.
       - name: OpenWeb Directory starter collection

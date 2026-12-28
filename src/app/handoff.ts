@@ -57,4 +57,4 @@ export function useIncomingFiles(receive: (files: File[]) => void, accept: (file
 }
 
 /** The extension of a file name, lower case, without the dot. */
-export const extensionOf = (name: string): string => /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? '';
+export const extensionOf = (name: string): string => /\.([a-z0-9-]+)$/i.exec(name)?.[1]?.toLowerCase() ?? '';

@@ -17,6 +17,8 @@
   "npm:jquery@3.5.1": "sha512-XwIBPqcMn57FxfT+Go5pzySnm4KWkT1Tv7gjrpT1srtf8Weynl6R273VJ5GjkRb51IzMp5nbaPjJXMWeju2MKg==",
   "npm:lottie-web@5.9.6": "sha512-JFs7KsHwflugH5qIXBpB4905yC1Sub2MZWtl/elvO/QC6qj1ApqbUZJyjzJseJUtVpgiDaXQLjBlIJGS7UUUXA==",
   "npm:lucide@1.90.0": "sha512-AsGUFiLmVPA635TI1gzqFw7f7hJOzluHG0y+mQndU5uDgMf7LDbCHoJUGdHGau+yM/F1VutuNg6PXywwMRsVXg==",
+  "npm:phaser@3.90.0": "sha512-/cziz/5ZIn02uDkC9RzN8VF9x3Gs3XdFFf9nkiMEQT3p7hQlWuyjy4QWosU802qqno2YSLn2BfqwOKLv/sSVfQ==",
+  "npm:phaser@4.3.0": "sha512-3/VFxWdV8JAS2CFrvYkvnzVb893g4fKEhFaSpcYCJZ58vxDFYrdVi8/q8dVrI0+bvYON4emLxDf2s0uirufBgQ==",
   "npm:svgedit@7.4.2": "sha512-/Y0lxyfeFpA3cVU54Nj1GNEDGc6c52ztMuorgsNYLxXOVzWCGbNJweOvOrMoMnHvx9zfSd97O+OKe62/rI6GnQ==",
   "npm:swagger-editor-dist@4.14.8": "sha512-yGNkov8/4er1D2ScMSpTAF4TgQuF0lclg5ZoxKQKAJXfY37Qg2pKEiTUXWmfmgFqZhsHW8zeNpemisTpFv/2SQ==",
   "npm:three-gpu-pathtracer@0.0.23": "sha512-CjMX5YU3ajDklOv3hW1EQ4CCkPLiLR+jB31w6G5WLf6Nasemib62tmCj45vBK5ItKAD0aHG1NWc479gXzk6fOQ==",

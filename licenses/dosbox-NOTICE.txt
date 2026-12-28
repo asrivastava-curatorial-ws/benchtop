@@ -1,0 +1,19 @@
+The npm package "emulators" (js-dos, by Alexander Guryanov) runs DOS programs
+inside Benchtop's window. It contains, compiled to WebAssembly:
+
+  DOSBox     Copyright (C) 2002-2021 The DOSBox Team
+             https://www.dosbox.com
+  DOSBox-X   Copyright (C) 2011-2026 The DOSBox-X Team, based on DOSBox
+             https://dosbox-x.com
+
+All of it is free software under the GNU General Public License, version 2 or
+(at your option) any later version; the text of the licence follows the name of
+the package "emulators" in this file. It comes without any warranty.
+
+The installers also carry DOSBox-X as a program of its own, in the folder
+dosbox-x, which Benchtop starts and does not contain.
+
+The complete source belongs to every release of Benchtop on GitHub, beside the
+installers: benchtop-js-dos-source.tar.xz for the emulators in the window, and
+benchtop-dosbox-x-source.tar.xz for the program. Which versions they are says
+dosbox-x-helper/README.md in Benchtop's source.

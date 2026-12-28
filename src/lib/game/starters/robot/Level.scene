@@ -1,0 +1,253 @@
+{
+    "id": "c6f87718-6d76-407e-881e-d162ae2eb154",
+    "sceneType": "SCENE",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "snapWidth": 8,
+        "snapHeight": 8,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadPackFiles": [],
+        "createMethodName": "editorCreate",
+        "sceneKey": "Level",
+        "borderHeight": 480
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "6513270e-269e-4d37-b2a7-4de452e6b438",
+            "label": "hall",
+            "texture": {
+                "key": "hall"
+            },
+            "x": 400,
+            "y": 240
+        },
+        {
+            "type": "TileSprite",
+            "id": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+            "label": "ground",
+            "texture": {
+                "key": "floor"
+            },
+            "x": 400,
+            "y": 464,
+            "width": 800,
+            "height": 32
+        },
+        {
+            "type": "TileSprite",
+            "id": "9531985d-5d9d-49f8-9818-e811892f902b",
+            "label": "shelf_left",
+            "texture": {
+                "key": "floor"
+            },
+            "x": 150,
+            "y": 344,
+            "width": 224,
+            "height": 32
+        },
+        {
+            "type": "TileSprite",
+            "id": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+            "label": "shelf_middle",
+            "texture": {
+                "key": "floor"
+            },
+            "x": 410,
+            "y": 250,
+            "width": 192,
+            "height": 32
+        },
+        {
+            "type": "TileSprite",
+            "id": "6b0d549b-6f03-475a-9600-a35a099950d8",
+            "label": "shelf_right",
+            "texture": {
+                "key": "floor"
+            },
+            "x": 670,
+            "y": 330,
+            "width": 224,
+            "height": 32
+        },
+        {
+            "type": "TileSprite",
+            "id": "8d116ece-1738-47d9-bd9c-172411e20b8f",
+            "label": "shelf_top",
+            "texture": {
+                "key": "floor"
+            },
+            "x": 190,
+            "y": 170,
+            "width": 160,
+            "height": 32
+        },
+        {
+            "type": "Image",
+            "id": "90c192cf-d3ac-44af-8f21-ddb66cad4a26",
+            "label": "gear",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 60,
+            "y": 300
+        },
+        {
+            "type": "Image",
+            "id": "a170b338-3926-4059-b28c-105d1fb17c23",
+            "label": "gear_1",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 150,
+            "y": 300
+        },
+        {
+            "type": "Image",
+            "id": "0fd630f1-f29d-4da9-953f-48f1a09f76b5",
+            "label": "gear_2",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 240,
+            "y": 300
+        },
+        {
+            "type": "Image",
+            "id": "0cb1e29c-658c-4a14-95e6-0af593bd04cf",
+            "label": "gear_3",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 350,
+            "y": 206
+        },
+        {
+            "type": "Image",
+            "id": "8e81973e-0bec-47b0-b898-d190f9ebdacc",
+            "label": "gear_4",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 470,
+            "y": 206
+        },
+        {
+            "type": "Image",
+            "id": "6b4cb242-4a23-4596-a217-beaddbc496cb",
+            "label": "gear_5",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 600,
+            "y": 286
+        },
+        {
+            "type": "Image",
+            "id": "92276658-1e27-41c0-8a6a-63ec24ede6a4",
+            "label": "gear_6",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 740,
+            "y": 286
+        },
+        {
+            "type": "Image",
+            "id": "ae97ba94-d0ed-482f-8f6d-05584ef8aa38",
+            "label": "gear_7",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 130,
+            "y": 126
+        },
+        {
+            "type": "Image",
+            "id": "923a7369-94e3-4f91-9a61-dbe22e44158b",
+            "label": "gear_8",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 250,
+            "y": 126
+        },
+        {
+            "type": "Image",
+            "id": "18f135d2-5f55-4203-b018-50c5a38fd547",
+            "label": "gear_9",
+            "texture": {
+                "key": "gear"
+            },
+            "x": 700,
+            "y": 410
+        },
+        {
+            "type": "ArcadeSprite",
+            "id": "907a70c3-1012-4037-b64c-e4228c38fb29",
+            "label": "robot",
+            "scope": "CLASS",
+            "components": [
+                "Physics"
+            ],
+            "texture": {
+                "key": "robot"
+            },
+            "x": 400,
+            "y": 400,
+            "collideWorldBounds": true,
+            "body.width": 48,
+            "body.height": 60
+        },
+        {
+            "type": "Text",
+            "id": "7f150524-34b9-45df-9e77-69b10f4205b4",
+            "label": "points",
+            "scope": "CLASS",
+            "x": 16,
+            "y": 12,
+            "text": "Gears: 0",
+            "fontFamily": "Arial",
+            "fontSize": "24px",
+            "color": "#ffd27a"
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor 2D - Scene Editor",
+        "url": "https://phasereditor2d.com",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    },
+    "lists": [
+        {
+            "id": "ec66a787-95e7-41d1-b731-af10506bf2ef",
+            "label": "floors",
+            "objectIds": [
+                "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+                "9531985d-5d9d-49f8-9818-e811892f902b",
+                "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+                "6b0d549b-6f03-475a-9600-a35a099950d8",
+                "8d116ece-1738-47d9-bd9c-172411e20b8f"
+            ]
+        },
+        {
+            "id": "3f98e277-4cbd-47ad-9c90-a9587403e430",
+            "label": "gears",
+            "objectIds": [
+                "90c192cf-d3ac-44af-8f21-ddb66cad4a26",
+                "a170b338-3926-4059-b28c-105d1fb17c23",
+                "0fd630f1-f29d-4da9-953f-48f1a09f76b5",
+                "0cb1e29c-658c-4a14-95e6-0af593bd04cf",
+                "8e81973e-0bec-47b0-b898-d190f9ebdacc",
+                "6b4cb242-4a23-4596-a217-beaddbc496cb",
+                "92276658-1e27-41c0-8a6a-63ec24ede6a4",
+                "ae97ba94-d0ed-482f-8f6d-05584ef8aa38",
+                "923a7369-94e3-4f91-9a61-dbe22e44158b",
+                "18f135d2-5f55-4203-b018-50c5a38fd547"
+            ]
+        }
+    ]
+}

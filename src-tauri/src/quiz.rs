@@ -184,7 +184,7 @@ fn view_reply(relay: &Relay, id: Option<&str>, gone: bool) -> Response<Body> {
 /// Whether a request names the relay the way its own addresses do: by number, or by a name
 /// that only this computer or this network gives.  A page on the internet that points a name
 /// of its own at this computer (to talk to the relay through a visitor's browser) is refused.
-fn plain_host(host: &str) -> bool {
+pub(crate) fn plain_host(host: &str) -> bool {
     let name = match host.rsplit_once(':') {
         Some((name, port)) if !name.is_empty() && port.chars().all(|c| c.is_ascii_digit()) => name,
         _ => host,
@@ -198,7 +198,7 @@ fn plain_host(host: &str) -> bool {
 /// Whether something a device posts comes from the participant page this relay served:
 /// it is JSON said to be JSON (which another site's page cannot send without asking first,
 /// and the relay never agrees), and where the browser names the page's origin, it is this relay.
-fn own_post(host: &str, origin: Option<&str>, content_type: Option<&str>) -> bool {
+pub(crate) fn own_post(host: &str, origin: Option<&str>, content_type: Option<&str>) -> bool {
     let json = content_type
         .map(|kind| {
             kind.split(';')

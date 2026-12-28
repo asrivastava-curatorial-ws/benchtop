@@ -170,6 +170,54 @@ const PATHS = {
       <path d="m6.5 7 1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" />
     </>
   ),
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
+      <path d="M12 18v3" />
+    </>
+  ),
+  record: <circle cx="12" cy="12" r="6.5" fill="currentColor" stroke="none" />,
+  stop: <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none" />,
+  scissors: (
+    <>
+      <circle cx="6.5" cy="7" r="2.6" />
+      <circle cx="6.5" cy="17" r="2.6" />
+      <path d="M8.7 8.4 20 16.5M8.7 15.6 20 7.5" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M8.5 5 4 9.5 8.5 14" />
+      <path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3" />
+    </>
+  ),
+  redo: (
+    <>
+      <path d="M15.5 5 20 9.5 15.5 14" />
+      <path d="M20 9.5H10a5.5 5.5 0 0 0 0 11h3" />
+    </>
+  ),
+  loop: (
+    <>
+      <path d="M17 4.5 20.5 8 17 11.5" />
+      <path d="M20.5 8H8a4.5 4.5 0 0 0-4.5 4.5" />
+      <path d="M7 19.5 3.5 16 7 12.5" />
+      <path d="M3.5 16H16a4.5 4.5 0 0 0 4.5-4.5" />
+    </>
+  ),
+  flag: <path d="M6 21V4.5h11.5l-2.5 4 2.5 4H6" />,
+  back: (
+    <>
+      <path d="M6 5.5v13" />
+      <path d="m19 5.5-9.5 6.5L19 18.5z" />
+    </>
+  ),
+  text: (
+    <>
+      <path d="M4.5 6h15M4.5 10.5h15M4.5 15h15M4.5 19.5h9" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof PATHS;

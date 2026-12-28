@@ -1,4 +1,4 @@
-import { ToolError } from '../../lib/errors';
+import { errorMessage, lineColumn, ToolError } from '../../lib/errors';
 import { defineTextTool } from '../types';
 
 const XML = `<?xml version="1.0"?>
@@ -21,32 +21,31 @@ const XSL = `<?xml version="1.0"?>
   </xsl:template>
 </xsl:stylesheet>`;
 
-function parse(text: string, what: string): Document {
-  const document = new DOMParser().parseFromString(text, 'application/xml');
-  const error = document.querySelector('parsererror');
-  if (error) throw new ToolError(`The ${what} is not well-formed XML: ${error.textContent?.trim().split('\n')[0] ?? ''}`);
-  return document;
-}
-
 export default defineTextTool({
-  input: { label: 'XML', language: 'xml', sample: XML },
-  input2: { label: 'XSLT stylesheet', language: 'xml', sample: XSL },
+  input: { label: 'XML', language: 'xml', sample: XML, accept: '.xml' },
+  input2: { label: 'XSLT stylesheet', language: 'xml', sample: XSL, accept: '.xsl,.xslt' },
   output: { label: 'Result', language: 'xml' },
   options: [],
-  mainThread: true,
-  run(input, _o, ctx) {
+  async run(input, _o, ctx) {
     if (input.trim() === '' || ctx.input2.trim() === '') return '';
-    const source = parse(input, 'XML');
-    const stylesheet = parse(ctx.input2, 'stylesheet');
-    const processor = new XSLTProcessor();
+    const { Stylesheet, transform, XsltError } = await import('../../lib/xj/xslt/engine');
+    const { readXml } = await import('../../lib/xj/dom');
     try {
-      processor.importStylesheet(stylesheet);
+      readXml(input);
     } catch (error) {
-      throw new ToolError(`The stylesheet could not be compiled: ${error instanceof Error ? error.message : String(error)}`);
+      throw new ToolError(`The XML is not well-formed: ${errorMessage(error)}`);
     }
-    const result = processor.transformToDocument(source);
-    if (!result?.documentElement) throw new ToolError('The transformation produced nothing. Check the template matches.');
-    const output = new XMLSerializer().serializeToString(result).replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, '');
-    return { output, info: 'XSLT 1.0, run by this computer’s web engine.' };
+    try {
+      const result = transform(input, ctx.input2, { limit: 60_000 });
+      const said = result.messages.map((m) => m.text).filter(Boolean);
+      const others = result.others.map((f) => `\n<!-- ${f.href} -->\n${f.text}`).join('');
+      return { output: result.text + others, info: [`XSLT ${new Stylesheet(ctx.input2).version.toFixed(1)}`, ...said].join('. ') };
+    } catch (error) {
+      if (error instanceof XsltError && error.offset !== undefined) {
+        const { line, column } = lineColumn(ctx.input2, error.offset);
+        throw new ToolError(`The stylesheet stopped at line ${line}, column ${column}: ${error.message}`);
+      }
+      throw new ToolError(`The stylesheet could not be used: ${errorMessage(error)}`);
+    }
   },
 });

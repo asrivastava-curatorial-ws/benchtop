@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Shop" targetNamespace="urn:shop:service" xmlns:tns="urn:shop:service" xmlns:t="urn:shop:types" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <wsdl:documentation>The museum shop.</wsdl:documentation>
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:shop:types" elementFormDefault="qualified">
+      <xsd:import namespace="urn:shop:money"/>
+      <xsd:element name="GetPrice"><xsd:complexType><xsd:sequence><xsd:element name="sku" type="xsd:string"/><xsd:element name="quantity" type="xsd:int" minOccurs="0"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="GetPriceResponse"><xsd:complexType><xsd:sequence><xsd:element name="price" type="m:Money" xmlns:m="urn:shop:money"/></xsd:sequence></xsd:complexType></xsd:element>
+      <xsd:element name="Session" type="xsd:string"/>
+    </xsd:schema>
+    <xsd:schema targetNamespace="urn:shop:money" elementFormDefault="qualified">
+      <xsd:complexType name="Money"><xsd:sequence><xsd:element name="amount" type="xsd:decimal"/><xsd:element name="currency" type="xsd:string"/></xsd:sequence></xsd:complexType>
+    </xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="GetPriceIn"><wsdl:part name="body" element="t:GetPrice"/><wsdl:part name="session" element="t:Session"/></wsdl:message>
+  <wsdl:message name="GetPriceOut"><wsdl:part name="body" element="t:GetPriceResponse"/></wsdl:message>
+  <wsdl:message name="AddIn"><wsdl:part name="a" type="xsd:int"/><wsdl:part name="b" type="xsd:int"/></wsdl:message>
+  <wsdl:message name="AddOut"><wsdl:part name="sum" type="xsd:int"/></wsdl:message>
+  <wsdl:portType name="ShopPort">
+    <wsdl:operation name="GetPrice"><wsdl:documentation>The price of one thing.</wsdl:documentation><wsdl:input message="tns:GetPriceIn"/><wsdl:output message="tns:GetPriceOut"/></wsdl:operation>
+    <wsdl:operation name="Add"><wsdl:input message="tns:AddIn"/><wsdl:output message="tns:AddOut"/></wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="Soap11" type="tns:ShopPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetPrice">
+      <soap:operation soapAction="urn:shop:service/GetPrice"/>
+      <wsdl:input><soap:header message="tns:GetPriceIn" part="session" use="literal"/><soap:body parts="body" use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="Add">
+      <soap:operation soapAction="" style="rpc"/>
+      <wsdl:input><soap:body use="literal" namespace="urn:shop:sum"/></wsdl:input>
+      <wsdl:output><soap:body use="literal" namespace="urn:shop:sum"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="Soap12" type="tns:ShopPort">
+    <soap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetPrice"><soap12:operation soapAction="urn:shop:service/GetPrice"/><wsdl:input><soap12:body parts="body" use="literal"/></wsdl:input><wsdl:output><soap12:body use="literal"/></wsdl:output></wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Shop">
+    <wsdl:port name="Shop11" binding="tns:Soap11"><soap:address location="http://localhost:8080/shop"/></wsdl:port>
+    <wsdl:port name="Shop12" binding="tns:Soap12"><soap12:address location="http://localhost:8080/shop12"/></wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

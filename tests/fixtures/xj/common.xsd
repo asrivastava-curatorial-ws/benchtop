@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:common" targetNamespace="urn:common" elementFormDefault="qualified">
+  <xs:complexType name="Person">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="email" type="xs:string" minOccurs="0" maxOccurs="2"/>
+      <xs:group ref="contact"/>
+      <xs:element name="knows" type="Person" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attributeGroup ref="tracked"/>
+  </xs:complexType>
+  <xs:complexType name="Address">
+    <xs:all>
+      <xs:element name="street" type="xs:string"/>
+      <xs:element name="city" type="xs:string"/>
+      <xs:element name="pin" type="Pin"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:simpleType name="Pin">
+    <xs:restriction base="xs:string"><xs:pattern value="[1-9]\d{5}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:group name="contact">
+    <xs:sequence>
+      <xs:element name="phone" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:attributeGroup name="tracked">
+    <xs:attribute name="since" type="xs:gYear"/>
+  </xs:attributeGroup>
+</xs:schema>

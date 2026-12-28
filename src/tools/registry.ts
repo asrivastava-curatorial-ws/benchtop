@@ -1308,7 +1308,7 @@ const BASE_TOOLS: readonly ToolEntry[] = [
   text('convert', {
     id: 'xslt',
     name: 'XSLT Transformer',
-    description: 'Apply an XSLT 1.0 stylesheet to XML and see the result.',
+    description: 'Apply an XSLT 1.0, 2.0 or 3.0 stylesheet to XML and see the result. The XML & JSON Studio has a debugger for it.',
     keywords: ['xslt', 'xsl', 'xml transform', 'stylesheet'],
     covers: ['XSLT transform'],
   }),
@@ -2999,9 +2999,10 @@ const BASE_TOOLS: readonly ToolEntry[] = [
   }),
   other('image', 'custom', () => import('./custom/qr-decoder'), {
     id: 'qr-decoder',
-    name: 'QR Code Reader',
-    description: 'Read QR codes from screenshots and photos, and see what Wi-Fi, contact or link details they hold.',
-    keywords: ['scan', 'qr', 'decode', 'wifi', 'vcard'],
+    name: 'QR Code and Barcode Reader',
+    description:
+      'Read QR codes and barcodes (EAN, UPC, Code 128, Code 39, Data Matrix, PDF417, Aztec and more) from screenshots and photos, several at once, and see what Wi-Fi, contact or link details they hold.',
+    keywords: ['scan', 'qr', 'decode', 'wifi', 'vcard', 'barcode', 'ean', 'upc', 'isbn', 'code 128', 'code 39', 'data matrix', 'pdf417', 'aztec'],
   }),
   other('image', 'custom', () => import('./custom/css-sprite'), {
     id: 'css-sprite',

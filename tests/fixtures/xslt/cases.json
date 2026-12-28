@@ -1,0 +1,557 @@
+{
+  "input": "<?xml version=\"1.0\"?><library name=\"City\">\n  <book id=\"b1\" lang=\"en\" price=\"250\"><title>River</title><author>Asha</author><year>2001</year></book>\n  <book id=\"b2\" lang=\"kn\" price=\"120.5\"><title>Mala</title><author>Ravi</author><year>1998</year></book>\n  <book id=\"b3\" lang=\"en\" price=\"99\"><title>Anchor</title><author>Asha</author><year>2015</year></book>\n  <book id=\"b4\" lang=\"hi\" price=\"400\"><title>Zephyr &amp; Co</title><author>Meera</author><year>1998</year></book>\n  <!-- a note --><?go now?>\n</library>",
+  "cases": [
+    {
+      "name": "values",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book\"><b n=\"{position()}\" of=\"{last()}\"><xsl:value-of select=\"title\"/>|<xsl:value-of select=\"@price * 2\"/></b></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><b n=\"1\" of=\"4\">River|500</b><b n=\"2\" of=\"4\">Mala|241</b><b n=\"3\" of=\"4\">Anchor|198</b><b n=\"4\" of=\"4\">Zephyr &amp; Co|800</b></r>"
+    },
+    {
+      "name": "sort",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book\"><xsl:sort select=\"year\" data-type=\"number\"/><xsl:sort select=\"title\" order=\"descending\"/><i><xsl:value-of select=\"@id\"/></i></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><i>b4</i><i>b2</i><i>b1</i><i>b3</i></r>"
+    },
+    {
+      "name": "builtin",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"book\"><p><xsl:apply-templates select=\"@*|node()\"/></p></xsl:template><xsl:template match=\"@*\">[<xsl:value-of select=\"name()\"/>=<xsl:value-of select=\".\"/>]</xsl:template></xsl:stylesheet>",
+      "out": "<p>[id=b1][lang=en][price=250]RiverAsha2001</p>\n  <p>[id=b2][lang=kn][price=120.5]MalaRavi1998</p>\n  <p>[id=b3][lang=en][price=99]AnchorAsha2015</p>\n  <p>[id=b4][lang=hi][price=400]Zephyr &amp; CoMeera1998</p>"
+    },
+    {
+      "name": "identity",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"@*|node()\"><xsl:copy><xsl:apply-templates select=\"@*|node()\"/></xsl:copy></xsl:template><xsl:template match=\"year\"/></xsl:stylesheet>",
+      "out": "<library name=\"City\">\n  <book id=\"b1\" lang=\"en\" price=\"250\"><title>River</title><author>Asha</author></book>\n  <book id=\"b2\" lang=\"kn\" price=\"120.5\"><title>Mala</title><author>Ravi</author></book>\n  <book id=\"b3\" lang=\"en\" price=\"99\"><title>Anchor</title><author>Asha</author></book>\n  <book id=\"b4\" lang=\"hi\" price=\"400\"><title>Zephyr &amp; Co</title><author>Meera</author></book>\n  <!-- a note --><?go now?>\n</library>"
+    },
+    {
+      "name": "muench",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:key name=\"a\" match=\"book\" use=\"author\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book[generate-id()=generate-id(key('a',author)[1])]\"><g a=\"{author}\"><xsl:for-each select=\"key('a',author)\"><xsl:value-of select=\"title\"/>;</xsl:for-each></g></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><g a=\"Asha\">River;Anchor;</g><g a=\"Ravi\">Mala;</g><g a=\"Meera\">Zephyr &amp; Co;</g></r>"
+    },
+    {
+      "name": "choose",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book\"><xsl:choose><xsl:when test=\"@price &gt; 200\">H</xsl:when><xsl:when test=\"@lang='en'\">E</xsl:when><xsl:otherwise>O</xsl:otherwise></xsl:choose></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>HOEH</r>"
+    },
+    {
+      "name": "recursion",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:call-template name=\"c\"><xsl:with-param name=\"n\" select=\"5\"/></xsl:call-template></r></xsl:template><xsl:template name=\"c\"><xsl:param name=\"n\" select=\"0\"/><xsl:if test=\"$n &gt; 0\"><xsl:value-of select=\"$n\"/>,<xsl:call-template name=\"c\"><xsl:with-param name=\"n\" select=\"$n - 1\"/></xsl:call-template></xsl:if></xsl:template></xsl:stylesheet>",
+      "out": "<r>5,4,3,2,1,</r>"
+    },
+    {
+      "name": "strings",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><a><xsl:value-of select=\"substring('12345', 1.5, 2.6)\"/></a><b><xsl:value-of select=\"translate('bar','abc','AB')\"/></b><c><xsl:value-of select=\"normalize-space('  a  b ')\"/></c><d><xsl:value-of select=\"substring-before('1999/04','/')\"/></d><e><xsl:value-of select=\"concat(string(1 div 0),' ',string(-1 div 0),' ',string(0 div 0))\"/></e><f><xsl:value-of select=\"format-number(1234567.891,'#,##0.00')\"/></f><g><xsl:value-of select=\"format-number(-0.256,'0.0%')\"/></g><h><xsl:value-of select=\"string-length('ನಮಸ್ಕಾರ')\"/></h><i><xsl:value-of select=\"round(-2.5)\"/> <xsl:value-of select=\"round(2.5)\"/></i><j><xsl:value-of select=\"10 mod 3\"/> <xsl:value-of select=\"-10 mod 3\"/> <xsl:value-of select=\"5.5 mod 2\"/></j></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><a>234</a><b>BAr</b><c>a b</c><d>1999</d><e>Infinity -Infinity NaN</e><f>1,234,567.89</f><g>-25.6%</g><h>7</h><i>-23</i><j>1-11.5</j></r>"
+    },
+    {
+      "name": "number",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book\"><n><xsl:number format=\"01. \"/><xsl:number value=\"position() + 25\" format=\"a\"/> <xsl:number value=\"position() * 7\" format=\"I\"/> <xsl:number level=\"any\" count=\"book\" from=\"library\"/></n></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><n>01. zVII1</n><n>02. aaXIV2</n><n>03. abXXI3</n><n>04. acXXVIII4</n></r>"
+    },
+    {
+      "name": "avt",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r a=\"{{x}}{//book[1]/@id}-{count(//book)}\"/></xsl:template></xsl:stylesheet>",
+      "out": "<r a=\"{x}b1-4\"/>"
+    },
+    {
+      "name": "copyof",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:copy-of select=\"//book[2]\"/><xsl:copy-of select=\"//comment()|//processing-instruction()\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><book id=\"b2\" lang=\"kn\" price=\"120.5\"><title>Mala</title><author>Ravi</author><year>1998</year></book><!-- a note --><?go now?></r>"
+    },
+    {
+      "name": "attrs",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:element name=\"{name(//book[1])}\"><xsl:attribute name=\"x\">1 &lt; 2</xsl:attribute><xsl:attribute name=\"y\"><xsl:value-of select=\"//@name\"/></xsl:attribute>t</xsl:element></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><book x=\"1 &lt; 2\" y=\"City\">t</book></r>"
+    },
+    {
+      "name": "html",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output method=\"html\" indent=\"no\"/><xsl:template match=\"/\"><html><head><title>T</title></head><body><p>a<br/>b</p><img src=\"a&amp;b.png\"/><input disabled=\"disabled\"/><script>if (a &lt; b) x();</script></body></html></xsl:template></xsl:stylesheet>",
+      "out": "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><title>T</title></head><body><p>a<br>b</p><img src=\"a&amp;b.png\"><input disabled><script>if (a < b) x();</script></body></html>"
+    },
+    {
+      "name": "text",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output method=\"text\"/><xsl:template match=\"/\"><xsl:for-each select=\"//book\"><xsl:value-of select=\"title\"/><xsl:text>&#10;</xsl:text></xsl:for-each></xsl:template></xsl:stylesheet>",
+      "out": "River\nMala\nAnchor\nZephyr & Co"
+    },
+    {
+      "name": "modes",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:apply-templates select=\"//book\" mode=\"x\"/><xsl:apply-templates select=\"//book[1]\"/></r></xsl:template><xsl:template match=\"book\" mode=\"x\"><x><xsl:value-of select=\"@id\"/></x></xsl:template><xsl:template match=\"book\"><y/></xsl:template></xsl:stylesheet>",
+      "out": "<r><x>b1</x><x>b2</x><x>b3</x><x>b4</x><y/></r>"
+    },
+    {
+      "name": "priority",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:apply-templates select=\"//book\"/></r></xsl:template><xsl:template match=\"book\">1</xsl:template><xsl:template match=\"book[@lang='en']\">2</xsl:template><xsl:template match=\"*\">3</xsl:template><xsl:template match=\"library/book\" priority=\"-1\">4</xsl:template></xsl:stylesheet>",
+      "out": "<r>2121</r>"
+    },
+    {
+      "name": "axes",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book[@id='b3']\"><a><xsl:value-of select=\"count(preceding-sibling::*)\"/><xsl:value-of select=\"count(following-sibling::*)\"/><xsl:value-of select=\"count(ancestor::*)\"/><xsl:value-of select=\"count(preceding::*)\"/><xsl:value-of select=\"count(following::node())\"/><xsl:value-of select=\"preceding-sibling::*[1]/@id\"/></a></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><a>211812b2</a></r>"
+    },
+    {
+      "name": "variable",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:variable name=\"g\" select=\"sum(//@price)\"/><xsl:template match=\"/\"><xsl:variable name=\"f\"><a>1</a><a>2</a></xsl:variable><r><xsl:value-of select=\"$f\"/><xsl:copy-of select=\"$f\"/><xsl:value-of select=\"$g\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>12<a>1</a><a>2</a>869.5</r>"
+    },
+    {
+      "name": "strip",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:strip-space elements=\"*\"/><xsl:template match=\"library\"><r><xsl:for-each select=\"node()\">.<xsl:value-of select=\"name()\"/></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>.book.book.book.book..go</r>"
+    },
+    {
+      "name": "ns",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><q:r xmlns:q=\"urn:q\" xmlns=\"urn:d\"><a q:b=\"1\"/></q:r></xsl:template></xsl:stylesheet>",
+      "out": "<q:r xmlns:q=\"urn:q\" xmlns=\"urn:d\"><a q:b=\"1\"/></q:r>"
+    },
+    {
+      "name": "union",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book[2]/title | //book[1]/title | //book[2]/title\"><xsl:value-of select=\".\"/>,</xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>River,Mala,</r>"
+    },
+    {
+      "name": "indent",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output indent=\"yes\" omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><a><b>1</b><c/></a><d>t</d></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>\n  <a>\n    <b>1</b>\n    <c/>\n  </a>\n  <d>t</d>\n</r>"
+    },
+    {
+      "name": "attrset",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:attribute-set name=\"a\"><xsl:attribute name=\"x\">1</xsl:attribute></xsl:attribute-set><xsl:attribute-set name=\"b\"><xsl:attribute name=\"y\">2</xsl:attribute></xsl:attribute-set><xsl:template match=\"/\"><r xsl:use-attribute-sets=\"a b\"/></xsl:template></xsl:stylesheet>",
+      "out": "<r x=\"1\" y=\"2\"/>"
+    },
+    {
+      "name": "doe",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:text disable-output-escaping=\"yes\">&lt;b&gt;</xsl:text>&amp;</r></xsl:template></xsl:stylesheet>",
+      "out": "<r><b>&amp;</r>"
+    },
+    {
+      "name": "lang",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"count(//book[contains(title,'a')])\"/><xsl:value-of select=\"boolean(//nothing)\"/><xsl:value-of select=\"not(//book)\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>1falsefalse</r>"
+    },
+    {
+      "name": "compare",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"//year = 1998\"/><xsl:value-of select=\"//year != 1998\"/><xsl:value-of select=\"//@price &lt; 100\"/><xsl:value-of select=\"'a' = 'b'\"/><xsl:value-of select=\"count(//book[@price = //book/@price])\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>truetruetruefalse4</r>"
+    },
+    {
+      "name": "cdata",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\" cdata-section-elements=\"c\"/><xsl:template match=\"/\"><r><c>a &lt; b ]]&gt; c</c></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><c><![CDATA[a < b ]]]]><![CDATA[> c]]></c></r>"
+    },
+    {
+      "name": "decimal",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:decimal-format name=\"eu\" decimal-separator=\",\" grouping-separator=\".\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"format-number(1234.5,'#.##0,00','eu')\"/> <xsl:value-of select=\"format-number(0,'#,##0;(#)')\"/> <xsl:value-of select=\"format-number(-5,'#,##0;(#)')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>1.234,500(5)</r>"
+    },
+    {
+      "name": "current",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book\"><xsl:value-of select=\"count(//book[author = current()/author])\"/></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>2121</r>"
+    },
+    {
+      "name": "multi",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//title\"><xsl:number level=\"multiple\" count=\"library|book|title\" format=\"1.a.i \"/></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>1.a.i 1.b.i 1.c.i 1.d.i </r>"
+    },
+    {
+      "name": "fallback",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:choose><xsl:when test=\"element-available('xsl:for-each')\">yes</xsl:when></xsl:choose><xsl:value-of select=\"function-available('concat')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>yestrue</r>"
+    },
+    {
+      "name": "picom",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:comment>c <xsl:value-of select=\"//book[1]/@id\"/></xsl:comment><xsl:processing-instruction name=\"p\">a=\"1\"</xsl:processing-instruction></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><!--c b1--><?p a=\"1\"?></r>"
+    },
+    {
+      "name": "exclude",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet xmlns:q=\"urn:q\" xmlns:z=\"urn:z\" exclude-result-prefixes=\"z\" version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><q:a/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r xmlns:q=\"urn:q\"><q:a/></r>"
+    },
+    {
+      "name": "shadow",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><xsl:variable name=\"v\" select=\"1\"/><r><xsl:for-each select=\"//book\"><xsl:variable name=\"w\" select=\"$v + position()\"/><xsl:value-of select=\"$w\"/></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>2345</r>"
+    },
+    {
+      "name": "predicates",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"//book[position()=last()]/title\"/>|<xsl:value-of select=\"//book[author='Asha'][2]/title\"/>|<xsl:value-of select=\"(//book/title)[3]\"/>|<xsl:value-of select=\"//book[year &gt; 2000 and @lang='en']/title\"/>|<xsl:value-of select=\"count(//*[self::title or self::year])\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>Zephyr &amp; Co|Anchor|Anchor|River|8</r>"
+    },
+    {
+      "name": "spaces",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r>  <a> x </a>  <xsl:text>  </xsl:text><b/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><a> x </a>  <b/></r>"
+    },
+    {
+      "name": "entity",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r>&#160;&#x20B9; ಕನ್ನಡ \"q\" 's'<a t=\"&quot;&#10;&#9;&lt;&gt;\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>\u00A0₹ ಕನ್ನಡ \"q\" 's'<a t=\"&quot;&#10;&#9;&lt;&gt;\"/></r>"
+    },
+    {
+      "name": "nodeset",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book/@*[. &gt; 100]\"><xsl:value-of select=\"name()\"/>:<xsl:value-of select=\".\"/>;</xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>price:250;price:120.5;price:400;</r>"
+    },
+    {
+      "name": "copyattr",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book[1]/@*\"><xsl:copy/></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r id=\"b1\" lang=\"en\" price=\"250\"/>"
+    },
+    {
+      "name": "whenns",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output omit-xml-declaration=\"yes\"/><xsl:template match=\"library\"><r><xsl:apply-templates select=\"book[1]/node()\"/></r></xsl:template><xsl:template match=\"text()\"/><xsl:template match=\"title|author\"><xsl:value-of select=\"local-name()\"/>;</xsl:template></xsl:stylesheet>",
+      "out": "<r>title;author;</r>"
+    },
+    {
+      "name": "indentmixed",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output indent=\"yes\" omit-xml-declaration=\"yes\"/><xsl:template match=\"/\"><r><p>some <b>bold</b> text</p><l><i>1</i><i>2</i></l><!--c--><e/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>\n  <p>some <b>bold</b> text</p>\n  <l>\n    <i>1</i>\n    <i>2</i>\n  </l>\n  <e/>\n</r>"
+    },
+    {
+      "name": "decl",
+      "by": "xsltproc",
+      "xsl": "<xsl:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\"><xsl:output standalone=\"yes\" encoding=\"UTF-8\"/><xsl:template match=\"/\"><r/></xsl:template></xsl:stylesheet>",
+      "out": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<r/>"
+    },
+    {
+      "name": "group",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each-group select=\"//book\" group-by=\"author\"><g k=\"{current-grouping-key()}\" n=\"{count(current-group())}\"><xsl:value-of select=\"current-group()/title\" separator=\", \"/></g></xsl:for-each-group></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><g k=\"Asha\" n=\"2\">River, Anchor</g><g k=\"Ravi\" n=\"1\">Mala</g><g k=\"Meera\" n=\"1\">Zephyr &amp; Co</g></r>"
+    },
+    {
+      "name": "adjacent",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each-group select=\"1,1,2,2,2,1\" group-adjacent=\".\"><g><xsl:value-of select=\"current-group()\"/></g></xsl:for-each-group></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><g>1 1</g><g>2 2 2</g><g>1</g></r>"
+    },
+    {
+      "name": "starting",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each-group select=\"//book\" group-starting-with=\"book[@lang='en']\"><g><xsl:value-of select=\"current-group()/@id\"/></g></xsl:for-each-group></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><g>b1 b2</g><g>b3 b4</g></r>"
+    },
+    {
+      "name": "func",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"f:sq(7), f:sq(2)\"/></r></xsl:template><xsl:function name=\"f:sq\" as=\"xs:integer\"><xsl:param name=\"n\" as=\"xs:integer\"/><xsl:sequence select=\"$n * $n\"/></xsl:function></xsl:stylesheet>",
+      "out": "<r>49 4</r>"
+    },
+    {
+      "name": "regex",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:analyze-string select=\"'tel 080-123, 044-9'\" regex=\"(\\d+)-(\\d+)\"><xsl:matching-substring><m a=\"{regex-group(1)}\"><xsl:value-of select=\"regex-group(2)\"/></m></xsl:matching-substring><xsl:non-matching-substring>[<xsl:value-of select=\".\"/>]</xsl:non-matching-substring></xsl:analyze-string></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>[tel ]<m a=\"080\">123</m>[, ]<m a=\"044\">9</m></r>"
+    },
+    {
+      "name": "seq",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"for $i in 1 to 5 return $i * $i\"/>|<xsl:value-of select=\"string-join(distinct-values(//author), ';')\"/>|<xsl:value-of select=\"reverse(1 to 3), subsequence(1 to 9, 3, 2), index-of((3,1,3), 3)\"/>|<xsl:value-of select=\"if (exists(//x)) then 1 else 0\"/>|<xsl:value-of select=\"some $b in //book satisfies $b/@price &gt; 300, every $b in //book satisfies $b/@price &gt; 300\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>1 4 9 16 25|Asha;Ravi;Meera|3 2 1 3 4 1 3|0|true false</r>"
+    },
+    {
+      "name": "tokens",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"tokenize('a,b,,c', ',')\"><t><xsl:value-of select=\".\"/></t></xsl:for-each><xsl:value-of select=\"replace('2026-12', '(\\d+)-(\\d+)', '$2/$1'), matches('Abc', '^a', 'i'), upper-case('ab'), lower-case('AB'), ends-with('abc','c')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><t>a</t><t>b</t><t/><t>c</t>12/2026 true AB ab true</r>"
+    },
+    {
+      "name": "tunnel",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:apply-templates select=\"//book[1]\"><xsl:with-param name=\"t\" select=\"'T'\" tunnel=\"yes\"/></xsl:apply-templates></r></xsl:template><xsl:template match=\"book\"><xsl:apply-templates select=\"title\"/></xsl:template><xsl:template match=\"title\"><xsl:param name=\"t\" tunnel=\"yes\"/><xsl:value-of select=\"$t, .\"/></xsl:template></xsl:stylesheet>",
+      "out": "<r>T River</r>"
+    },
+    {
+      "name": "nextmatch",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:apply-templates select=\"//book[1]/title\"/></r></xsl:template><xsl:template match=\"title\">[<xsl:value-of select=\".\"/>]</xsl:template><xsl:template match=\"title\" priority=\"2\"><b><xsl:next-match/></b></xsl:template></xsl:stylesheet>",
+      "out": "<r><b>[River]</b></r>"
+    },
+    {
+      "name": "maps",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><xsl:variable name=\"m\" select=\"map{'a': 1, 'b': (2,3)}\"/><r><xsl:value-of select=\"$m('a'), $m?b, map:size($m), map:contains($m,'z')\"/>|<xsl:value-of select=\"array:size([1,2,(3,4)]), [1,2,(3,4)](3)\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>1 2 3 2 false|3 3 4</r>"
+    },
+    {
+      "name": "trycatch",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:try><xsl:value-of select=\"1 div xs:integer('x')\"/><xsl:catch errors=\"*\">bad</xsl:catch></xsl:try></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>bad</r>"
+    },
+    {
+      "name": "iterate",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:iterate select=\"//book\"><xsl:param name=\"sum\" select=\"0\"/><xsl:on-completion><total><xsl:value-of select=\"$sum\"/></total></xsl:on-completion><i><xsl:value-of select=\"$sum + @price\"/></i><xsl:next-iteration><xsl:with-param name=\"sum\" select=\"$sum + @price\"/></xsl:next-iteration></xsl:iterate></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><i>250</i><i>370.5</i><i>469.5</i><i>869.5</i><total>869.5</total></r>"
+    },
+    {
+      "name": "tvt",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\" expand-text=\"yes\"><r>{count(//book)} books, {{x}}</r></xsl:template></xsl:stylesheet>",
+      "out": "<r>4 books, {x}</r>"
+    },
+    {
+      "name": "types",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"5 idiv 2, 5 div 2, 7 mod 4, 1e3, 1.50, xs:decimal('2.0'), '5' cast as xs:integer, 3 instance of xs:integer, 'x' castable as xs:date\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>2 2.5 3 1000 1.5 2 5 true false</r>"
+    },
+    {
+      "name": "avg",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"avg(//@price), sum(//@price), max(//year), min(//title/string()), round(2.567, 2), abs(-3), floor(2.7), ceiling(2.1), round-half-to-even(2.5)\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>217.375 869.5 2015 Anchor 2.57 3 2 3 2</r>"
+    },
+    {
+      "name": "copyns",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:mode on-no-match=\"shallow-copy\"/><xsl:template match=\"@price\"><xsl:attribute name=\"p\" select=\"format-number(., '0.00')\"/></xsl:template><xsl:template match=\"author|year|comment()|processing-instruction()\"/></xsl:stylesheet>",
+      "out": "<library name=\"City\">\n  <book id=\"b1\" lang=\"en\" p=\"250.00\"><title>River</title></book>\n  <book id=\"b2\" lang=\"kn\" p=\"120.50\"><title>Mala</title></book>\n  <book id=\"b3\" lang=\"en\" p=\"99.00\"><title>Anchor</title></book>\n  <book id=\"b4\" lang=\"hi\" p=\"400.00\"><title>Zephyr &amp; Co</title></book>\n  \n</library>"
+    },
+    {
+      "name": "json",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"parse-json('{&quot;a&quot;:[1,2,{&quot;b&quot;:&quot;x&quot;}]}')?a?3?b\"/>|<xsl:copy-of select=\"json-to-xml('{&quot;a&quot;:[1,true,null]}')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>x|<map xmlns=\"http://www.w3.org/2005/xpath-functions\"><array key=\"a\"><number>1</number><boolean>true</boolean><null/></array></map></r>"
+    },
+    {
+      "name": "where",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:where-populated><a><xsl:value-of select=\"//none\"/></a></xsl:where-populated><xsl:value-of select=\"//book[last()]/@id, (//book)[position() lt 3]/@id\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>b4 b1 b2</r>"
+    },
+    {
+      "name": "fmtint",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"format-integer(12, 'w'), format-integer(3, 'Ww'), format-integer(1234567, '#,##0'), format-integer(7, '001'), format-integer(21, '1;o'), format-number(12345.678, '#,##0.0')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>twelve Three 1,234,567 007 21st 12,345.7</r>"
+    },
+    {
+      "name": "except",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"(//book except //book[@lang='en'])/@id, (//book intersect //book[2])/@id, //book[1] is //book[@id='b1'], //book[1] &lt;&lt; //book[2]\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>b2 b4 b2 true true</r>"
+    },
+    {
+      "name": "chars",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"string-to-codepoints('aಅ'), codepoints-to-string((66,67)), encode-for-uri('a b/ಅ'), string-length('😀'), normalize-unicode('e&#x301;')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>97 3205 BC a%20b%2F%E0%B2%85 1 é</r>"
+    },
+    {
+      "name": "deq",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"deep-equal(//book[1], //book[1]), deep-equal((1,2),(1,2)), head(//book)/@id, tail(1 to 3), innermost(//*[ancestor-or-self::book])[1]/name(), path(//book[2]/title)\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>true true b1 2 3 title /Q{}library[1]/Q{}book[2]/Q{}title[1]</r>"
+    },
+    {
+      "name": "attrsel",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><e><xsl:attribute name=\"a\" select=\"1 to 3\" separator=\"/\"/><xsl:value-of select=\"1 to 3\" separator=\"+\"/></e></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><e a=\"1/2/3\">1+2+3</e></r>"
+    },
+    {
+      "name": "temptree",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><xsl:variable name=\"t\" as=\"element()*\"><a n=\"1\"/><a n=\"2\"/></xsl:variable><r><xsl:value-of select=\"$t/@n, $t[2]/@n\"/><xsl:apply-templates select=\"$t\"/></r></xsl:template><xsl:template match=\"a\"><x><xsl:value-of select=\"@n\"/></x></xsl:template></xsl:stylesheet>",
+      "out": "<r>1 2 2<x>1</x><x>2</x></r>"
+    },
+    {
+      "name": "ending",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each-group select=\"//book\" group-ending-with=\"book[@lang='kn']\"><g><xsl:value-of select=\"current-group()/@id\"/></g></xsl:for-each-group></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><g>b1 b2</g><g>b3 b4</g></r>"
+    },
+    {
+      "name": "nested",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each-group select=\"//book\" group-by=\"@lang\"><xsl:sort select=\"current-grouping-key()\" order=\"descending\"/><l k=\"{current-grouping-key()}\"><xsl:for-each-group select=\"current-group()\" group-by=\"year\"><y><xsl:value-of select=\"current-grouping-key(), position(), last()\"/></y></xsl:for-each-group></l></xsl:for-each-group></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><l k=\"kn\"><y>1998 1 1</y></l><l k=\"hi\"><y>1998 1 1</y></l><l k=\"en\"><y>2001 1 2</y><y>2015 2 2</y></l></r>"
+    },
+    {
+      "name": "mapinstr",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><xsl:variable name=\"m\" as=\"map(*)\"><xsl:map><xsl:for-each select=\"//book\"><xsl:map-entry key=\"string(@id)\" select=\"string(title)\"/></xsl:for-each></xsl:map></xsl:variable><r><xsl:value-of select=\"$m?b2, map:size($m), string-join(for $k in map:keys($m) return $k, '')\" separator=\"/\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>Mala/4/b1b2b3b4</r>"
+    },
+    {
+      "name": "onempty",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><a><xsl:apply-templates select=\"//zip\"/><xsl:on-empty>none</xsl:on-empty></a><b><xsl:on-non-empty>[</xsl:on-non-empty>x<xsl:on-non-empty>]</xsl:on-non-empty></b></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><a>none</a><b>[x]</b></r>"
+    },
+    {
+      "name": "charmap",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:output use-character-maps=\"m\"/><xsl:character-map name=\"m\"><xsl:output-character character=\"~\" string=\"&amp;tilde;\"/><xsl:output-character character=\"&#160;\" string=\"&amp;nbsp;\"/></xsl:character-map><xsl:template match=\"/\"><r a=\"~\">x~y&#160;z</r></xsl:template></xsl:stylesheet>",
+      "out": "<r a=\"&tilde;\">x&tilde;y&nbsp;z</r>"
+    },
+    {
+      "name": "nsinstr",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:namespace name=\"k\" select=\"'urn:k'\"/><e><xsl:copy-of select=\"//book[1]/@id\"/></e></r></xsl:template></xsl:stylesheet>",
+      "out": "<r xmlns:k=\"urn:k\"><e id=\"b1\"/></r>"
+    },
+    {
+      "name": "atomicmatch",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:apply-templates select=\"1, 'a', 2.5\"/></r></xsl:template><xsl:template match=\".[. instance of xs:integer]\">I<xsl:value-of select=\".\"/></xsl:template><xsl:template match=\".[. instance of xs:string]\">S<xsl:value-of select=\".\"/></xsl:template><xsl:template match=\".\">O<xsl:value-of select=\".\"/></xsl:template></xsl:stylesheet>",
+      "out": "<r>I1SaO2.5</r>"
+    },
+    {
+      "name": "deepskip",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:mode on-no-match=\"deep-skip\"/><xsl:template match=\"/|library\"><xsl:apply-templates/></xsl:template><xsl:template match=\"book[@lang='en']\"><b/></xsl:template></xsl:stylesheet>",
+      "out": "<b/><b/>"
+    },
+    {
+      "name": "textonly",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:mode on-no-match=\"text-only-copy\"/><xsl:template match=\"author|year\"/></xsl:stylesheet>",
+      "out": "River\n  Mala\n  Anchor\n  Zephyr &amp; Co"
+    },
+    {
+      "name": "copysel",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:copy select=\"//book[1]\"><xsl:copy-of select=\"@id, title\"/></xsl:copy></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><book id=\"b1\"><title>River</title></book></r>"
+    },
+    {
+      "name": "recfunc",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"f:fib(15)\"/></r></xsl:template><xsl:function name=\"f:fib\" as=\"xs:integer\"><xsl:param name=\"n\" as=\"xs:integer\"/><xsl:sequence select=\"if ($n lt 2) then $n else f:fib($n - 1) + f:fib($n - 2)\"/></xsl:function></xsl:stylesheet>",
+      "out": "<r>610</r>"
+    },
+    {
+      "name": "asconv",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><xsl:variable name=\"d\" as=\"xs:double\" select=\"//book[1]/@price\"/><xsl:variable name=\"s\" as=\"xs:string*\" select=\"//title\"/><r><xsl:value-of select=\"$d + 1, count($s), $s[1] instance of xs:string\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>251 4 true</r>"
+    },
+    {
+      "name": "flags",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"replace('a.b.c', '.', '-', 'q'), matches('a&#10;b', 'a.b', 's'), matches('ab', 'a b', 'x'), tokenize('  a b  c '), replace('abc', '(b)', '[$1]')\" separator=\"|\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>a-b-c|true|true|a|b|c|a[b]c</r>"
+    },
+    {
+      "name": "anstr",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:copy-of select=\"analyze-string('a1b', '\\d')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><analyze-string-result xmlns=\"http://www.w3.org/2005/xpath-functions\"><non-match>a</non-match><match>1</match><non-match>b</non-match></analyze-string-result></r>"
+    },
+    {
+      "name": "zones",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"xs:dateTime('2026-12-26T21:08:00+05:30') - xs:dateTime('2026-12-26T00:00:00Z'), adjust-dateTime-to-timezone(xs:dateTime('2026-12-26T21:08:00+05:30'), xs:dayTimeDuration('PT0S')), format-dateTime(xs:dateTime('2026-12-26T21:08:00+05:30'), '[H01]:[m01] [z] [Z]'), xs:dayTimeDuration('PT90M') * 2, xs:yearMonthDuration('P14M')\" separator=\" | \"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>PT15H38M | 2026-12-26T15:38:00Z | 21:08 GMT+05:30 +05:30 | PT3H | P1Y2M</r>"
+    },
+    {
+      "name": "weeks",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"format-date(xs:date('2026-12-26'), '[W01] [F1] [d] [FNn,3-3] [MNn,*-3] [Dwo] [Y,2-2]')\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>52 6 360 Sat Dec twenty-sixth 26</r>"
+    },
+    {
+      "name": "pic",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"for $n in (0, 0.5, 1234.567, -1234.567, 1e9) return format-number($n, '#,##0.##;(#,##0.##)')\" separator=\" \"/>|<xsl:value-of select=\"format-number(0.00012345, '0.00e0'), format-number(12345, '000,000'), format-number(0.5, '#%'), format-number(xs:double('NaN'), '0')\" separator=\" \"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>0 0.5 1,234.57 (1,234.57) 1,000,000,000|1.23e-4 012,345 50% NaN</r>"
+    },
+    {
+      "name": "dbl",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"1e0 div 3, 1e7, 1.5e-7, 100000, 1e5, 1 div 4, 10 div 5, 0.1 + 0.2, 1e0 + 1, xs:float('1.1'), -0e0, 2 * 1.5\" separator=\" \"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>0.3333333333333333 1.0E7 1.5E-7 100000 100000 0.25 2 0.3 2 1.1 -0 3</r>"
+    },
+    {
+      "name": "ranges",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"count(1 to 0), (1 to 3)[. ge 2], (5,6,7)[2], (//book)[last()]/@id, insert-before((1,2),2,9), remove((1,2,3),2)\" separator=\" \"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>0 2 3 6 b4 1 9 2 1 3</r>"
+    },
+    {
+      "name": "letexpr",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"let $a := 2, $b := $a * 3 return $a + $b, (1,2) = (2,3), (1,2) != (1,2), 'a' || 'b', (//year)[1] = 2001\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>8 true true ab true</r>"
+    },
+    {
+      "name": "treat",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"//book/@price ! xs:decimal(.) ! round(.), string(//book[1]/@price), data(//book[1]/@price) instance of xs:untypedAtomic\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>250 121 99 400 250 true</r>"
+    },
+    {
+      "name": "resultfn",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"contains-token('a b', 'b'), string-join(('a','b'), '-'), compare('a','b'), codepoint-equal('a','a'), substring('hello', 2), substring('hello', 0, 3), substring-after('a=b', '='), starts-with('abc', 'ab'), translate('abc','b',''), empty(()), serialize(//book[1]/title)\" separator=\"|\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>true|a-b|-1|true|ello|he|b|true|ac|true|&lt;title&gt;River&lt;/title&gt;</r>"
+    },
+    {
+      "name": "qnames",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:value-of select=\"node-name(//book[1]), local-name-from-QName(xs:QName('xs:int')), namespace-uri-from-QName(xs:QName('xs:int')), in-scope-prefixes(/*), name(//book[1]/@id)\" separator=\"|\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r>book|int|http://www.w3.org/2001/XMLSchema|xml|id</r>"
+    },
+    {
+      "name": "numlev",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:for-each select=\"//book\"><n><xsl:number value=\"position()\" format=\"Ww\"/>-<xsl:number value=\"position()\" ordinal=\"yes\" format=\"1\"/>-<xsl:number value=\"1000 * position()\" grouping-separator=\",\" grouping-size=\"3\"/></n></xsl:for-each></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><n>One-1st-1,000</n><n>Two-2nd-2,000</n><n>Three-3rd-3,000</n><n>Four-4th-4,000</n></r>"
+    },
+    {
+      "name": "attrerr",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:sequence select=\"//book[1]/@id, 't', 5, 6\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r id=\"b1\">t 5 6</r>"
+    },
+    {
+      "name": "joinnodes",
+      "by": "Saxon-HE",
+      "xsl": "<xsl:stylesheet version=\"3.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:f=\"urn:f\" xmlns:map=\"http://www.w3.org/2005/xpath-functions/map\" xmlns:array=\"http://www.w3.org/2005/xpath-functions/array\" exclude-result-prefixes=\"#all\" ><xsl:output omit-xml-declaration=\"yes\" indent=\"no\"/><xsl:template match=\"/\"><r><xsl:sequence select=\"//book/title\"/></r></xsl:template></xsl:stylesheet>",
+      "out": "<r><title>River</title><title>Mala</title><title>Anchor</title><title>Zephyr &amp; Co</title></r>"
+    }
+  ]
+}

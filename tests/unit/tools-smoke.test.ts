@@ -7,7 +7,7 @@ import { run } from './helpers';
 vi.mock('sql.js/dist/sql-wasm-browser.wasm?url', () => ({ default: `${process.cwd()}/node_modules/sql.js/dist/sql-wasm.wasm` }));
 
 /** These need the browser's DOM or workers; the end-to-end smoke test covers them. */
-const NEEDS_DOM = new Set(['device-info', 'selector-tester', 'xslt', 'css-inliner', 'wasm-playground']);
+const NEEDS_DOM = new Set(['device-info', 'selector-tester', 'css-inliner', 'wasm-playground']);
 
 describe('every text tool', () => {
   it('runs its sample with default options, or explains what it needs', async () => {

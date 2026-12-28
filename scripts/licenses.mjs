@@ -50,7 +50,34 @@ const EMBEDDED = {
       file: 'cpython-LICENSE.txt',
     },
   ],
+  emulators: [
+    {
+      name: 'DOSBox and DOSBox-X (compiled into js-dos’s emulators, used by the DOS Player and the DOS Workshop)',
+      version: 'as built into emulators 8.5.3',
+      license: 'GPL-2.0-or-later',
+      repository: 'https://github.com/js-dos/emulators',
+      file: 'dosbox-NOTICE.txt',
+    },
+  ],
+  'zxing-wasm': [
+    {
+      name: 'ZXing-C++ (compiled into zxing-wasm, used by the Collection Studio and the QR Code and Barcode Reader)',
+      version: 'as built into zxing-wasm 3.1.9',
+      license: 'Apache-2.0',
+      repository: 'https://github.com/zxing-cpp/zxing-cpp',
+      file: 'zxing-cpp-NOTICE.txt',
+    },
+  ],
   wasmoon: [{ name: 'Lua (compiled into wasmoon, used by the Code Runner)', version: '5.4', license: 'MIT', repository: 'https://www.lua.org', file: 'lua-LICENSE.txt' }],
+  'libraw-wasm': [
+    {
+      name: 'LibRaw, Little CMS and the Independent JPEG Group’s library (compiled into libraw-wasm, used by Image Studio)',
+      version: 'LibRaw 0.22.1',
+      license: 'CDDL-1.0 or LGPL-2.1 (LibRaw), MIT (Little CMS), IJG',
+      repository: 'https://github.com/LibRaw/LibRaw',
+      file: 'libraw-NOTICE.txt',
+    },
+  ],
   'libarchive.js': [
     {
       name: 'libarchive, zlib, bzip2, liblzma and OpenSSL libcrypto (compiled into libarchive.js, used by Archive Studio)',
@@ -78,6 +105,24 @@ const EMBEDDED = {
       file: 'opencv-NOTICE.txt',
     },
   ],
+  'wasm-media-encoders': [
+    {
+      name: 'LAME (compiled into wasm-media-encoders, used by the Audiobook & Podcast Studio to write MP3)',
+      version: '3.100',
+      license: 'LGPL-2.0-or-later',
+      repository: 'https://lame.sourceforge.io',
+      file: 'lame-NOTICE.txt',
+    },
+  ],
+  '@shiguredo/rnnoise-wasm': [
+    {
+      name: 'RNNoise (compiled into @shiguredo/rnnoise-wasm, used by the Audiobook & Podcast Studio to take out noise)',
+      version: 'as built into @shiguredo/rnnoise-wasm 2025.1.5',
+      license: 'BSD-3-Clause',
+      repository: 'https://github.com/xiph/rnnoise',
+      file: 'rnnoise-COPYING.txt',
+    },
+  ],
   '@mediapipe/pose': [
     {
       name: 'MediaPipe Pose: script, WebAssembly, graph and BlazePose models (the licence text the package does not include)',
@@ -85,6 +130,15 @@ const EMBEDDED = {
       license: 'Apache-2.0',
       repository: 'https://github.com/google-ai-edge/mediapipe',
       file: 'mediapipe-LICENSE.txt',
+    },
+  ],
+  'woff2-encoder': [
+    {
+      name: 'WOFF2 and Brotli (compiled into woff2-encoder, used by the Font Studio)',
+      version: 'as built into woff2-encoder 2.0.0',
+      license: 'MIT',
+      repository: 'https://github.com/google/woff2',
+      file: 'woff2-NOTICE.txt',
     },
   ],
   'libheif-js': [
@@ -134,6 +188,20 @@ const BUNDLED = [
     license: 'Apache-2.0',
     repository: 'https://github.com/tesseract-ocr/tessdata_fast',
     file: 'tessdata-NOTICE.txt',
+  },
+  {
+    name: 'fontTools (Python library, run by the Font Studio inside Pyodide)',
+    version: '4.69.1',
+    license: 'MIT',
+    repository: 'https://github.com/fonttools/fonttools',
+    file: 'fonttools-NOTICE.txt',
+  },
+  {
+    name: 'Smaller C, ucpp, NASM and wasi-libc (compiled to WebAssembly, used by the DOS Workshop)',
+    version: 'Smaller C 1865d79, NASM 2.16.01',
+    license: 'BSD-2-Clause, BSD-3-Clause, MIT',
+    repository: 'https://github.com/alexfru/SmallerC',
+    file: 'dos-tools-NOTICE.txt',
   },
   { name: 'Benchtop Sans (built from Noto Sans and Noto Sans Devanagari)', version: '2.004 / 2.001', license: 'OFL-1.1', repository: 'https://github.com/notofonts', file: 'benchtop-sans-NOTICE.txt' },
   {

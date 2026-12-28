@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Member",
+  "description": "A member of the museum.",
+  "type": "object",
+  "required": ["name", "visits"],
+  "properties": {
+    "name": { "type": "string", "maxLength": 40, "description": "As on the card" },
+    "since": { "type": "string", "format": "date" },
+    "level": { "enum": ["junior", "senior", "life member"] },
+    "class": { "type": "string" },
+    "visits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/visit" } },
+    "fee": { "type": ["number", "null"], "minimum": 0 },
+    "friend": { "$ref": "#" },
+    "two words": { "type": "boolean" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "visit": {
+      "type": "object",
+      "required": ["on"],
+      "properties": {
+        "on": { "type": "string", "format": "date-time" },
+        "with": { "type": "array", "items": { "type": "string" } },
+        "scores": { "type": "array", "items": { "type": "integer" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}
