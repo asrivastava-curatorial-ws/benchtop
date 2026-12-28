@@ -21,7 +21,18 @@ case $1 in
   windows)
     zip=dosbox-x-vsbuild-win64-2026.12.01-portable.zip
     fetch $zip 631ec7d088e60695bedf567b02d586fc0d8217b6b144588a3992064200141ab6
-    unzip -q "$work/$zip" 'bin/x64/Release SDL2/*' -d "$work"
+    # GitHub's Windows machines may have no unzip in this shell: Windows' own tar, or 7-Zip, does it there.
+    (
+      cd "$work"
+      tar="${SYSTEMROOT:-C:/Windows}/System32/tar.exe"
+      if command -v unzip >/dev/null; then
+        unzip -q "$zip"
+      elif [ -x "$tar" ]; then
+        "$tar" -xf "$zip"
+      else
+        7z x -y "$zip" >/dev/null
+      fi
+    )
     from="$work/bin/x64/Release SDL2"
     rm -f "$from/SarasaGothicFixed.ttf" "$from"/wqy_*.bdf "$from/dosbox-x.conf"
     rm -rf "$from/scripts"
