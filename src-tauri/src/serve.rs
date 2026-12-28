@@ -29,9 +29,9 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 
 use crate::files::PickedFiles;
 
-type Body = BoxBody<Bytes, std::io::Error>;
+pub(crate) type Body = BoxBody<Bytes, std::io::Error>;
 
-fn full(bytes: impl Into<Bytes>) -> Body {
+pub(crate) fn full(bytes: impl Into<Bytes>) -> Body {
     Full::new(bytes.into())
         .map_err(|never| match never {})
         .boxed()
@@ -245,7 +245,7 @@ fn humantime_now() -> String {
 
 /* ------------------------------------------------------------- files -- */
 
-fn safe_join(root: &Path, url_path: &str) -> Option<PathBuf> {
+pub(crate) fn safe_join(root: &Path, url_path: &str) -> Option<PathBuf> {
     let decoded = percent_encoding::percent_decode_str(url_path)
         .decode_utf8_lossy()
         .into_owned();
@@ -265,7 +265,7 @@ fn safe_join(root: &Path, url_path: &str) -> Option<PathBuf> {
     Some(path)
 }
 
-fn mime(path: &Path) -> &'static str {
+pub(crate) fn mime(path: &Path) -> &'static str {
     match path
         .extension()
         .and_then(|e| e.to_str())
@@ -287,7 +287,18 @@ fn mime(path: &Path) -> &'static str {
         Some("webm") => "video/webm",
         Some("mp3") => "audio/mpeg",
         Some("wav") => "audio/wav",
-        Some("ogg") => "audio/ogg",
+        Some("ogg" | "oga" | "opus") => "audio/ogg",
+        Some("m4a" | "aac") => "audio/mp4",
+        Some("flac") => "audio/flac",
+        Some("mov") => "video/quicktime",
+        Some("mkv") => "video/x-matroska",
+        Some("avi") => "video/x-msvideo",
+        Some("ts" | "mts" | "m2ts") => "video/mp2t",
+        Some("ogv") => "video/ogg",
+        Some("avif") => "image/avif",
+        Some("woff2") => "font/woff2",
+        Some("epub") => "application/epub+zip",
+        Some("xml") => "application/xml",
         Some("zip") => "application/zip",
         Some("wasm") => "application/wasm",
         _ => "application/octet-stream",
@@ -386,7 +397,7 @@ fn human(bytes: u64) -> String {
 }
 
 /// A file as a stream, whole or a byte range (for video seeking).
-async fn send_file(path: &Path, range: Option<&str>) -> Result<Response<Body>, String> {
+pub(crate) async fn send_file(path: &Path, range: Option<&str>) -> Result<Response<Body>, String> {
     let mut file = tokio::fs::File::open(path)
         .await
         .map_err(|e| e.to_string())?;

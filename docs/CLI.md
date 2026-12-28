@@ -62,6 +62,36 @@ benchtop transcribe interview.wav --language auto --translate --format txt
 
 Transcription understands 99 languages, including Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi and Urdu; every language except English needs a multilingual model (`whisper-base`, `whisper-small` or `whisper-turbo`). `--cpu` keeps a job on the processor even when a GPU runtime (CUDA on Linux, DirectML on Windows) is installed.
 
+## LanguageTool server
+
+A grammar, style and spelling server for this computer or the local network, the same one the LanguageTool Server tool runs. LibreOffice, the LanguageTool browser extensions, editor plugins (LTeX+ in VS Code, Obsidian) and scripts use it at `http://localhost:8081/v2`, or from other computers at `http://<this computer>:8081/v2` when it is open to the network.
+
+```sh
+benchtop languagetool languages           # every language and its download size
+benchtop languagetool install en de ta    # download languages (and Java if none is found)
+benchtop languagetool install             # bring the installed languages up to date
+benchtop languagetool start               # run the server in the background (stop stops it)
+benchtop languagetool serve --lan --port 8090   # or run it here, open to the network, until Ctrl+C
+benchtop languagetool autostart on        # start it when you log in
+benchtop languagetool check essay.txt --lang en-GB
+benchtop languagetool status
+```
+
+Languages come from Maven Central and Java (Eclipse Temurin, when the computer has no Java 17 or later) from GitHub, each file checked against the SHA-256 in Benchtop's list. The first language also brings LanguageTool's core and the languages it cannot run without (English, Spanish, Catalan and Portuguese), about 100 MB. Settings (port, network access, memory, an n-gram folder, a LanguageTool folder of your own, a Maven mirror) are shared with the tool; `serve` takes `--port`, `--lan`, `--memory` and `--origin` for one run.
+
+## Benchtop server
+
+Gives the feeds made in RSS Studio (and the forms and catalogues of other studios) to this computer or the local network. It is a process of its own, the same one the studios start, and goes on when the window is closed.
+
+```sh
+benchtop server start                     # run it in the background (stop stops it)
+benchtop server status                    # its addresses, feeds and pages
+benchtop server serve --lan --port 8080   # or run it here, open to the network, until Ctrl+C
+benchtop server autostart on              # start it when you log in
+benchtop server feeds                     # the feeds it makes, when each was updated, any trouble
+benchtop server make museum-news          # update one feed now
+```
+
 ## Online checks
 
 ```sh

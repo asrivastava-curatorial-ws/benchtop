@@ -34,7 +34,9 @@ export async function attempt(action: () => Promise<void> | void): Promise<void>
   try {
     await action();
   } catch (error) {
-    notify(errorMessage(error), 'error');
+    const text = errorMessage(error);
+    // Something the person stopped is not a failure.
+    notify(text, text === 'Stopped.' ? 'info' : 'error');
   }
 }
 

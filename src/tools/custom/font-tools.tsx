@@ -5,6 +5,7 @@
  * character in code).
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useIncomingFiles } from '../../app/handoff';
 import { BLOCKS, blockOf, encodings, parseCodePoint } from '../../lib/unicode-blocks';
 import { copyText, pickFile } from '../../platform';
 import { CodeOutput } from '../../ui/CodeOutput';
@@ -306,6 +307,7 @@ function FontExplorer({ toolId }: { toolId: string }) {
       setPage(0);
     }).finally(() => setBusy(false));
   };
+  useIncomingFiles((files) => open(files[0]));
 
   const style = info
     ? {

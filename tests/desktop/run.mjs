@@ -12,11 +12,12 @@
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { createConnection } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Builder, By, Key, until } from 'selenium-webdriver';
+import { Builder, By, until } from 'selenium-webdriver';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const BINARY = process.env.BENCHTOP_BINARY ?? resolve(ROOT, 'src-tauri/target/release/benchtop');
@@ -448,10 +449,10 @@ try {
     const eps = programs.programs.ghostscript ? Buffer.from('%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 50\nnewpath 10 10 moveto 90 10 lineto 90 40 lineto closepath fill\nshowpage\n') : null;
     if (eps) files.push([eps, 'box.eps', 'application/postscript']);
     else console.log('        (Ghostscript is not installed here: EPS is not converted)');
-    // Dropped on the window, the files go to the converter, the first tool offered for an e-mail.
+    // Dropped on the window, the files are offered to the converter among others (Email Studio comes first).
     await dropFiles('body', files);
     await driver.wait(until.elementLocated(By.css('[data-testid=drop-dialog]')), 10_000, 'no drop dialog');
-    await driver.actions().sendKeys(Key.ENTER).perform();
+    await (await driver.wait(until.elementLocated(By.css('li[data-tool=file-converter]')), 10_000, 'the converter is not offered')).click();
     await driver.wait(until.elementLocated(By.css('[data-testid=convert-group-email]')), 15_000, 'the e-mail was not added');
     await driver.executeScript("[...document.querySelectorAll('[role=radio]')].find((b) => b.textContent === 'In a folder')?.click()");
     await driver.wait(async () => (await driver.executeScript("return document.querySelector('[data-testid=convert-run]')?.disabled === false")) === true, 10_000, 'nothing to convert');
@@ -1591,6 +1592,736 @@ try {
     const url = await driver.getCurrentUrl();
     if (!/^(tauri:\/\/localhost|http:\/\/tauri\.localhost)/.test(url)) throw new Error(`navigated to ${url}`);
   });
+  /** Something like speech, as a WAV file: a buzz in syllables, with quiet between. */
+  const talk = (seconds, rate = 22050) => {
+    const count = Math.round(seconds * rate);
+    const out = Buffer.alloc(44 + count * 2);
+    out.write('RIFF', 0);
+    out.writeUInt32LE(36 + count * 2, 4);
+    out.write('WAVEfmt ', 8);
+    out.writeUInt32LE(16, 16);
+    out.writeUInt16LE(1, 20);
+    out.writeUInt16LE(1, 22);
+    out.writeUInt32LE(rate, 24);
+    out.writeUInt32LE(rate * 2, 28);
+    out.writeUInt16LE(2, 32);
+    out.writeUInt16LE(16, 34);
+    out.write('data', 36);
+    out.writeUInt32LE(count * 2, 40);
+    for (let i = 0; i < count; i++) {
+      const t = i / rate;
+      const on = t % 3 < 2.2 ? Math.max(0, Math.sin(Math.PI * 4.2 * t)) ** 0.6 : 0;
+      const phase = (t * (118 + 14 * Math.sin(t * 2.1))) % 1;
+      out.writeInt16LE(Math.round((Math.exp(-phase * 7) * Math.sin(2 * Math.PI * phase * 6) * on * 0.35 + (Math.random() - 0.5) * 0.0006) * 32767), 44 + i * 2);
+    }
+    return out;
+  };
+  const byTest = (id) => By.css(`[data-testid=${id}]`);
+  const click = async (id, timeout = 20_000) => {
+    const element = await driver.wait(until.elementLocated(byTest(id)), timeout, `${id} is not on the page`);
+    await driver.wait(until.elementIsEnabled(element), timeout, `${id} stays disabled`);
+    await driver.executeScript("arguments[0].scrollIntoView({ block: 'center' }); arguments[0].click();", element);
+  };
+  const toast = () => driver.executeScript("return [...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | ')");
+  const fill = async (locator, text) => {
+    const element = await driver.wait(until.elementLocated(locator), 20_000);
+    await driver.executeScript(
+      `const e = arguments[0];
+       Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, arguments[1]);
+       e.dispatchEvent(new Event('input', { bubbles: true }));
+       e.dispatchEvent(new Event('blur'));`,
+      element,
+      text,
+    );
+  };
+  /** The chapters with their lengths; the open one has its title in a box. */
+  const contents = () => driver.executeScript(() => [...document.querySelectorAll('.aps-contents li')].map((e) => [e.querySelector('input')?.value ?? '', e.textContent].join(' ')).join(' | '));
+  /** Presses Make the files, and gives the folder they were written to. */
+  const published = async (title, timeout = 300_000) => {
+    await click('aps-make');
+    await driver
+      .wait(async () => (await driver.findElements(byTest('aps-made'))).length > 0, timeout)
+      .catch(async () => {
+        throw new Error(`nothing was published. ${await toast()}`);
+      });
+    const folder = resolve(FOLDER, title);
+    return { folder, files: readdirSync(folder, { recursive: true }).map(String).sort() };
+  };
+
+  await check('the Audiobook & Podcast Studio takes finished sounds and publishes a book', async () => {
+    await open('audiobook-podcast');
+    await driver.wait(until.elementLocated(byTest('aps-new-audiobook')), 20_000);
+    // Dropped on the window beside the tool, the files are offered to the tools that open them.
+    await dropFiles('.tool-header', [
+      [talk(8), '01 Morning.wav', 'audio/wav'],
+      [talk(6), '02 Evening.wav', 'audio/wav'],
+    ]);
+    await (await driver.wait(until.elementLocated(By.css('li[data-tool=audiobook-podcast]')), 20_000, 'the studio is not offered for sound files')).click();
+    await driver
+      .wait(async () => /Morning[\s\S]*0:08[\s\S]*Evening[\s\S]*0:06/.test(await contents()), 60_000)
+      .catch(async () => {
+        throw new Error(`the sounds were not brought in: ${await contents()} ${await toast()}`);
+      });
+    // They are ordinary WAV files on the disk, 24 bits at 44.1 kHz.
+    const root = resolve(process.env.XDG_DATA_HOME ?? resolve(homedir(), '.local/share'), 'app.benchtop.desktop/studio-sounds');
+    const kept = readdirSync(root, { recursive: true })
+      .map(String)
+      .filter((name) => name.endsWith('.wav'));
+    if (kept.length < 2) throw new Error(`recordings on the disk: ${kept.join(', ')}`);
+    const head = readFileSync(resolve(root, kept[0])).subarray(0, 256);
+    const format = head.indexOf('fmt ');
+    if (head.toString('latin1', 0, 4) !== 'RIFF' || head.readUInt32LE(format + 12) !== 44100 || head.readUInt16LE(format + 22) !== 24) throw new Error('the recording is not 24-bit at 44.1 kHz');
+
+    // It plays: the clock goes on.
+    await click('aps-play');
+    await driver.wait(async () => /^0:0[1-9]/.test(await driver.executeScript("return document.querySelector('[data-testid=aps-time]').textContent")), 20_000, 'the timeline does not play');
+    await click('aps-play');
+
+    await click('aps-view-details');
+    await fill(By.xpath("//label[.//span[normalize-space()='Title']]//input"), 'Two Lights');
+    await fill(By.xpath("//label[.//span[normalize-space()='Author']]//input"), 'A. Writer');
+    await driver.findElement(By.xpath("//button[@role='radio' and normalize-space()='Cover']")).click();
+    await click('aps-cover-use');
+    await driver.wait(async () => (await driver.executeScript("return document.querySelector('.aps-cover')?.textContent ?? ''")).includes('3000'), 60_000, 'the cover was not made');
+    const programs = await invoke('convert_programs');
+    await click('aps-view-publish');
+    await driver.wait(until.elementLocated(byTest('aps-want-epub')), 20_000);
+    for (const id of ['aps-want-one', 'aps-want-w3c', 'aps-want-site']) await click(id);
+    const { folder, files } = await published('Two Lights');
+    for (const name of ['MP3/01-Morning.mp3', 'MP3/02-Evening.mp3', 'MP3/Retail-Sample.mp3', 'Two Lights.mp3', 'Two Lights.lpf', 'cover.jpg', 'index.html'])
+      if (!files.includes(name)) throw new Error(`${name} is missing from ${files.join(', ')}`);
+    const mp3 = readFileSync(resolve(folder, 'MP3/01-Morning.mp3'));
+    if (mp3.toString('latin1', 0, 3) !== 'ID3' || mp3.length < 8 * 24_000) throw new Error('the MP3 is not whole');
+    if (programs.programs.ffmpeg) {
+      const look = (file) =>
+        JSON.parse(execFileSync(programs.programs.ffprobe ?? 'ffprobe', ['-v', 'error', '-show_streams', '-show_chapters', '-show_format', '-of', 'json', file], { stdio: 'pipe' }).toString());
+      const m4b = look(resolve(folder, 'Two Lights.m4b'));
+      const titles = m4b.chapters.map((c) => c.tags?.title).join(', ');
+      if (titles !== 'Morning, Evening') throw new Error(`the M4B has the chapters ${titles}`);
+      if (m4b.format.tags?.artist !== 'A. Writer' || !m4b.streams.some((q) => q.codec_type === 'video')) throw new Error('the M4B has no author or no cover');
+
+      // A short video of the open chapter.
+      await driver.executeScript(() => {
+        const set = (e, value, type) => {
+          e.value = value;
+          e.dispatchEvent(new Event(type, { bubbles: true }));
+        };
+        const labels = [...document.querySelectorAll('.aps-publish label')];
+        set(labels.find((l) => l.textContent.startsWith('Shape')).querySelector('select'), 'wide', 'change');
+        set(labels.find((l) => l.textContent.startsWith('Runs for')).querySelector('input'), '5', 'input');
+      });
+      await click('aps-gram');
+      await driver.wait(until.elementLocated(byTest('aps-gram-view')), 30_000, 'the video has no picture');
+      await driver.executeScript(() => [...document.querySelectorAll('.aps-publish button')].find((b) => b.textContent.startsWith('Save the video')).click());
+      const clip = resolve(FOLDER, 'Morning clip.mp4');
+      await driver
+        .wait(async () => /Saved Morning clip/.test(await toast()), 240_000)
+        .catch(async () => {
+          throw new Error(`the video was not saved. ${await toast()}`);
+        });
+      const video = look(clip);
+      const picture = video.streams.find((q) => q.codec_type === 'video');
+      if (picture?.width !== 1920 || picture.height !== 1080 || !video.streams.some((q) => q.codec_type === 'audio') || Math.abs(Number(video.format.duration) - 5) > 0.3)
+        throw new Error(`the video is ${picture?.width} x ${picture?.height}, ${video.format.duration} s`);
+    } else console.log('        (without FFmpeg, so no M4B and no video)');
+
+    // The whole project in one file, opened again as a second copy.
+    await click('aps-save');
+    const file = resolve(FOLDER, 'Two Lights.bookcast');
+    await driver
+      .wait(async () => /Saved .*Two Lights\.bookcast/.test(await toast()), 60_000)
+      .catch(async () => {
+        throw new Error(`the project was not saved. ${await toast()}`);
+      });
+    await click('aps-leave');
+    await driver.wait(until.elementLocated(byTest('aps-shelf')), 20_000);
+    await dropFiles('[data-testid=aps-shelf]', [[readFileSync(file), 'Two Lights.bookcast', 'application/zip']]);
+    await driver
+      .wait(async () => /Morning[\s\S]*0:08[\s\S]*Evening[\s\S]*0:06/.test(await contents()), 60_000)
+      .catch(async () => {
+        throw new Error(`the project file was not opened: ${await contents()} ${await toast()}`);
+      });
+  });
+
+  await check('the Audiobook & Podcast Studio takes over a podcast from its address', async () => {
+    const cover = readFileSync(resolve(ROOT, 'tests/e2e/fixtures/sample.png'));
+    const server = createServer((request, response) => {
+      if (request.url === '/cover.png') return response.writeHead(200, { 'content-type': 'image/png' }).end(cover);
+      const at = `http://127.0.0.1:${server.address().port}`;
+      response.writeHead(200, { 'content-type': 'application/rss+xml' }).end(`<?xml version="1.0"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Old Show</title><itunes:image href="${at}/cover.png"/>
+<item><title>Then</title><guid>g1</guid><pubDate>Sat, 26 Dec 2026 06:00:00 GMT</pubDate><enclosure url="${at}/then.mp3" length="10" type="audio/mpeg"/><itunes:duration>62</itunes:duration></item></channel></rss>`);
+    });
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    try {
+      await open('audiobook-podcast');
+      if ((await driver.findElements(byTest('aps-leave'))).length) await click('aps-leave');
+      await click('aps-from-feed');
+      await fill(By.css('.aps-feed input'), `http://127.0.0.1:${server.address().port}/feed.xml`);
+      await driver.executeScript(() => document.querySelector('.aps-feed button[type=submit]').click());
+      await driver
+        .wait(async () => /Then[\s\S]*1:02/.test(await contents()), 30_000)
+        .catch(async () => {
+          throw new Error(`the feed was not read: ${await toast()}`);
+        });
+      await driver.findElement(By.xpath("//button[@role='radio' and normalize-space()='Cover']")).click();
+      await driver.wait(async () => /\d+ × \d+ pixels/.test(await driver.executeScript(() => document.querySelector('.aps-cover')?.textContent ?? '')), 20_000, 'the cover did not come with the feed');
+    } finally {
+      server.close();
+    }
+  });
+
+  await check('the XML & JSON Studio checks, transforms, queries, and reads a file of 20 MB', async () => {
+    const press = (label) => driver.executeScript("[...document.querySelectorAll('.xj button')].find((b) => b.textContent.trim().startsWith(arguments[0])).click()", label);
+    const text = (selector) => driver.executeScript("return document.querySelector(arguments[0])?.textContent ?? ''", selector);
+    await open('xml-studio');
+    // A project of an earlier run may still be there.
+    await driver.wait(until.elementLocated(By.css('.xj-drop, .xj-files li')), 20_000);
+    if ((await driver.findElements(By.css('.xj-files li'))).length) await press('New');
+    await driver.wait(until.elementLocated(By.xpath("//button[contains(., 'An order in XML')]")), 20_000);
+    await press('An order in XML');
+    // libxml2 runs in a worker, under the app's own policy.
+    await driver.wait(async () => (await text('[data-testid=xj-verdict]')) === 'It fits order.xsd.', 30_000, 'the document was not checked');
+    await driver.executeScript("[...document.querySelectorAll('.xj-files button')].find((b) => b.textContent.endsWith('order-page.xsl')).click()");
+    await driver.wait(async () => (await text('[data-testid=xj-result]')).includes('Rs 2,409.50'), 30_000, 'the stylesheet gave no result');
+    await driver.executeScript("[...document.querySelectorAll('.xj-files button')].find((b) => b.textContent.endsWith('bought.xq')).click()");
+    await driver.wait(async () => /Steam engine kit/.test(await text('[data-testid=xj-result]')), 30_000, 'the query gave no result');
+    await driver.executeScript(() => {
+      const rows = Array.from({ length: 300_000 }, (_, i) => `<book id="b${i}"><title>Title number ${i}</title><price>${(i * 7) % 500}</price></book>`);
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([`<?xml version="1.0"?>\n<library>\n${rows.join('\n')}\n</library>\n`], 'library.xml', { type: 'text/xml' }));
+      if (transfer.files[0].size < 20_000_000) throw new Error('too small');
+      document.querySelector('.xj').dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }));
+    });
+    await driver.wait(async () => (await text('.xj-big')).includes('Well-formed: every part was read.'), 60_000, 'the big file was not read');
+    await driver.wait(async () => /300,000|3,00,000/.test(await text('[data-testid=xj-records]')), 30_000, 'the records were not found');
+  });
+
+  /* The studios of 6.0.  Each leaves its desk in a global when a test has made room for it. */
+  const press = (label, root = '.tool') =>
+    driver.executeScript(
+      `const b = [...document.querySelectorAll(arguments[1] + ' button')].find((x) => x.textContent.trim() === arguments[0] || x.getAttribute('aria-label') === arguments[0]);
+       if (!b) throw new Error('no button called ' + arguments[0]);
+       b.click();`,
+      label,
+      root,
+    );
+  const strike = (key, more = {}) =>
+    driver.executeScript("document.body.dispatchEvent(new KeyboardEvent('keydown', { key: arguments[0], bubbles: true, cancelable: true, ...arguments[1] }))", key, more);
+  const choose = (label, value, root) =>
+    driver.executeScript(
+      `const s = [...document.querySelectorAll(arguments[2] + ' label')].find((l) => l.textContent.startsWith(arguments[0])).querySelector('select');
+       s.value = arguments[1];
+       if (s.value !== arguments[1]) throw new Error(arguments[0] + ' has no ' + arguments[1]);
+       s.dispatchEvent(new Event('change', { bubbles: true }));`,
+      label,
+      value,
+      root,
+    );
+  /** Runs code in the page with the studio's desk as `d`. */
+  const atDesk = async (hook, code, ...rest) => {
+    const got = await driver.executeAsyncScript(
+      `const done = arguments[arguments.length - 1];
+       const d = globalThis[arguments[0]];
+       const args = arguments[1];
+       (async () => { ${code} })().then((value) => done({ value }), (error) => done({ error: String(error?.stack ?? error) }));`,
+      hook,
+      rest,
+    );
+    if (got.error !== undefined) throw new Error(got.error);
+    return got.value;
+  };
+  const studio = async (id, hook) => {
+    await open('json-formatter');
+    await driver.executeScript('globalThis[arguments[0]] = null', hook);
+    await open(id);
+    await driver.wait(async () => driver.executeScript('return !!globalThis[arguments[0]]', hook), 20_000, `${id} did not open a project`);
+  };
+  const probe = (tools, file) =>
+    JSON.parse(execFileSync(tools.ffprobe ?? 'ffprobe', ['-v', 'error', '-show_streams', '-show_chapters', '-show_format', '-of', 'json', file], { stdio: 'pipe' }).toString());
+
+  await check('the Video Studio shows exact frames and writes a film with titles, a dissolve and chapters', async () => {
+    const { programs } = await invoke('convert_programs');
+    if (!programs.ffmpeg) return console.log('        (FFmpeg is not installed here)');
+    // 100 frames; the left half gets lighter with every one.
+    const clip = resolve(FOLDER, 'counted.mp4');
+    const grey = "color=c=black:s=640x360:r=25:d=4,format=yuv420p,geq=lum='if(lt(X\\,320)\\,20+N*2\\,235-N*2)':cb=128:cr=128";
+    execFileSync(programs.ffmpeg, ['-v', 'error', '-y', '-f', 'lavfi', '-i', grey, '-f', 'lavfi', '-i', 'sine=f=440:d=4:r=48000', '-c:v', 'libx264', '-crf', '12', '-c:a', 'aac', '-shortest', clip]);
+    const V = '__benchtopVideo';
+    await studio('video-studio', V);
+    await strike('n', { ctrlKey: true });
+    await driver.wait(until.elementLocated(byTest('vd-new')), 10_000);
+    await press('Make it', '[data-testid=vd-new]');
+    await driver.sleep(300);
+    await dropFiles('.vd-upper', [[readFileSync(clip), 'Counted.mp4', 'video/mp4']]);
+    await driver
+      .wait(() => driver.executeScript((hook) => globalThis[hook].project.tracks.some((t) => t.clips.length) && Object.keys(globalThis[hook].sounds).length > 0, V), 30_000)
+      .catch(async () => {
+        throw new Error(`the film was not brought in. ${await toast()}`);
+      });
+    const level = (f) =>
+      atDesk(
+        V,
+        `d.goTo(args[0]);
+         for (let i = 0; i < 600 && (d.busy || d.dirty || d.picture?.frame !== args[0]); i++) await new Promise((r) => setTimeout(r, 10));
+         const p = d.picture; return p.data[(Math.floor(p.height / 2) * p.width + Math.floor(p.width / 4)) * 4];`,
+        f,
+      );
+    const want = (f) => ((20 + f * 2 - 16) * 255) / 219;
+    for (const f of [0, 1, 30, 31, 77, 99]) {
+      const got = await level(f);
+      if (Math.abs(got - want(f)) > 1.6) throw new Error(`frame ${f} has the grey ${got}, not ${want(f).toFixed(1)}`);
+    }
+    // Two parts that flow into each other, a title, a caption, two marks.
+    await atDesk(
+      V,
+      `d.edit('Test', (p) => {
+         const c = p.tracks.find((t) => t.clips.length).clips[0];
+         const [a, b] = [{ ...c, id: 'a', at: 0, length: 50, from: 0.4 }, { ...c, id: 'b', at: 50, length: 40, from: 2 }];
+         return { ...p, tags: { ...p.tags, title: 'Counted' },
+           tracks: p.tracks.map((t) => (t.clips.length ? { ...t, clips: [a, b], cuts: [{ id: 'k', kind: 'dissolve', left: 'a', right: 'b', length: 20, soft: 0.1 }] } : t)),
+           marks: [{ id: 'm1', at: 0, name: 'Begin' }, { id: 'm2', at: 50, name: 'Later' }],
+           captions: { ...p.captions, on: true, lines: [{ id: 'l', at: 62, to: 85, text: 'Touch it, turn it' }] } };
+       });`,
+    );
+    const mixed = await level(50);
+    if (Math.abs(mixed - (want(60) + want(50)) / 2) > 4) throw new Error(`the dissolve is ${mixed} in its middle`);
+    // A small picture for the time line.
+    const thumb = await atDesk(V, `const b = await d.stage.thumb(Object.keys(d.project.media)[0], 2, 96); const p = await createImageBitmap(b); return [b.type, p.width, p.height];`);
+    if (thumb.join() !== 'image/jpeg,171,96') throw new Error(`the small picture is ${thumb}`);
+    await strike('E', { ctrlKey: true, shiftKey: true });
+    await driver.wait(until.elementLocated(byTest('vd-export')), 10_000);
+    await driver.sleep(400);
+    await choose('Format', 'h264', '[data-testid=vd-export]');
+    await press('Export', '[data-testid=vd-export]');
+    await driver.wait(until.elementLocated(byTest('vd-done')), 120_000).catch(async () => {
+      throw new Error(`no film was written. ${await toast()}`);
+    });
+    const film = resolve(FOLDER, 'Counted.mp4');
+    const about = probe(programs, film);
+    const picture = about.streams.find((x) => x.codec_type === 'video');
+    if (picture.width !== 640 || picture.nb_frames !== '90' || picture.color_space !== 'bt709')
+      throw new Error(`the film has ${picture.nb_frames} frames of ${picture.width} pixels in ${picture.color_space}`);
+    if (!about.streams.some((x) => x.codec_name === 'aac')) throw new Error('the film has no sound');
+    if (about.chapters.map((c) => c.tags?.title).join() !== 'Begin,Later' || about.format.tags?.title !== 'Counted') throw new Error('titles or chapters are missing');
+    const frame = (n) => {
+      const raw = execFileSync(
+        programs.ffmpeg,
+        ['-v', 'error', '-i', film, '-vf', `select=eq(n\\,${n}),scale=out_range=pc:flags=accurate_rnd+full_chroma_int`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+        { stdio: 'pipe', maxBuffer: 1 << 24 },
+      );
+      return raw[180 * 640 + 160];
+    };
+    for (const [n, value] of [
+      [10, want(20)],
+      [50, (want(60) + want(50)) / 2],
+      [80, want(80)],
+    ])
+      if (Math.abs(frame(n) - value) > 4) throw new Error(`frame ${n} of the finished film has the grey ${frame(n)}, not ${value.toFixed(1)}`);
+    await press('Close', '[data-testid=vd-export]');
+  });
+
+  await check('the Audio Studio takes AAC sound of 48 kHz and writes FLAC, Vorbis, Opus and M4A', async () => {
+    const { programs } = await invoke('convert_programs');
+    if (!programs.ffmpeg) return console.log('        (FFmpeg is not installed here)');
+    // AAC comes in pieces of 1,024 samples: an even number of them once left nothing for the last step, and failed.
+    const from = resolve(FOLDER, 'tone.m4a');
+    execFileSync(programs.ffmpeg, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=440:r=48000', '-af', 'atrim=end_sample=143360', '-c:a', 'aac', from]);
+    const A = '__benchtopAudio';
+    await studio('audio-studio', A);
+    await atDesk(A, `d.edit('Empty', (p) => ({ ...p, name: 'Tone', tracks: p.tracks.map((t) => ({ ...t, clips: [] })) }));`);
+    await dropFiles('.as-middle', [[readFileSync(from), 'tone.m4a', 'audio/mp4']]);
+    await driver
+      .wait(() => driver.executeScript((hook) => globalThis[hook].project.tracks.some((t) => t.clips.some((c) => c.length > 120_000)), A), 30_000)
+      .catch(async () => {
+        throw new Error(`the sound was not brought in. ${await toast()}`);
+      });
+    for (const [format, end, codec] of [
+      ['flac', 'flac', 'flac'],
+      ['ogg', 'ogg', 'vorbis'],
+      ['opus', 'opus', 'opus'],
+      ['m4a', 'm4a', 'aac'],
+    ]) {
+      await strike('E', { ctrlKey: true, shiftKey: true });
+      await driver.wait(until.elementLocated(byTest('as-export')), 10_000);
+      await driver.sleep(300);
+      await choose('Format', format, '[data-testid=as-export]');
+      await press('Export', '[data-testid=as-export]');
+      await driver
+        .wait(async () => existsSync(resolve(FOLDER, `Tone.${end}`)) && !(await driver.executeScript("return document.querySelector('[data-testid=as-export] progress')")), 60_000)
+        .catch(async () => {
+          throw new Error(`${format} was not written. ${await toast()}`);
+        });
+      const about = probe(programs, resolve(FOLDER, `Tone.${end}`));
+      const stream = about.streams.find((x) => x.codec_type === 'audio');
+      if (stream?.codec_name !== codec || Math.abs(Number(about.format.duration) - 2.99) > 0.12) throw new Error(`${end}: ${stream?.codec_name}, ${about.format.duration} s`);
+      await press('Close', '[data-testid=as-export]');
+      await driver.sleep(300);
+    }
+  });
+
+  await check('the Image Studio paints with WebGL in the web view, and lists the installed fonts', async () => {
+    const I = '__benchtopImage';
+    await studio('image-studio', I);
+    await dropFiles('.is-studio', [[readFileSync(resolve(ROOT, 'tests/e2e/fixtures/sample.png')), 'sample.png', 'image/png']]);
+    await driver
+      .wait(() => driver.executeScript((hook) => !!globalThis[hook].studio?.now, I), 20_000)
+      .catch(async () => {
+        throw new Error(`the picture was not opened. ${await toast()}`);
+      });
+    const [size, sum] = await atDesk(
+      I,
+      `const st = d.studio; const all = st.flat(); let n = 0; for (let i = 3; i < all.length; i += 4) n += all[i] > 0 ? 1 : 0; return [[st.doc.width, st.doc.height], n];`,
+    );
+    if (size[0] < 10 || sum < 100) throw new Error(`the picture has ${size} pixels, ${sum} of them seen`);
+    const fonts = await invoke('font_list');
+    if (!Array.isArray(fonts) || !fonts.length) throw new Error('no installed fonts were found');
+  });
+
+  await check('the Benchtop server joins feeds and collects a form, in a process of its own', async () => {
+    const item = (n) =>
+      `<item><title>Story ${n}</title><link>http://a.example/${n}</link><guid>g${n}</guid><pubDate>Fri, 25 Dec 2026 0${n}:00:00 GMT</pubDate><description>Text ${n}</description></item>`;
+    const source = createServer((_request, response) =>
+      response
+        .writeHead(200, { 'content-type': 'application/rss+xml' })
+        .end(`<?xml version="1.0"?><rss version="2.0"><channel><title>News</title><link>http://a.example/</link><description>x</description>${[1, 2, 3].map(item).join('')}</channel></rss>`),
+    );
+    await new Promise((done) => source.listen(0, '127.0.0.1', done));
+    const free = createServer();
+    await new Promise((done) => free.listen(0, '127.0.0.1', done));
+    const port = free.address().port;
+    await new Promise((done) => free.close(done));
+    const before = await invoke('hub_status');
+    const recipe = {
+      slug: 'joined',
+      title: 'Joined',
+      description: '',
+      home: '',
+      kind: 'mix',
+      sources: [{ url: `http://127.0.0.1:${source.address().port}/feed.xml`, name: 'News', page: null }],
+      rules: [],
+      limit: 100,
+      every: 30,
+      dedupe: true,
+      label: false,
+      days: 0,
+      listed: true,
+    };
+    const site = { slug: 'visit', kind: 'form', title: 'Visit', description: '', listed: true, inbox: true, open: true, opens: 0, closes: 0, limit: 0, code: '', maxMb: 5, at: 0 };
+    try {
+      await invoke('hub_configure', { config: { ...before.config, port, lan: false } });
+      await invoke('hub_save_recipes', { recipes: [recipe] });
+      await invoke('hub_make', { recipe, keep: true });
+      const id = await invoke('hub_stage', { site });
+      const put = await driver.executeAsyncScript(
+        `const done = arguments[arguments.length - 1];
+         window.__TAURI_INTERNALS__.invoke('hub_put', new TextEncoder().encode('<!doctype html><title>Visit</title><h1>Visit</h1>'), { headers: { 'x-id': arguments[0], 'x-name': 'index.html' } }).then(() => done(''), (e) => done(String(e)));`,
+        id,
+      );
+      if (put) throw new Error(put);
+      await invoke('hub_publish', { id });
+      const started = await invoke('hub_start');
+      if (!started.server?.ready) throw new Error(`the server did not start: ${started.log.slice(-300)}`);
+      const base = `http://127.0.0.1:${port}`;
+      const feed = await (await fetch(`${base}/feeds/joined.xml`)).text();
+      if (!feed.includes('Story 3') || !feed.includes('<rss')) throw new Error(`the feed is ${feed.slice(0, 200)}`);
+      const page = await (await fetch(`${base}/s/visit/`)).text();
+      if (!page.includes('<h1>Visit</h1>')) throw new Error(`the page is ${page.slice(0, 200)}`);
+    } finally {
+      await invoke('hub_stop').catch(() => {});
+      await invoke('hub_unpublish', { slug: 'visit', entries: true }).catch(() => {});
+      await invoke('hub_save_recipes', { recipes: [] }).catch(() => {});
+      await invoke('hub_configure', { config: before.config }).catch(() => {});
+      source.close();
+    }
+    const after = await invoke('hub_status');
+    if (after.server) throw new Error('the server did not stop');
+  });
+
+  /* ------------------------------------------------------------------------- 6.1 -- */
+
+  /** How much of the canvas in a frame is lit. */
+  const lit = async (css, least = 150) => {
+    const frame = await driver.wait(until.elementLocated(By.css(css)), 30_000, `${css} is not on the page`);
+    await driver.switchTo().frame(frame);
+    try {
+      return await driver.executeScript(
+        `const c = document.querySelector('canvas'); if (!c || !c.width) return 0;
+         const x = document.createElement('canvas'); x.width = c.width; x.height = c.height;
+         const g = x.getContext('2d'); g.drawImage(c, 0, 0);
+         const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0;
+         for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > arguments[0]) n++;
+         return n;`,
+        least,
+      );
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+  };
+
+  await check('the new studios open in the web view', async () => {
+    for (const [id, css] of [
+      ['scan-studio', 'button'],
+      ['form-studio', '[data-testid=fs-paper]'],
+      ['ebook-studio', 'button'],
+      ['storyboard-studio', '[data-testid=sb-canvas]'],
+      ['font-studio', '[data-testid=ft-grid]'],
+      ['collection-studio', '[data-testid=cl-search]'],
+    ]) {
+      await open(id);
+      await driver.wait(until.elementLocated(By.css(`[data-testid=tool] ${css}`)), 30_000, `${id} did not open. ${await toast()}`);
+      await driver.sleep(400);
+      const wrong = await driver.executeScript("return document.querySelector('.tool-failure')?.textContent ?? ''");
+      if (wrong) throw new Error(`${id}: ${wrong}`);
+    }
+  });
+
+  await check('a storyboard becomes a film with FFmpeg', async () => {
+    const { programs } = await invoke('convert_programs');
+    if (!programs.ffmpeg) return console.log('        (FFmpeg is not installed here)');
+    await studio('storyboard-studio', '__benchtopBoard');
+    await atDesk(
+      '__benchtopBoard',
+      `d.edit('Test', (b) => {
+         let n = 0;
+         const panel = (p, seconds) => ({ ...p, id: 'desk' + n++, seconds });
+         const shot = b.scenes[0].shots[0];
+         return { ...b, name: 'Desk film', scenes: [{ ...b.scenes[0], shots: [{ ...shot, panels: [panel(shot.panels[0], 1), panel(shot.panels[0], 1.5)] }] }] };
+       });`,
+    );
+    await strike('E', { ctrlKey: true, shiftKey: true });
+    await driver.wait(until.elementLocated(byTest('sb-export')), 10_000);
+    await press('Go on', '[data-testid=sb-export]');
+    await driver.wait(until.elementLocated(byTest('vd-export')), 60_000, `the film was not made ready. ${await toast()}`);
+    await driver.sleep(400);
+    await choose('Format', 'h264', '[data-testid=vd-export]');
+    await press('Export', '[data-testid=vd-export]');
+    await driver.wait(until.elementLocated(byTest('vd-done')), 120_000).catch(async () => {
+      throw new Error(`no film was written. ${await toast()}`);
+    });
+    const film = probe(programs, resolve(FOLDER, 'Desk film.mp4'));
+    const picture = film.streams.find((x) => x.codec_type === 'video');
+    if (Math.abs(Number(picture.duration) - 2.5) > 0.1) throw new Error(`the film lasts ${picture.duration} s`);
+    await press('Close', '[data-testid=vd-export]');
+  });
+
+  await check('a site that is published again keeps the files that did not change', async () => {
+    const site = { slug: 'pictures', kind: 'catalogue', title: 'Pictures', description: '', listed: true, inbox: false, open: true, opens: 0, closes: 0, limit: 0, code: '', maxMb: 5, at: 0 };
+    const put = (id, name, text, same) =>
+      driver.executeAsyncScript(
+        `const done = arguments[arguments.length - 1];
+         window.__TAURI_INTERNALS__.invoke('hub_put', new TextEncoder().encode(arguments[2]), { headers: { 'x-id': arguments[0], 'x-name': encodeURIComponent(arguments[1]), ...(arguments[3] ? { 'x-same': '1' } : {}) } }).then(() => done(''), (e) => done(String(e)));`,
+        id,
+        name,
+        text,
+        !!same,
+      );
+    try {
+      let id = await invoke('hub_stage', { site });
+      if ((await put(id, 'photos/a', '', true)) === '') throw new Error('a file that is not there yet counts as published');
+      for (const [name, text] of [
+        ['index.html', '<h1>One</h1>'],
+        ['photos/a', 'picture'],
+      ]) {
+        const wrong = await put(id, name, text);
+        if (wrong) throw new Error(wrong);
+      }
+      await invoke('hub_publish', { id });
+      id = await invoke('hub_stage', { site });
+      const wrong = (await put(id, 'index.html', '<h1>Two</h1>')) || (await put(id, 'photos/a', '', true));
+      if (wrong) throw new Error(wrong);
+      const status = await invoke('hub_publish', { id });
+      const folder = readdirSync(resolve(process.env.XDG_DATA_HOME ?? resolve(homedir(), '.local/share')), { recursive: true })
+        .map(String)
+        .filter((f) => /pictures.*(?:photos\/a|index\.html)$/.test(f));
+      if (folder.length < 2) throw new Error(`published were ${folder} of ${JSON.stringify(status).slice(0, 200)}`);
+      const base = resolve(process.env.XDG_DATA_HOME ?? resolve(homedir(), '.local/share'));
+      const read = (end) =>
+        readFileSync(
+          resolve(
+            base,
+            folder.find((f) => f.endsWith(end)),
+          ),
+          'utf8',
+        );
+      if (read('photos/a') !== 'picture' || read('index.html') !== '<h1>Two</h1>') throw new Error('the site is not as it was published');
+    } finally {
+      await invoke('hub_unpublish', { slug: 'pictures', entries: true }).catch(() => {});
+    }
+  });
+
+  await check('the DOS Workshop builds a program, and it runs on both DOS emulators in the web view', async () => {
+    await open('dos-workshop');
+    await driver.wait(until.elementLocated(byTest('dw-editor')), 30_000);
+    await driver.sleep(500);
+    await strike('F9');
+    await driver.wait(
+      async () => /^Built: /.test(await driver.executeScript("return document.querySelector('.dw-status [role=status]')?.textContent ?? ''")),
+      60_000,
+      `the program was not built. ${await toast()}`,
+    );
+    await driver.wait(async () => (await lit('.dos-glass iframe')) > 200, 40_000, 'the program shows nothing');
+    await press('Stop');
+    await open('dos-player');
+    await driver.wait(until.elementLocated(By.css('.dos-item')), 20_000);
+    await driver.executeScript("[...document.querySelectorAll('.dos-item')].find((b) => b.textContent.includes('DOS prompt')).click()");
+    await driver.sleep(300);
+    await choose('Emulator', 'dosbox-x', '.dos-player');
+    await driver.sleep(200);
+    await press('Start');
+    await driver.wait(async () => (await lit('.dos-glass iframe')) > 200, 60_000, 'DOSBox-X shows nothing');
+    await press('Stop');
+  });
+
+  await check('DOSBox-X starts as a program of its own, and what runs there leaves its files', async () => {
+    const status = await invoke('dosx_status');
+    if (!status.path) return console.log('        (DOSBox-X is not installed here)');
+    const wrong = await driver.executeAsyncScript(
+      `const done = arguments[arguments.length - 1];
+       window.__TAURI_INTERNALS__.invoke('dosx_put', new TextEncoder().encode('@echo it ran > c:\\\\OUT.TXT\\r\\n'), { headers: { 'x-id': 'desktest', 'x-name': 'GO.BAT' } }).then(() => done(''), (e) => done(String(e)));`,
+    );
+    if (wrong) throw new Error(wrong);
+    // As the tool writes it for a setup with a folder and one line to type.
+    await open('dosbox-x');
+    await driver.wait(until.elementLocated(By.css('.dos-x .dos-shelf button')), 20_000);
+    await invoke('dosx_start', { id: 'desktest', conf: '[dosbox]\nquit warning=false\nstartbanner=false\n[autoexec]\n@echo off\nmount c "{{files}}"\nc:\ncall GO.BAT\nexit\n' });
+    const out = resolve(status.folder, 'desktest/files/OUT.TXT');
+    try {
+      await driver.wait(
+        async () => existsSync(out) && readFileSync(out, 'utf8').startsWith('it ran'),
+        60_000,
+        `the program left nothing: ${(await invoke('dosx_messages', { id: 'desktest' })).slice(-400)}`,
+      );
+      await driver.wait(async () => !(await invoke('dosx_status')).running.includes('desktest'), 30_000, 'it did not end');
+    } finally {
+      await invoke('dosx_stop', { id: 'desktest' }).catch(() => {});
+      await invoke('dosx_remove', { id: 'desktest' }).catch(() => {});
+    }
+  });
+
+  await check('the Game Studio runs a game with modules, pictures and keys, and draws scenes in Phaser Editor', async () => {
+    const { zipSync, strToU8 } = await import('fflate');
+    // One red point as a picture.
+    const dot = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
+    const game = zipSync({
+      'main.ts': strToU8(
+        `import Phaser from "phaser";
+import { hello } from "./words";
+import data from "./data.json";
+class Main extends Phaser.Scene {
+  preload(): void { this.load.image("dot", "assets/dot.png"); this.load.json("more", "assets/more.json"); }
+  create(): void {
+    const p = this.textures.getPixel(0, 0, "dot")!;
+    console.log(hello, data.n, this.cache.json.get("more").n, p.red, p.green, p.blue);
+    this.add.rectangle(160, 100, 320, 200, 0xffffff);
+    this.input.keyboard!.on("keydown-A", () => console.log("the key A"));
+  }
+}
+new Phaser.Game({ type: Phaser.AUTO, width: 320, height: 200, scene: Main });
+`,
+      ),
+      'words.ts': strToU8('export const hello: string = "Hello from a module";\n'),
+      'data.json': strToU8('{ "n": 41 }'),
+      'assets/more.json': strToU8('{ "n": 42 }'),
+      'assets/dot.png': new Uint8Array(dot),
+      'package.json': strToU8('{ "dependencies": { "phaser": "^4.0.0" } }'),
+    });
+    await open('game-studio');
+    await driver.wait(until.elementLocated(byTest('game-editor')), 30_000);
+    await dropFiles('.gm', [[game, 'Desk game.zip', 'application/zip']]);
+    await driver.wait(async () => (await driver.executeScript("return document.querySelector('.gm .dw-head h2').textContent")) === 'Desk game', 15_000, `the game was not opened. ${await toast()}`);
+    const said = () => driver.executeScript("return [...document.querySelectorAll('.gm-console li')].map((l) => l.textContent).join(' | ')");
+    const mistakes = () => driver.executeScript("return document.querySelector('.dw-messages')?.textContent ?? ''");
+    await strike('F9');
+    await driver
+      .wait(async () => (await said()).includes('Hello from a module 41 42 '), 40_000)
+      .catch(async () => {
+        throw new Error(`the game said “${await said()}” ${await mistakes()} ${await toast()}`);
+      });
+    if (!/41 42 255 0 0/.test(await said())) throw new Error(`the picture was read as ${await said()}`);
+    const frame = await driver.findElement(byTest('game-frame'));
+    await driver.switchTo().frame(frame);
+    try {
+      if ((await driver.executeScript('return self.origin')) !== 'null') throw new Error('the game has an origin');
+      await driver.executeScript("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA', keyCode: 65, bubbles: true }))");
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+    await driver.wait(async () => (await said()).includes('the key A'), 10_000, 'the key did not arrive');
+    // The reference comes from the bundled files.
+    await press('Reference', '.gm');
+    await driver
+      .wait(async () => /this\.load/.test(await driver.executeScript("return document.querySelector('[data-testid=reference]')?.textContent ?? ''")), 40_000)
+      .catch(async () => {
+        throw new Error(`there is no reference: ${await driver.executeScript("return document.querySelector('.gm-book')?.textContent ?? ''")}`);
+      });
+    // The robot's hall in the scene editor.
+    await press('Game', '.gm');
+    await press('New…', '.gm');
+    await driver.wait(until.elementLocated(By.css('dialog[open] .dw-starter')), 10_000);
+    await driver.executeScript("[...document.querySelectorAll('dialog[open] .dw-starter')].find((b) => b.textContent.startsWith('Robot')).click()");
+    await driver.sleep(800);
+    await press('Scenes', '.gm');
+    const editor = await driver.wait(until.elementLocated(byTest('phaser-editor')), 30_000, 'Phaser Editor is not part of this build (run pnpm vendor)');
+    await driver.switchTo().frame(editor);
+    try {
+      const at = 'colibri.ui.ide.FileUtils.getFileFromPath(colibri.ui.ide.FileUtils.getRoot().getName() + "/scenes/Level.scene")';
+      await driver.wait(async () => driver.executeScript(`try { return !!${at}; } catch { return false; }`), 60_000, 'Phaser Editor did not open the game');
+      await driver.executeScript(`colibri.Platform.getWorkbench().openEditor(${at});`);
+      const robot = 'colibri.Platform.getWorkbench().getActiveEditor()?.getScene?.()?.children.list.find((o) => o.getEditorSupport?.().getLabel() === "robot")';
+      await driver.wait(async () => driver.executeScript(`try { return !!${robot}; } catch { return false; }`), 60_000, 'the scene was not drawn');
+      await driver.executeScript(`const o = ${robot}; o.x = 321; colibri.Platform.getWorkbench().getActiveEditor().setDirty(true);`);
+    } finally {
+      await driver.switchTo().defaultContent();
+    }
+    await strike('F9');
+    await driver.wait(async () => (await driver.findElements(byTest('game-frame'))).length > 0, 40_000, `the game did not start. ${await mistakes()}`);
+    await driver.wait(async () => (await lit('[data-testid=game-frame]', 30)) >= 0, 20_000);
+    await press('Code', '.gm');
+    await driver.executeScript("[...document.querySelectorAll('.gm-file')].find((b) => b.textContent === 'Level.js').click()");
+    await driver.sleep(300);
+    const written = await driver.executeScript(
+      "const v = document.querySelector('[data-testid=game-editor] .cm-content'); return v.cmTile?.root?.view?.state.doc.toString() ?? v.cmView?.view?.state.doc.toString() ?? v.textContent;",
+    );
+    if (!written.includes('sprite(321, 400, "robot")')) throw new Error(`the scene was not written as code: ${written.length} letters`);
+  });
+
+  if (process.env.BENCHTOP_TEST_DOWNLOADS)
+    await check('the studio reads a script aloud, writes down what it hears and finds nothing missing', async () => {
+      for (const id of ['runtime', 'silero-vad', 'piper-en_US-lessac-medium', 'whisper-base-en']) {
+        const status = await invoke('ai_status');
+        if (status.items.some((item) => item.id === id && !item.installed)) await invoke('ai_install', { id });
+      }
+      await open('json-formatter');
+      await open('audiobook-podcast');
+      if ((await driver.findElements(byTest('aps-leave'))).length) await click('aps-leave');
+      await click('aps-new-audiobook');
+      const script = [
+        '# The Lighthouse',
+        'The lamp had not been lit for eleven years when Meera climbed the stairs.',
+        '> slowly',
+        'She counted them, as she had as a girl, and there were still a hundred and nine.',
+        'At the top the glass was white with salt.',
+      ].join('\n\n');
+      await fill(byTest('aps-script'), script);
+      await driver.sleep(800);
+      await click('aps-speak', 120_000);
+      await driver.wait(async () => /Read 4 paragraphs/.test(await toast()), 180_000, 'the voice did not read the script');
+      await click('aps-view-check');
+      await click('aps-measure');
+      await driver.wait(until.elementLocated(byTest('aps-measured')), 120_000, 'the chapter was not measured');
+      const bad = await driver.executeScript("return [...document.querySelectorAll('[data-testid=aps-measured] .is-bad')].map((e) => e.textContent)");
+      if (bad.length) throw new Error(`the chapter does not pass: ${bad.join('; ')}`);
+      await click('aps-proof', 120_000);
+      const match = await (await driver.wait(until.elementLocated(byTest('aps-match')), 300_000, 'the script was not compared')).getText();
+      if (!/^(100|9\d(\.\d)?)%/.test(match)) throw new Error(match);
+      await click('aps-view-publish');
+      await driver.wait(until.elementLocated(byTest('aps-want-epub')), 20_000);
+      for (const id of ['aps-want-epub', 'aps-want-daisy', 'aps-want-transcripts']) await click(id);
+      const { files } = await published('Untitled book');
+      for (const name of ['Untitled book.epub', 'DAISY/ncc.html', 'transcripts/01-Chapter-1.vtt']) if (!files.includes(name)) throw new Error(`${name} is missing from ${files.join(', ')}`);
+    });
+
   if (process.env.BENCHTOP_SCREENSHOT) {
     await driver.executeScript("location.hash = '#/tool/bootstrap-theme'");
     await waitForState(['done'], 120_000);

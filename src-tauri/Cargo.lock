@@ -200,7 +200,7 @@ checksum = "3a8241f3ebb85c056b509d4327ad0358fbbba6ffb340bf388f26350aeda225b1"
 
 [[package]]
 name = "benchtop"
-version = "5.8.1"
+version = "6.1.0"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -229,7 +229,9 @@ dependencies = [
  "prost-reflect",
  "prost-types",
  "protox",
+ "quick-xml 0.42.0",
  "rcgen",
+ "regex",
  "reqwest",
  "ring",
  "rubato",

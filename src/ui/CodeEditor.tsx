@@ -61,7 +61,7 @@ function languageExtension(language: Lang): Extension {
 }
 
 /** Colours come from CSS custom properties, so one theme follows light and dark mode. */
-const theme = EditorView.theme({
+export const theme = EditorView.theme({
   '&': { color: 'var(--text)', backgroundColor: 'transparent', height: '100%', fontSize: 'var(--editor-font-size, 13px)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.55', overflow: 'auto' },
@@ -88,7 +88,7 @@ const theme = EditorView.theme({
   '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--accent-soft)' },
 });
 
-const highlighting = syntaxHighlighting(
+export const highlighting = syntaxHighlighting(
   HighlightStyle.define([
     { tag: [t.keyword, t.modifier, t.controlKeyword, t.operatorKeyword, t.definitionKeyword, t.moduleKeyword], color: 'var(--syn-keyword)' },
     { tag: [t.string, t.special(t.string), t.regexp, t.attributeValue], color: 'var(--syn-string)' },

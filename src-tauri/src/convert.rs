@@ -28,6 +28,10 @@ pub struct ConvertState {
 }
 
 /// A command that does not open a console window on Windows.
+pub(crate) fn quiet_command(program: &Path) -> Command {
+    command(program)
+}
+
 fn command(program: &Path) -> Command {
     #[allow(unused_mut)]
     let mut command = Command::new(program);
@@ -241,7 +245,7 @@ pub(crate) struct Plan {
     runner: Runner,
     /// Expected output duration in seconds, for progress.
     duration: Option<f64>,
-    cwd: Option<PathBuf>,
+    pub(crate) cwd: Option<PathBuf>,
     /// Scratch folder removed afterwards.
     pub(crate) scratch: Option<PathBuf>,
 }
@@ -445,6 +449,27 @@ fn ffmpeg_base(inputs: &[PathBuf]) -> Result<(PathBuf, Vec<OsString>), String> {
         args.push(input.into());
     }
     Ok((program, args))
+}
+
+/// One FFmpeg run with everything after its inputs given, for the studio's finished files (sounds.rs).
+pub(crate) fn ffmpeg_plan(
+    inputs: &[PathBuf],
+    rest: Vec<OsString>,
+    ext: &str,
+    duration: Option<f64>,
+) -> Result<Plan, String> {
+    let (program, mut args) = ffmpeg_base(inputs)?;
+    args.extend(rest);
+    Ok(Plan {
+        program,
+        args: finish(args),
+        ext: ext.into(),
+        suffix: String::new(),
+        runner: Runner::Ffmpeg,
+        duration,
+        cwd: None,
+        scratch: None,
+    })
 }
 
 fn finish(mut args: Vec<OsString>) -> Vec<OsString> {

@@ -19,7 +19,7 @@ use crate::links;
 use crate::net;
 
 /// The app's identifier from tauri.conf.json; the desktop app keeps its data in a folder of this name.
-const IDENTIFIER: &str = "app.benchtop.desktop";
+pub(crate) const IDENTIFIER: &str = "app.benchtop.desktop";
 
 const USAGE: &str = "Benchtop command line
 
@@ -48,6 +48,16 @@ AI (models run on this computer; download them first)
   transcribe <audio or video>... [--language <code>|auto] [--translate] [--format srt|vtt|txt|json] [--model <id>]
                                     Languages: en, hi, bn, mr, ta, te, kn, ml, gu, pa, ur and 88 more
                                     (non-English needs whisper-base, whisper-small or whisper-turbo)
+
+LANGUAGETOOL (grammar, style and spelling server for this computer or the local network)
+  languagetool install <code>...    Download languages (en de fr ...), and Java if none is found
+  languagetool serve [--lan]        Run the server until Ctrl+C; start and stop run it in the background
+  languagetool check <file>         Check a text file with the server
+                                    benchtop languagetool help  lists the rest
+
+BENCHTOP SERVER (feeds, forms and catalogues made in the studios, for this computer or the network)
+  server start | stop | status      Run it in the background, stop it, or see its addresses
+  server serve [--lan] [--port N]   Run it here until Ctrl+C; server help lists the rest
 
 ONLINE CHECKS
   dns <name> [type] [--server <ip|https://doh-url>] [--dnssec]
@@ -148,6 +158,8 @@ const COMMANDS: &[&str] = &[
     "http",
     "whois",
     "ports",
+    "languagetool",
+    "server",
 ];
 
 /// Whether these process arguments ask for the command line rather than the window.
@@ -187,6 +199,8 @@ pub fn main(args: Vec<String>) -> i32 {
         "remove-bg" | "upscale" | "blur-faces" => image_job(&command, &rest),
         "transcribe" => transcribe(&rest),
         "dns" | "tls" | "http" | "whois" | "ports" => check(&command, &rest),
+        "languagetool" => crate::languagetool::cli(&rest),
+        "server" => crate::hub::cli(&rest),
         _ => Err(format!(
             "unknown command \"{command}\"; try benchtop --help"
         )),

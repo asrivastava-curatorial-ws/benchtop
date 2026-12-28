@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync } from 'node:zlib';
 import { crateNotices, writeFontCatalog, writeIconStandIns } from '../vendor/graphite/build.mjs';
 import { iconSubset, prepareHost, relativeAssets } from '../vendor/pascal-editor/build.mjs';
+import { phaserDocs } from './phaser-docs.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'vendor-dist', 'apps');
@@ -516,6 +517,101 @@ const APPS = [
       copy(join(ROOT, 'vendor', 'ruffle'), out);
       writeFileSync(join(out, 'LICENSE.txt'), licenceFrom(pkg));
       return { version: '0.8.0' };
+    },
+  },
+  {
+    id: 'phaser',
+    name: 'Phaser',
+    licence: 'MIT',
+    homepage: 'https://phaser.io',
+    entry: 'player.html',
+    async make(out) {
+      // Both generations: 4 for games written in code, 3 for those drawn in Phaser Editor 3.
+      const notices = [];
+      for (const [name, version] of [
+        ['phaser4', '4.3.0'],
+        ['phaser3', '3.90.0'],
+      ]) {
+        const pkg = await npm('phaser', version);
+        cpSync(join(pkg, 'dist', 'phaser.min.js'), join(out, `${name}.min.js`));
+        writeFileSync(join(out, `${name}.json`), JSON.stringify(phaserDocs(join(pkg, 'types', 'phaser.d.ts'), version)));
+        notices.push(`Phaser ${version} (MIT)\n\n${licenceFrom(pkg)}`);
+      }
+      copy(join(ROOT, 'vendor', 'phaser'), out);
+      // The frame of a game has no origin, and WebKit then allows none of the page's files: the script stands in the page.
+      edit(join(out, 'player.html'), ['<script src="player.js"></script>', `<script>\n${readFileSync(join(out, 'player.js'), 'utf8')}</script>`]);
+      writeFileSync(join(out, 'LICENSE.txt'), notices.join('\n\n================================================================\n\n'));
+      return { version: '4.3.0 and 3.90.0' };
+    },
+  },
+  {
+    id: 'phaser-editor',
+    name: 'Phaser Editor 2D v3 (open-source client)',
+    licence: 'MIT',
+    homepage: 'https://github.com/PhaserEditor2D/PhaserEditor2D-v3',
+    entry: 'index.html',
+    async make(out) {
+      const commit = '88ed4d11ae15a10fea60be67d245d3a6059cf60e';
+      const src = join(git('PhaserEditor2D/PhaserEditor2D-v3', commit), 'source', 'editor');
+      // In the order in which they build on each other. Not the plugin for the desktop shell, and not
+      // Spine, whose runtime is not free software: spine.js stands in for its names.
+      const plugins = [
+        'colibri',
+        'colibri.inspector',
+        ...['resources', 'blocks', 'outline', 'webContentTypes', 'files', 'ide', 'phaser', 'pack', 'scene', 'animations', 'codemirror', 'images'].map((p) => `phasereditor2d.${p}`),
+      ];
+      const styles = [];
+      const scripts = [];
+      for (const id of plugins) {
+        const from = join(src, 'plugins', id);
+        const plugin = JSON.parse(readFileSync(join(from, 'plugin.json'), 'utf8'));
+        copy(from, join(out, 'plugins', id), (rel) => /^(src|scripts\/phaser\.js)(\/|$)|\.(map|d\.ts|tsbuildinfo)$/.test(rel));
+        styles.push(...(plugin.styles ?? []).map((s) => `plugins/${id}/${s}`));
+        scripts.push(...plugin.scripts.map((s) => `plugins/${id}/${s}`));
+        if (id === 'colibri') scripts.push('bridge.js');
+        if (id === 'phasereditor2d.phaser') scripts.push('spine.js');
+      }
+      const main = (id) => join(out, 'plugins', id, '_out', `${id}.js`);
+      edit(main('colibri'), ['`/editor/app/plugins/', '`plugins/']);
+      edit(
+        main('phasereditor2d.ide'),
+        [/async playProject\(startScene\) \{/, 'async playProject(startScene) {\n                return window.benchtopPlay(startScene);'],
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: words of the program that is changed
+        ['${this.isLicenseActivated() ? "Premium" : "Free"}', 'in Benchtop'],
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: words of the program that is changed
+        ['${activated ? "Premium" : "Free"}', 'in Benchtop: the open-source client, by Arian Fornaris, MIT'],
+      );
+      edit(main('phasereditor2d.scene'), ['scene_1.ui.sceneobjects.SpineExtension.getInstance(), ', ''], [/\n\s+scene_1\.SCENE_OBJECT_SPINE_CATEGORY,/, '']);
+      copy(join(src, 'static'), join(out, 'static'));
+      cpSync(join(src, 'product.json'), join(out, 'product.json'));
+      copy(join(ROOT, 'vendor', 'phaser-editor'), out);
+      writeFileSync(
+        join(out, 'index.html'),
+        [
+          '<!DOCTYPE html>',
+          '<html lang="en">',
+          '<head>',
+          '<meta charset="utf-8">',
+          '<title>Phaser Editor</title>',
+          '<link rel="icon" href="static/favicon.png">',
+          ...styles.map((s) => `<link rel="stylesheet" href="${s}">`),
+          ...scripts.map((s) => `<script src="${s}"></script>`),
+          '</head>',
+          '<body></body>',
+          '</html>',
+          '',
+        ].join('\n'),
+      );
+      const text = (...path) => readFileSync(join(src, 'plugins', ...path), 'utf8').trim();
+      writeFileSync(
+        join(out, 'LICENSE.txt'),
+        [
+          `Phaser Editor 2D v3, the open-source client, by Arian Fornaris (commit ${commit.slice(0, 7)}).\nBenchtop takes it with these changes: its server is replaced by bridge.js (Benchtop's own), Spine is left out, and playing and links go to Benchtop.\n\n${licenceFrom(join(src, '..', '..'))}`,
+          `CodeMirror 5.65.16 (MIT)\n\n${text('phasereditor2d.codemirror', 'codemirror-5.65.16', 'lib', 'codemirror.js').split('\n').slice(0, 3).join('\n')}\n\nMIT License. Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others.`,
+          'It also contains vanilla-picker (ISC, Andreas Borgen), expr-eval (MIT, Matthew Crumley), Showdown (MIT, Showdown Js), localForage (Apache-2.0, Mozilla), filesize (BSD-3-Clause, Jason Mulligan) and Phaser (MIT, Phaser Studio Inc.), each with its notice in its file.',
+        ].join('\n\n================================================================\n\n'),
+      );
+      return { commit, version: JSON.parse(readFileSync(join(src, 'product.json'), 'utf8')).version };
     },
   },
   {

@@ -1,5 +1,111 @@
 # Changelog
 
+## 6.1.0 (2026-12-29)
+
+Six more studios: for paper, forms, e-books, storyboards, fonts and collections. DOS programs run, are written and are changed inside the app. And games are made with Phaser and its scene editor.
+
+- **Scan Studio (new tool).** Paper becomes clean documents, from a scanner, a phone, a camera or files.
+  - Pages are found, straightened, flattened, split down the middle of a book and cleaned; a stack is parted at its empty pages; both sides of a card go on one sheet.
+  - Text is read in English and Hindi, and pages are saved as searchable PDF, PDF/A, TIFF, Word or pictures. Scanners need the desktop app; phones send their photographs over the local network.
+- **Form & Survey Studio (new tool).** Forms, surveys and quizzes with conditions, limits, points and eleven languages.
+  - People answer on your network by QR code (from the Benchtop server), on a tablet without any network, or on paper sheets that are read back from photographs or scans.
+  - Answers come as charts, tables, cross tables and comparisons, and go out as Excel, CSV or a report.
+- **Ebook Studio (new tool).** A shelf, a reader and an editor.
+  - Reads EPUB, Kindle books without copy protection, FictionBook and comics, with notes, search and read-along. Turns Word, OpenDocument, Markdown and web pages into books.
+  - Edits pages, styles, contents and covers, finds what shops would refuse and mends it, and gives books to e-readers on the network.
+- **Storyboard Studio (new tool).** From a script to an animatic: scripts in Fountain with proper pages, panels drawn with pens, tones and layers or with figures and a camera in space, camera moves, voices and music, a shot list. Gives out sheets as PDF, films (desktop app, with FFmpeg), slides, a web page for remarks, and time lines for other programs. Opens the files of Storyboarder and Final Draft.
+- **Font Studio (new tool).** Draws fonts and changes those that exist.
+  - Letters with points and curves, a brush, parts and anchors; accented letters put together by themselves; spacing and distances between pairs worked out from the shapes; ligatures, alternates and other rules, also for Indian scripts.
+  - Checks, and files as TTF, OTF, WOFF2, a kit for websites and UFO. Makes a font from your handwriting on a printed sheet.
+- **Collection Studio (new tool).** The catalogue of a library, a museum or both, for one place and one desk, in the manner of Koha and CollectiveAccess.
+  - Records for books, periodicals, maps and films, and for objects, instruments, exhibits, specimens and papers. Books looked up by ISBN when you ask; lists brought in from Excel, CSV, MARC 21, MARCXML, RIS and BibTeX and written again. Tried with 30,000 records.
+  - Lending with due days, charges, requests and reminders; places and moves; stock-taking with a barcode scanner or the camera; condition checks and repairs; labels, cards and accession registers.
+  - A catalogue for visitors, on your network or as a web page. Koha itself is a server program and is not part of this.
+- **DOS Player (new tool).** js-dos's emulators, DOSBox and DOSBox-X, inside the window and without the network. Open a .zip, a .jsdos bundle, an .exe or .com, or the image of a floppy, CD or hard disk; every program has its place on a shelf with its own speed, screen, sound and memory, and keeps what it saves. There are keys on the screen for tablets, and fifteen free programs to try. No games are included.
+- **DOSBox-X (new tool, desktop app).** The full emulator in a window of its own, started from a list of setups: folders and disk images as drives, Windows 3.1, 95 and 98 (you bring the disks), PC-98, 3dfx and rare sound cards. The installers bring DOSBox-X along where its build succeeded; otherwise one that is installed on the computer is found (`apt install dosbox-x`, Flatpak, dosbox-x.com).
+- **DOS Workshop (new tool).** Write DOS programs in C, Pascal, BASIC or assembler: F9 builds them on this computer and runs them beside the text.
+  - A library for screen, mouse, sound and pictures, mistakes shown at their line, and the result as .EXE, .COM, floppy image or .jsdos.
+  - Finished programs can be opened and changed: their texts in place, their bytes, and their machine code with notes on what each interrupt does. The language they were written in does not come back.
+  - Limits: numbers with a point have about 7 digits; Pascal without objects and inline assembler; BASIC without event traps and CHAIN.
+- **Game Studio (new tool).** 2D games with Phaser 4.3 or 3.90, without the network.
+  - Write JavaScript or TypeScript with completion that follows types, and Phaser's whole reference beside the code; mistakes are shown at their line, wrong imports and missing files before the game starts. F9 runs the game in a frame that reaches nothing else.
+  - Draw scenes in Phaser Editor 3, the open-source editor by Arian Fornaris (MIT); what it writes and what you write stay in step. Its newer version 5 is a commercial product and not included, nor is support for Spine, whose runtime is not free software.
+  - Give a game away as one page that opens by a double click, or as a folder for a web server; try it on the screen sizes of phones, tablets and kiosks. Among the games to begin with: a sorting game for touch screens in English, Hindi and Kannada whose contents are one file, and planets that visitors let go.
+- **QR Code and Barcode Reader** reads EAN, UPC, Code 128, Code 39, Data Matrix, PDF417, Aztec and other barcodes too, several in one picture.
+- Dropped files are offered to the new studios: books, fonts, screenplays, library records, disk images, DOS programs and their sources.
+
+## 6.0.0 (2026-12-27)
+
+Four complete studios, for feeds, pictures, sound and film, and a server of Benchtop's own.
+
+- **Fixed: transcription failed for most M4A and MP4 files** ("Insufficient buffer size 0 for input channel 0, expected 1024"). AAC sound comes in pieces of 1,024 samples; when their number left nothing for the resampler's last step, the whole file was refused. It also affected bringing such files into the Audiobook & Podcast Studio.
+- **Video Studio (new tool).** An editor for films on as many picture and sound tracks as you need.
+  - **Cut** with trim, ripple, roll, slip and slide, a blade, insert and overwrite, closing gaps, holding clips together, marks, In and Out, snapping, a freeze frame, any speed (with the pitch kept or not), backwards, and 300 steps of undo.
+  - **Animate** place, size, turn, opacity, crop, masks and every setting of an effect with keyframes and eight ways to get from one to the next; move, size and turn things in the picture itself. A title, a picture or a mask can follow a spot in the film.
+  - **Look**: colour wheels for dark, middle and bright, curves, exposure, contrast, white balance, highlights and shadows, .cube tables (opened and saved), waveform, parade, vectorscope and histogram; 24 effects (blurs, glow, green screen, lens, glitch, old film, mosaic, tilt-shift and more), 14 blend modes, masks with soft edges, adjustment clips; 31 transitions.
+  - **Titles** from 14 designs or your own (fonts, outline, shadow, box, line), typed out letter by letter, sliding, counting down. **Captions** written from speech on this computer, or opened from SRT and VTT, shown as lines, with the spoken word in colour, or one word at a time.
+  - **Shaky shots** are steadied, slow motion gets new frames in between, a long film is split at its cuts, and a light copy makes heavy films easy to edit. Sound follows the cut, with fades, volume keys, music that goes down while somebody speaks, and the Audio Studio's effects on every track.
+  - **Export** as MP4 (H.264, H.265, AV1), WebM, ProRes, DNxHR, GIF, animated WebP, PNG pictures, or sound alone; with the graphics card where it can, a size limit (WhatsApp's 16 MB, for example), a loudness target, chapters from marks, and transparency in WebM, ProRes and PNG.
+  - Every frame is put together by a compositor written for this studio, and FFmpeg only reads and writes: what you see in the preview is what is written, frame by frame. Needs FFmpeg on the computer. In a browser you can cut, place and title; colours, effects and export need the desktop app.
+- **Audio Studio (new tool).** Records, edits and mixes on many tracks, and never changes the recording.
+  - Split, trim, fade, move and stretch, several takes, silence and noise taken out, clicks and clipping repaired, a spectrum view in which a stretch of tones can be chosen, pitch and speed apart, and generated tones, noise and silence.
+  - 22 effects that stay changeable, from a parametric equaliser, compressors, a gate and a limiter to reverb, chorus, a de-esser and a neural noise remover, with presets; volume, pan and effects that move over time; buses and sends; a mixer with loudness (LUFS) and true peaks.
+  - Instruments and drums of its own with a piano roll and a step sequencer, a metronome, MIDI files in and out, and a MIDI keyboard where the web view knows one.
+  - Export of the whole, a stretch, every track or every mark as WAV (16, 24 or 32 bits), MP3, and in the desktop app FLAC, Ogg Vorbis, Opus and M4A, with a loudness target, tags and chapters.
+- **Image Studio (new tool).** A picture editor with layers.
+  - Layers, groups, masks, clipping, 28 blend modes, smart layers, text and shapes that stay changeable, 17 adjustment layers and 50 filters, all as changeable layers or applied once; shadows, glows, bevels, strokes and other layer effects.
+  - Brushes with pressure, clone, healing, dodge and burn, smudge, push and pull, red eye; selections by box, lasso, wand, brush, colour or by what a layer shows, painted by hand where that is easier; a pen for paths; filling a gap from what is around it.
+  - Opens and saves PSD, OpenRaster, TIFF, PNG, JPEG, WebP, AVIF, GIF and more; opens the raw files of cameras (Canon, Nikon, Sony, Fujifilm, Olympus, Panasonic, Pentax and others), developed with the camera's white balance. Joins a series for more light, focus or a cleaner picture. Actions record what you do and repeat it on a folder of pictures; frames make GIF and animated PNG.
+  - Limits: 8 bits a channel, 16,384 pixels a side, and text and smart objects of a PSD open as pictures. Cutting out people and enlarging with AI need the desktop app and a downloaded model.
+- **RSS Studio (new tool).** Read, make, check and give out feeds.
+  - A reader with folders, tags, search, starred articles, rules, whole articles, podcasts with playback, OPML in and out, and keys as in other readers; articles go into EPUB, PDF, a newsletter or a news wall for a screen.
+  - Make feeds: several joined and filtered into one, from a web page that has none (by pointing at its parts), by watching a page for changes, or written by hand. Check any feed against RSS 2.0, Atom, JSON Feed and the podcast rules, with every mistake explained, and write it anew in another format.
+- **The Benchtop server (desktop app, and `benchtop server` on the command line).** Gives your feeds to this computer or the local network from a process of its own, which goes on when the window is closed and can start when you log in. The studios that follow use it for forms and catalogues.
+- Dialogs of the studios are as high as what is in them in the Linux app too.
+- **Scientific Calculator**: a digit typed right after a function key goes into its brackets, however fast you type.
+
+## 5.11.0 (2026-12-26)
+
+A studio for XML and JSON, in the manner of Liquid Studio.
+
+- **XML & JSON Studio (new tool).** One project holds documents, schemas, stylesheets, queries, rules, web services and data maps that belong together; open files or a ZIP of them, and save all of them as a ZIP.
+  - **Write.** Text with colours, folding and suggestions taken from the schema (elements, attributes, values, and the functions of XPath), or a grid in which repeated elements become a table.
+  - **Check** as you type, in a worker: well-formed, XSD 1.0, DTD and RELAX NG (libxml2), JSON Schema draft 4 to 2020-12, and Schematron rules of your own; each mistake in plain words, with a link to its place. The schema is found by itself: named in the file, or fitting its namespace and root element.
+  - **Draw** XSD and JSON Schema as diagrams, and change them there: elements, attributes, types, how often, limits and values, notes. Schemas over several files are read together. Pictures are saved as SVG.
+  - **Ask** with XPath 1.0 and 3.1, and JSONPath, JSONata, jq and JSON Pointer; and XQuery 3.1 over all files of the project.
+  - **Transform** with XSLT 1.0, 2.0 and 3.0: parameters, several results, messages, a debugger that stops where you click, goes step by step and shows variables, and a table of where the time goes.
+  - **Map** one kind of data to another by drawing lines between two structures, with functions and conditions on the way; the map is an XSLT stylesheet you can take away.
+  - **Make**: a sample from a schema, a schema from samples, XML from JSON and back, XSD from JSON Schema and back, tables (CSV), documentation as a web page, a comparison that knows structure from spelling, and classes that read and write the data in TypeScript, Python, Java, C#, Go, Kotlin and Rust.
+  - **Web services**: a WSDL becomes a list of operations, each with a filled-in request (SOAP 1.1 and 1.2, WS-Security user names), sent from here or as a curl command, and the reply is checked against its schema.
+  - **Files of any size**: above 20 MB a file is read in pieces: what is in it, one record at a time, records found with XPath or JSONata, and splitting into smaller files.
+  - The XSLT engine is new. It was compared with xsltproc and Saxon-HE on 101 stylesheets: 92 give the same result, and the other 9 differ in details such as the version it reports. Not supported: schema-aware stylesheets, packages, streaming, accumulators and xsl:evaluate. XSD 1.1 (assertions, alternatives) is pointed out but not checked.
+- **XSLT Transformer** uses the same engine: XSLT 2.0 and 3.0 as well as 1.0, and the same result in every web view.
+
+## 5.10.0 (2026-12-26)
+
+A studio for audiobooks, podcasts and audio guides, from the script to the finished files.
+
+- **Audiobook & Podcast Studio (new tool).** One project holds a book with its chapters, a show with its episodes, or an audio guide with its numbered stops.
+  - **Write.** Type the script, or bring in a manuscript (EPUB, Word, OpenDocument, PDF, HTML, Markdown or text): chapters are found, also in Hindi, Kannada and other Indian languages, and the opening and closing credits are written for you. Notes to the reader are shown but not read. In the desktop app Piper voices (English, Hindi, Malayalam and Nepali) read the script aloud, with several voices for dialogue, words said differently from how they are written, and only changed paragraphs read again.
+  - **Record** with a teleprompter that follows you: one key goes to the next paragraph, another reads the last one again, and each paragraph is a clip of its own. One microphone for each person, a level bar, the last seconds played before you start, jingles on number keys, and a one-time measurement of the microphone's delay for takes over other tracks. Takes are kept as you speak, so a crash loses at most the last moment; on Linux, the tiny gaps the system web view puts into a recording when the computer is busy are taken out again.
+  - **Edit** on as many tracks as you like: split, trim, fade, move, line up two recordings of one talk, chapter marks, 200 steps of undo. Or edit the text: transcribe in the desktop app (or open subtitles), then cut words, filler words, repeated words and long pauses out of the sound. Music under speech plays on across the cuts, and goes down by itself while somebody speaks.
+  - **Voice processing** that never changes the recording: rumble and hum, noise reduction that learns the room, a neural network (RNNoise) for traffic and fans, tone, matching one recording's colour to another's, sibilance, compression, levelling, and a true-peak limiter; presets for narrators, podcasts, remote guests and audio guides.
+  - **Check.** Loudness, peaks, room noise and length against ACX's published limits, or against -16, -19 or -23 LUFS; places with clipping or odd gaps; and the recording against its script: what was left out, added, misread or said twice, each with a button to hear it, take it out or read it again.
+  - **Publish** into a folder (or a ZIP in a browser): MP3s with tags, cover and chapters and a retail sample for shops; one M4B with chapters; one long MP3 with a CUE sheet; an EPUB 3 whose text is marked as it is read; DAISY 2.02 and W3C audiobooks; an RSS feed with the podcast namespace (chapters, transcripts, people) and everything Apple Podcasts asks for; transcripts as VTT, SRT, JSON and text; a website with a player in the colours of the cover; an audio guide that visitors open on their phones, with number keys, the text to read, a copy for use without a network, and labels to print with QR codes; and short square, upright or wide videos.
+  - Covers can be designed there: six layouts, eight colour schemes, your own picture. An existing podcast can be taken over from its feed; finished sound files become chapters; a whole project fits in one .bookcast file.
+  - Needs the desktop app: computer voices, transcription, more sound formats, and recordings kept as ordinary WAV files. M4B needs FFmpeg as well. Models are downloaded on first use. Audible takes only human narration unless it has agreed otherwise.
+
+## 5.9.0 (2026-12-25)
+
+A LanguageTool server for this computer and the local network.
+
+- **LanguageTool Server (new tool, and `benchtop languagetool` on the command line).** LanguageTool 6.8, the open-source grammar, style and spelling checker, run as a server that any program speaking its API can use: LibreOffice (Language Settings ▸ LanguageTool Server), the LanguageTool browser extensions, LTeX+ in VS Code, Obsidian and other editor plugins, scripts, and Benchtop on other computers.
+  - **Languages as you need them.** Tick the languages you want among LanguageTool's 31 (English, German, French, Spanish, Portuguese, Dutch, Tamil, Ukrainian, Chinese, Japanese and more); only their files are downloaded, from Maven Central, each checked against its SHA-256. The first language also brings LanguageTool's core and the four languages it cannot run without (about 100 MB). Remove languages again at any time; after a LanguageTool update, Update downloads what changed.
+  - **Java found or downloaded.** Java 17 or later on the computer is used (JAVA_HOME, PATH, the usual folders, or one you choose); without it, Eclipse Temurin 21 is downloaded once for Linux, Windows or macOS (Intel or Apple silicon).
+  - **A server of its own.** It runs as a separate process, so it keeps answering after Benchtop closes (or stops with it, if you prefer), and it can start when you log in (an autostart entry on Linux, a login item on macOS, the Run key on Windows). Choose the port (8081 by default), whether the local network may use it, the memory, the web pages allowed to call it from a browser, an n-gram folder for commonly confused words, a LanguageTool folder of your own, or a Maven mirror on your network for computers without internet access.
+  - **Check text in Benchtop too**, on this computer's server or any other: find out the language or choose a variant, give your mother tongue for false friends, picky mode, apply a suggestion with a click, ignore, add words to your dictionary and turn rules off.
+  - Command line: `benchtop languagetool install en de`, `start`, `stop`, `serve --lan`, `autostart on`, `check essay.txt`, `status`, `languages`.
+
 ## 5.8.1 (2026-12-22)
 
 Cameras on Linux.

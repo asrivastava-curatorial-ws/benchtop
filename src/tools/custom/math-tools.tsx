@@ -3,7 +3,7 @@
  * degrees, radians or gradians, memory, history) and
  * Graphing Calculator (plot several functions, pan, zoom, trace, roots).
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type Answer, calculate, formatNumber, loadEngines, normaliseExpression } from '../../lib/calc/engine';
 import { ANGLE_UNITS, type AngleUnit, inBase, WORD_SIZES, type WordSize } from '../../lib/calc/functions';
 import { saveFile } from '../../platform';
@@ -306,16 +306,24 @@ function Scientific({ toolId }: { toolId: string }) {
     };
   }, [expr, prefs.angle, prefs.bits]);
 
+  // The caret goes behind what a key put in, before anything else can be typed.
+  const caretTo = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caretTo.current === null) return;
+    input.current?.focus();
+    input.current?.setSelectionRange(caretTo.current, caretTo.current);
+    caretTo.current = null;
+  });
   const press = (insert: string) => {
     const el = input.current;
     const start = el?.selectionStart ?? expr.length;
     const end = el?.selectionEnd ?? expr.length;
     const put = (text: string, caret = start + text.length) => {
-      setExpr(expr.slice(0, start) + text + expr.slice(end));
-      requestAnimationFrame(() => {
-        el?.focus();
-        el?.setSelectionRange(caret, caret);
-      });
+      const next = expr.slice(0, start) + text + expr.slice(end);
+      // Without a change nothing is drawn, and the caret would wait for the next one.
+      if (next === expr) el?.focus();
+      else caretTo.current = caret;
+      setExpr(next);
     };
     switch (insert) {
       case 'clear':
@@ -325,8 +333,8 @@ function Scientific({ toolId }: { toolId: string }) {
         return;
       case 'back':
         if (start === end && start > 0) {
+          caretTo.current = start - 1;
           setExpr(expr.slice(0, start - 1) + expr.slice(end));
-          requestAnimationFrame(() => el?.setSelectionRange(start - 1, start - 1));
         } else put('');
         return;
       case 'neg':

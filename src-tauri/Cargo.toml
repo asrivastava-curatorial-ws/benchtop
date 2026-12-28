@@ -1,6 +1,6 @@
 [package]
 name = "benchtop"
-version = "5.8.1"
+version = "6.1.0"
 description = "Benchtop: an open-source desktop toolbox of developer and engineering utilities"
 license = "MIT"
 edition = "2021"
@@ -74,6 +74,9 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 # Website copier: rewrites links in copied pages to point at the local copies.
 lol_html = "2"
 encoding_rs = "0.8"
+# The Benchtop server's feeds: reading RSS and Atom, and filter rules.
+quick-xml = { version = "0.42", features = ["escape-html"] }
+regex = "1"
 # Files and folders tools: walking folders, fast checksums, deleting to the system's trash.
 walkdir = "2"
 # Live Quiz: ids and secrets for the devices that join, from the system's random source.

@@ -17,6 +17,9 @@ public/anime/
 public/coderun/
 public/pose/
 public/opencv/
+public/dos/emulators.js
+public/dos/wdosbox*
+public/dos/wlibzip*
 # Built by esp32-helper/ci-build.sh for the Linux installers (GPL; see esp32-helper/README.md).
 src-tauri/resources/esp32/benchtop-esp32*
 src-tauri/resources/esp32/*.bin
@@ -28,3 +31,5 @@ vendor-dist/apps/*
 !vendor-dist/apps/README.md
 vendor-dist/php/*
 !vendor-dist/php/README.md
+vendor-dist/dosbox-x/*
+!vendor-dist/dosbox-x/README.md
